@@ -1,6 +1,6 @@
 (async()=>{
 const output=[];
-for(const name of ['spine','mantis','filament','tendons','sprint']){
+for(const name of ['spine','mantis','filament','tendons','sprint','gorilla']){
  newProject(Formats.free);Project.name=name;Project.texture_width=Project.texture_height=16;
  const canvas=document.createElement('canvas');canvas.width=canvas.height=16;
  const ctx=canvas.getContext('2d');
@@ -8,7 +8,7 @@ for(const name of ['spine','mantis','filament','tendons','sprint']){
  '#95e96c','#40ffc0','#e35b10','#ffb433','#fff3b2','#5097c7','#526152','#98705d'];
  colors.forEach((v,i)=>{ctx.fillStyle=v;ctx.fillRect(i%4*4,(i>>2)*4,4,4)});
  const tex=new Texture({name:name+'.png',id:'0'}).fromDataURL(canvas.toDataURL()).add();
- const a=new Animation({name:({spine:'activation',mantis:'deploy',filament:'feed',tendons:'compression',sprint:'stride'})[name],length:1,loop:'hold',snapping:100}).add();
+ const a=new Animation({name:({spine:'activation',mantis:'deploy',filament:'feed',tendons:'compression',sprint:'stride',gorilla:'overdrive'})[name],length:1,loop:'hold',snapping:100}).add();
  let g;
  function group(label,x=0,y=0,z=0,parent){
   g=new Group({name:label,origin:[x,12-y,z]}).init();if(parent)g.addTo(parent);return g;
@@ -23,7 +23,36 @@ for(const name of ['spine','mantis','filament','tendons','sprint']){
   const b=a.getBoneAnimator(g);
   for(const [time,x,y,z] of steps)b.addKeyframe({time,channel,data_points:[{x,y,z}]});
  }
- if(name==='spine'){
+ if(name==='gorilla'){
+  group('Counterweight');
+  box('Bracer',0,-2.14,6,-2.14,4.28,1.26,4.28);
+  box('Braid',2,-2.19,7.26,-2.19,4.38,.29,4.38);
+  box('Palm',1,-2.2,7.55,-2.2,4.4,2.52,4.4);
+  box('Metacarpal',0,2.2,7.65,-1.89,.32,2.1,3.78);
+  for(const z of [-1.22,1.22]){
+    box('Piston housing',1,2.01,3.66,z-.48,.84,2.78,.96);
+    box('Stem',3,2.24,6.44,z-.28,.47,1.2,.56);
+    box('Sleeve',6,2.11,5.75,z-.53,.82,.39,1.06);
+    box('Pin',2,2.85,4.13,z-.21,.06,.42,.42);
+  }
+  group('Compressor',2.4,7.02,0);
+  keys('position',[0,0,0,0],[.25,.25,0,0],[.73,.19,-.4,0],[1,.09,-.25,0]);
+  box('Bridge',2,2.36,5.13,-.63,.69,3.36,1.26);
+  box('Warning',10,3.05,5.32,-.37,.11,1.68,.74);
+  for(let i=0;i<3;i++)box('Oil',0,3.05,7.16+i*.38,-.4,.09,.19,.8);
+  for(let i=0;i<4;i++){
+    let z=-2.11+i*1.07;
+    group('Hammer_'+i,2,9,z+.5);
+    keys('position',[0,0,0,0],[.15+i*.06,0,0,0],[.56+i*.06,0,-.8,0],[1,0,-.6,0]);
+    box('Barrel',2,2.21,8.17,z,.55,2.01,.99);
+    box('Pawl',0,2.76,8.41,z+.14,.12,1.55,.71);
+    box('Pulse_'+i,11,2.88,8.67,z+.32,.1,.76,.35);
+    box('Return rod',1,-1.23,8.52,z+.2,3.35,1.3,.59);
+    box('Digit',0,-1.68,9.82,z,4.34,.71,.99);
+    box('Impact cap',4,1.27,10.53,z+.04,1.35,.27,.91);
+    box('Screw',1,1.66,10.8,z+.32,.44,.05,.35);
+  }
+ }else if(name==='spine'){
   group('Nuchal_socket');
   box('Core',0,-.49,-.02,0,.98,11.58,.44);
   box('Nape',2,-1.26,.04,.12,2.52,.62,.65);

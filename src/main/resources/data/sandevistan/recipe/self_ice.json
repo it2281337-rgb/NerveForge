@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "item": "minecraft:packed_ice"
+    },
+    "K": {
+      "item": "sandevistan:coolant"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    },
+    "C": {
+      "item": "sandevistan:circuit"
+    }
+  },
+  "pattern": [
+    "PKP",
+    "AXA",
+    "PCP"
+  ],
+  "result": {
+    "id": "sandevistan:self_ice",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "sandevistan:circuit"
+    }
+  },
+  "pattern": [
+    "IOI",
+    "DCD",
+    "IOI"
+  ],
+  "result": {
+    "id": "sandevistan:subdermal_armor",
+    "count": 1
+  }
+}

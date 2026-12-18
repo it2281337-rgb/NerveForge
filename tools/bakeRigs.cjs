@@ -21,7 +21,7 @@ final class RigData {
     }`];
 let num=0;
 const f=x=>+Number(x).toFixed(5)+'f';
-for(const name of ['spine','mantis','filament','tendons','sprint']){
+for(const name of ['spine','mantis','filament','tendons','sprint','gorilla']){
  const p=JSON.parse(fs.readFileSync('blockbench/rigs/'+name+'.bbmodel'));
  const map=Object.fromEntries(p.groups.concat(p.elements).map(v=>[v.uuid,v]));
  const anim=p.animations[0];assert(anim.length===1 && p.textures.length===1);
@@ -62,6 +62,7 @@ for(const name of ['spine','mantis','filament','tendons','sprint']){
        out.push('    private static final float[] '+id+'={'+series.flat().map(f).join(',')+'};');
        return 'sample(u,'+id+')';
      });
+     if(channel==='position' && g.name.startsWith('Hammer_'))vals[1]+='+force*.37f';
      if(channel==='rotation'){
        if(g.name==='Scythe')vals[0]+='-force';
        if(g.name==='Spool')vals[2]+='-force*165';

@@ -4,7 +4,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.Mth;
 import static dev.sv.CyberScreenCanvas.*;
 
-/** A column per specialty. Links are derived from the same dependency bits as server checks. */
+/** A column per specialty. Links are derived from the same dependencies as server checks. */
 final class CyberScreenTree {
     private final Skill[] nodes;
     private final BodySlot slot;
@@ -27,7 +27,7 @@ final class CyberScreenTree {
         {4,14,4,56,72,56,132,260,0}, {0,120,4,252,0,127,4,56,0}, {32,48,56,316,318,316,56,48,32}
     };
     private Skill chosen,previous;
-    private long known=-1,newlyLearned;
+    private java.util.Set<String> known,newlyLearned=java.util.Set.of();
     private final float[] glow=new float[Skill.values().length];
     private long learnedAt,focusAt;
 
@@ -37,27 +37,28 @@ final class CyberScreenTree {
         width=232/columns();
         chosen=nodes[0];
     }
-    private int columns(){return slot==BodySlot.SPINE?4:2;}
+    private int columns(){return slot==BodySlot.SPINE?4:slot==BodySlot.ARMS?3:slot==BodySlot.SKELETON?1:2;}
     private String title(int i){
         return switch(slot){
             case SPINE -> tr("branch"+i);
             case EYES -> tr("eyeBranch"+i);
             case ARMS -> tr("armsBranch"+i);
             case DECK -> tr(i==0?"deckBranch":"circuitBranch");
-            case LEGS -> slot.item(i+1).getDescription().getString();
+            case BERSERK -> tr(i==0?"rageBranch":"defenseBranch");
+            default -> slot.item(i+1).getDescription().getString();
         };
     }
     void focus(int kind){
-        if(slot==BodySlot.ARMS || slot==BodySlot.LEGS)
+        if(slot.size()>1)
             for(var node:nodes)if(node.kind()==kind){chosen=node;return;}
     }
     int size(){return nodes.length;}
-    int learned(long mask){
+    int learned(java.util.Set<String> mask){
         int count=0;
         for(var skill:nodes)if(skill.owned(mask))count++;
         return count;
     }
-    void listOwned(long mask,java.util.List<String> list){
+    void listOwned(java.util.Set<String> mask,java.util.List<String> list){
         for(var skill:nodes)if(skill.owned(mask))list.add("+ "+name(skill));
     }
     private double panX,panY;
@@ -66,13 +67,20 @@ final class CyberScreenTree {
 
     private int column(Skill node){
         return switch(slot){
-            case LEGS,ARMS -> node.kind()-1;
+            case BLOOD,SKIN,NERVES,SKELETON,LEGS,ARMS -> node.kind()-1;
             case DECK -> node==Skill.SALVAGE || node==Skill.SHUNT || node==Skill.ECHO ? 1:0;
             default -> (node.ordinal()-nodes[0].ordinal())/3;
         };
     }
     private int x(Skill node){
         int center=12+width/2+column(node)*width;
+        if(slot==BodySlot.ARMS){
+            return center+switch(node){
+                case LUNGE,FLURRY,ARC,RELAY,PISTON,CAPACITOR,CONCUSSION -> -17;
+                case RIPOSTE,SUTURE,SNARE,SIPHON,FELLER,FAULT,AFTERSHOCK -> 17;
+                default -> 0;
+            };
+        }
         return center+switch(node){
             case SPRING,SHOCKWAVE,LUNGE,FLURRY,ARC,RELAY,PARKOUR -> -26;
             case IMPACT,CUSHION,RIPOSTE,SUTURE,SNARE,SIPHON,SLIPSTREAM,MOMENTUM -> 26;
@@ -106,7 +114,7 @@ final class CyberScreenTree {
         var p=Client.profile;
         if(owned(skill))return tr("own");
         if(!fits(skill))return tr("equipType",slot.item(Math.max(1,skill.kind())).getDescription().getString());
-        if((p.mask()&skill.requires())!=skill.requires())return tr("prior");
+        if(!p.mask().containsAll(skill.requires()))return tr("prior");
         if(p.level()<skill.level())return tr("under");
         if(p.points()<skill.cost())return tr("low");
         return CyberScreen.limitation();
@@ -156,10 +164,10 @@ final class CyberScreenTree {
         return false;
     }
     void draw(CyberScreenCanvas c,long now,int pulse,float dt){
-        long mask=Client.profile.mask();
-        if(known!=-1 && (mask&~known)!=0){
+        java.util.Set<String> mask=Client.profile.mask();
+        if(known!=null && !known.containsAll(mask)){
             learnedAt=now;
-            newlyLearned=mask&~known;
+            newlyLearned=new java.util.HashSet<>(mask);newlyLearned.removeAll(known);
         }
         known=mask;
         if(previous!=chosen){previous=chosen;focusAt=now;}
@@ -192,8 +200,8 @@ final class CyberScreenTree {
                 boolean variant=slot==BodySlot.LEGS||slot==BodySlot.ARMS;
                 c.center(title(i),cx,60,width-(variant?40:9),tone);
                 if(variant){
-                    c.g.renderItem(slot.item(i+1).getDefaultInstance(),cx-50,55);
-                    if(CyberScreen.current(slot)==i+1)c.glyph(cx+47,63,AQUA,0,0,2,4,136,80,32,0,0);
+                    c.g.renderItem(slot.item(i+1).getDefaultInstance(),cx-width/2+2,55);
+                    if(CyberScreen.current(slot)==i+1)c.glyph(cx+width/2-9,63,AQUA,0,0,2,4,136,80,32,0,0);
                 }
             }
             if(slot==BodySlot.DECK){
@@ -205,13 +213,13 @@ final class CyberScreenTree {
                 }
             }
             for(Skill child:nodes)for(Skill parent:nodes)
-                if((child.requires()&parent.bit())!=0)link(c,parent,child,now);
+                if(child.requires().contains(parent.id()))link(c,parent,child,now);
             for(var skill:nodes){
                 boolean over=skill==hovered;
                 int accent=statusColor(skill),x=x(skill),y=y(skill);
                 float h=glow[skill.ordinal()]=Mth.lerp(1-(float)Math.exp(-dt*21),glow[skill.ordinal()],over?1:0);
                 boolean crown=skill.cost()==3;
-                int radius=crown?15:skill.requires()==0?12:10;
+                int radius=crown?15:skill.requires().isEmpty()?12:10;
                 int cut=crown?12:3;
                 if(owned(skill)||over||skill==chosen){
                     for(int i=3;i>0;i--)
@@ -224,9 +232,9 @@ final class CyberScreenTree {
                     c.g.pose().pushPose();
                     c.g.pose().translate(x,y,0);
                     c.g.pose().scale(1.45f,1.45f,1);
-                    c.glyph(0,0,over?PAPER:accent,ICONS[skill.ordinal()]);
+                    c.glyph(0,0,over?PAPER:accent,ICONS[skill.ordinal()%ICONS.length]);
                     c.g.pose().popPose();
-                }else c.glyph(x,y,over?PAPER:accent,ICONS[skill.ordinal()]);
+                }else c.glyph(x,y,over?PAPER:accent,ICONS[skill.ordinal()%ICONS.length]);
                 if(!crown){
                     c.box(x-5,y-radius,11,2,accent);
                     c.box(x-5,y+radius-1,11,2,accent);
@@ -245,7 +253,7 @@ final class CyberScreenTree {
                     int d=radius+2+Math.max(0,4-(int)((now-focusAt)/27));
                     c.frame(x-d,y-d,2*d+1,2*d+1,5,alpha(PAPER,pulse+125));
                 }
-                if(now-learnedAt<690 && (newlyLearned&skill.bit())!=0){
+                if(now-learnedAt<690 && skill.owned(newlyLearned)){
                     float t=(now-learnedAt)/690f;
                     int d=11+Math.round(t*22);
                     c.frame(x-d,y-d,d*2+1,d*2+1,4,alpha(AMBER,Math.round((1-t)*255)));
@@ -335,9 +343,9 @@ final class CyberScreenTree {
         int age=(int)Math.min(160,net.minecraft.Util.getMillis()-focusAt);
         c.box(254,141,age*153/160,1,alpha(tone,150));
         if(age<160)c.box(252,84,156,55,alpha(INK,160-age));
-        c.text(tr(node.requires()==0?"base":"req"),254,146,153,MUTED);
+        c.text(tr(node.requires().isEmpty()?"base":"req"),254,146,153,MUTED);
         int y=157;
-        for(Skill parent:nodes)if((node.requires()&parent.bit())!=0){
+        for(Skill parent:nodes)if(node.requires().contains(parent.id())){
             c.text((owned(parent)?"+ ":"- ")+name(parent),254,y,153,owned(parent)?AMBER:RED);
             y+=10;
         }

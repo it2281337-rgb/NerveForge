@@ -21,5 +21,6 @@ final class Settings {
     static final IntValue y = c.defineInRange("hudY",10,-8192,8192);
     static final DoubleValue fx = c.defineInRange("visualStrength",0.8,0.0,1.0);
     static final DoubleValue volume = c.defineInRange("volume",0.75,0.0,1.0);
+    static final boolean combat=CombatConfig.configure(s);
     static final ModConfigSpec SERVER=s.build(), CLIENT=c.build();
 }

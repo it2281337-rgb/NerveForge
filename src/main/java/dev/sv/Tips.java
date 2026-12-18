@@ -28,7 +28,7 @@ public final class Tips {
     private static void line(List<Component> out,int rgb,String value){
         out.add(Component.literal(value).withColor(rgb));
     }
-    private static long mask(){return Client.profile==null?0:Client.profile.mask();}
+    private static java.util.Set<String> mask(){return Client.profile==null?java.util.Set.of():Client.profile.mask();}
     private static String type(Item i){
         if(i==Sv.IMPLANT.get())return "spine";
         if(i==Sv.EYES.get())return "eyes";
@@ -39,8 +39,13 @@ public final class Tips {
         if(i==Sv.RUNNERS.get())return "runners";
         return "";
     }
+    private static final java.util.Set<String> EXTRA=java.util.Set.of("sandevistan:gorilla_arms","sandevistan:berserk","sandevistan:biomonitor","sandevistan:second_heart","sandevistan:subdermal_armor","sandevistan:optical_camo","sandevistan:titanium_bones","sandevistan:self_ice","sandevistan:kerenzikov");
+    private static boolean extra(Item item){
+        return EXTRA.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString());
+    }
     static String summary(Item item){
-        long m=mask();
+        if(extra(item))return I18n.get(item.getDescriptionId()+".desc");
+        java.util.Set<String> m=mask();
         return switch(type(item)){
             case "spine" -> {
                 if(Client.profile==null)yield tr("sync");
@@ -73,6 +78,11 @@ public final class Tips {
 
     static void append(Item item,List<Component> out,boolean expanded){
         String id=type(item);
+        if(extra(item)){
+            line(out,MINT,summary(item));
+            line(out,GOLD,I18n.get(item.getDescriptionId()+".use", key(Client.toggle),key(ArmsClient.toggle),key(ArmsClient.dash)));
+            return;
+        }
         if(id.isEmpty())return;
         line(out,CORAL,"// "+tr(id));
         line(out,TEXT,tr(id+".about"));
@@ -81,7 +91,7 @@ public final class Tips {
             line(out,DIM,tr("shift"));
             return;
         }
-        long m=mask();
+        java.util.Set<String> m=mask();
         switch(id){
             case "spine" -> {
                 if(Client.profile!=null){

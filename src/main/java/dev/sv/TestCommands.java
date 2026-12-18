@@ -21,7 +21,7 @@ final class TestCommands {
             p.getInventory().placeItemBackInInventory(Sv.IMPLANT.get().getDefaultInstance());
             p.getInventory().placeItemBackInInventory(Sv.EYES.get().getDefaultInstance());
             p.getInventory().placeItemBackInInventory(Clinic.COUCH_ITEM.get().getDefaultInstance());
-            for(var item:java.util.List.of(Sv.DECK,Sv.BLADES,Sv.WIRE,Sv.SPRINGS,Sv.RUNNERS))
+            for(var item:java.util.List.of(Sv.DECK,Sv.BLADES,Sv.WIRE,Sv.SPRINGS,Sv.RUNNERS,Sv.GORILLA_ARMS,Sv.BERSERK,Sv.BIOMONITOR,Sv.SECOND_HEART,Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO,Sv.TITANIUM_BONES,Sv.SELF_ICE,Sv.KERENZIKOV))
                 p.getInventory().placeItemBackInInventory(item.get().getDefaultInstance());
             source.sendSuccess(() -> Component.translatable("sv.cmd.kit",p.getDisplayName()),true);
             return 1;
@@ -67,7 +67,7 @@ final class TestCommands {
         Cycle cycle=Sv.user(p).cycle;
         source.sendSuccess(() -> Component.translatable("sv.cmd.status",p.getDisplayName(),
             Progress.level(p),String.format(Locale.ROOT,"%.2f",Progress.xp(p)),(int)Progress.need(p),
-            Progress.points(p),Long.bitCount(Progress.mask(p)),Math.round(cycle.heat),cycle.lock),false);
+            Progress.points(p),Progress.mask(p).size(),Math.round(cycle.heat),cycle.lock),false);
         return 1;
     }
 }

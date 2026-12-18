@@ -75,7 +75,7 @@ final class SaveTest {
         Surgery.open(p, pos);
         check(revision(p) != 0, "open session");
         act(p, Skill.ENDURANCE.ordinal());
-        check(Progress.mask(p) == 0, "no implant");
+        check(Progress.mask(p).equals(Skill.legacy(0)), "no implant");
 
         for (int i = 2; i < inv.items.size(); i++) inv.setItem(i, new ItemStack(Items.STONE, 64));
         var first = new Net.Action(Surgery.INSTALL, revision(p));
@@ -101,22 +101,22 @@ final class SaveTest {
         act(p, Surgery.INSTALL);
         check(named(installed(p), "SV-beta") && BodySlot.SPINE.count(p) == 1, "reinstall");
         act(p, Skill.ECONOMY.ordinal());
-        check(Progress.points(p) == 10 && Progress.mask(p) == 0, "missing prerequisite");
+        check(Progress.points(p) == 10 && Progress.mask(p).equals(Skill.legacy(0)), "missing prerequisite");
         var buy = new Net.Action(Skill.ENDURANCE.ordinal(), revision(p));
         Surgery.handle(p, buy);
         Surgery.handle(p, buy);
         act(p, Skill.ENDURANCE.ordinal());
-        check(Progress.points(p) == 9 && Progress.mask(p) == 1, "both stale and fresh duplicate purchases");
+        check(Progress.points(p) == 9 && Progress.mask(p).equals(Skill.legacy(1)), "both stale and fresh duplicate purchases");
         Surgery.handle(p,new Net.Action(Surgery.CLOSE,buy.revision()));
         check(!Sv.user(p).menu.viewing(),"close while waiting for receipt");
         Surgery.open(p,pos);
         act(p, Skill.ECONOMY.ordinal());
         act(p, Skill.CAPACITY.ordinal());
-        check(Progress.points(p) == 7 && Progress.mask(p) == 3, "missing cross-branch prerequisite");
+        check(Progress.points(p) == 7 && Progress.mask(p).equals(Skill.legacy(3)), "missing cross-branch prerequisite");
         act(p, Skill.COOLANT.ordinal());
         act(p, Skill.CAPACITY.ordinal());
         act(p, Skill.RANGE.ordinal());
-        check(Progress.points(p)==3 && Progress.mask(p)==15,"no eye skills without eyes");
+        check(Progress.points(p)==3 && Progress.mask(p).equals(Skill.legacy(15)),"no eye skills without eyes");
         var eyes=Sv.EYES.get().getDefaultInstance();
         eyes.set(DataComponents.CUSTOM_NAME,Component.literal("SV-vision"));
         inv.setItem(0,eyes);
@@ -131,6 +131,22 @@ final class SaveTest {
         act(p,Skill.RANGE.ordinal());
         act(p,Skill.FOCUS.ordinal());
 
+        // Extend the legacy profile using the same clinic transaction path.
+        inv.setItem(2,Sv.SECOND_HEART.get().getDefaultInstance());
+        inv.setItem(3,Sv.KERENZIKOV.get().getDefaultInstance());
+        inv.setItem(4,Sv.GORILLA_ARMS.get().getDefaultInstance());
+        act(p,Surgery.operation(BodySlot.BLOOD,2,Surgery.INSTALL));
+        act(p,Surgery.operation(BodySlot.NERVES,2,Surgery.INSTALL));
+        act(p,Surgery.operation(BodySlot.ARMS,3,Surgery.INSTALL));
+        check(inv.getItem(2).isEmpty() && inv.getItem(3).isEmpty() && inv.getItem(4).isEmpty(),"3.1 installs");
+        Progress.addPoints(p,6);
+        for(var skill:java.util.List.of(Skill.FOOTWORK,Skill.PERIMETER,Skill.FASTTRACK))
+            act(p,skill.ordinal());
+        // Distinct off-round remaining ticks catch resets on clone, logout or restore.
+        var data=Sv.data(p);
+        data.putInt("cd_second_heart",2881);
+        data.putInt(Berserk.REST,681);
+        data.putInt(Berserk.MAX,700);
         world.removeBlock(pos.north(), false);
         check(!Clinic.intact(world, pos), "couch removed");
         act(p, Surgery.EYE_REMOVE);
@@ -149,13 +165,20 @@ final class SaveTest {
 
     static void verify(ServerPlayer p) {
         check(Progress.level(p) == 10 && Math.abs(Progress.xp(p) - 8.7) < 1e-6, "persisted XP");
-        check(Progress.points(p) == 0 && Progress.mask(p) == 12303, "persisted points and skills");
+        var expected=new java.util.HashSet<>(Skill.legacy(12303));
+        expected.addAll(java.util.Set.of("footwork","perimeter","fasttrack"));
+        check(Progress.points(p)==0 && Progress.mask(p).equals(expected),"persisted points and skills beyond 64 bits");
+        check(BodySlot.BLOOD.kind(p)==2 && BodySlot.NERVES.kind(p)==2 && BodySlot.ARMS.kind(p)==3,"3.1 variants");
+        check(BodySlot.BLOOD.count(p,2)==0 && BodySlot.NERVES.count(p,2)==0 && BodySlot.ARMS.count(p,3)==0,"3.1 no duplicate");
+        int heart=Sv.data(p).getInt("cd_second_heart"),rage=Sv.data(p).getInt(Berserk.REST);
+        check(heart<=2881 && rage<=681 && rage>0 && heart-rage==2200,"residual heart and Berserk ticks");
+        System.out.println("SV EXPANSION VERIFY PASS second_heart="+heart+" berserk="+rage+" skill=fasttrack arms=3 blood=2 nerves=2");
         var eyes=ItemStack.parseOptional(p.registryAccess(),Sv.data(p).getCompound("slot_eyes"));
         check(BodySlot.EYES.occupied(p) && BodySlot.EYES.count(p)==0 && eyes.is(Sv.EYES.get()) &&
               eyes.getHoverName().getString().equals("SV-vision") && EyeStats.of(Progress.mask(p)).tier()==2,
               "persisted named eyes and tier");
         check(Sv.equipped(p) && named(installed(p), "SV-beta"), "persisted stack with CUSTOM_NAME");
         check(BodySlot.SPINE.count(p) == 0, "no duplicate after restart");
-        System.out.println("SV SAVE VERIFY PASS level=10 xp=8.7 points=0 mask=12303 stack=SV-beta eyes=SV-vision tier=2");
+        System.out.println("SV SAVE VERIFY PASS level=10 xp=8.7 points=0 legacy=12303 stack=SV-beta eyes=SV-vision tier=2");
     }
 }

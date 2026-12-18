@@ -64,20 +64,20 @@ final class TechTest {
                 slot(a,BodySlot.ARMS,1);
                 slot(a,BodySlot.LEGS,1);
                 act(a,Skill.FIBER.ordinal());
-                expect(Progress.mask(a)==0,"wire skills denied without wire");
+                expect(Progress.mask(a).equals(Skill.legacy(0)),"wire skills denied without wire");
                 for(var skill:new Skill[]{Skill.RAM,Skill.BANDWIDTH,Skill.COMPILE,Skill.TALON,Skill.LUNGE,Skill.FLURRY,Skill.SPRING})
                     act(a,skill.ordinal());
-                expect(Long.bitCount(Progress.mask(a))==7,"seven purchases");
+                expect(Progress.mask(a).size()==7,"seven purchases");
                 act(a,Skill.ECHO.ordinal());
                 expect(!Skill.ECHO.owned(Progress.mask(a)),"echo blocked without prerequisites");
                 for(var skill:new Skill[]{Skill.SALVAGE,Skill.SHUNT,Skill.ECHO,Skill.RIPOSTE,Skill.SUTURE,
                         Skill.SHOCKWAVE,Skill.IMPACT,Skill.CUSHION})act(a,skill.ordinal());
-                long mask=Progress.mask(a);
-                expect(Long.bitCount(mask)==15 && Skill.ECHO.owned(mask) && !Skill.ENDURANCE.owned(mask)
+                var mask=Progress.mask(a);
+                expect(mask.size()==15 && Skill.ECHO.owned(mask) && !Skill.ENDURANCE.owned(mask)
                         && Skill.SHUNT.owned(mask) && !Skill.MOMENTUM.owned(mask),"high skill bits independent");
                 int points=Progress.points(a);
                 act(a,Skill.ECHO.ordinal());
-                expect(Progress.points(a)==points && Progress.mask(a)==mask,"duplicate high skill rejected");
+                expect(Progress.points(a)==points && Progress.mask(a).equals(mask),"duplicate high skill rejected");
                 act(a,Surgery.CLOSE);
                 a.getInventory().selected=0;
             }
@@ -164,7 +164,7 @@ final class TechTest {
                 for(var skill:new Skill[]{Skill.FIBER,Skill.ARC,Skill.RELAY,Skill.SNARE,Skill.SIPHON})act(a,skill.ordinal());
                 slot(a,BodySlot.LEGS,2);
                 for(var skill:new Skill[]{Skill.STRIDE,Skill.PARKOUR,Skill.SLIPSTREAM,Skill.MOMENTUM})act(a,skill.ordinal());
-                expect(Long.bitCount(Progress.mask(a))==24 && Skill.MOMENTUM.owned(Progress.mask(a)),"all secondary skill branches");
+                expect(Progress.mask(a).size()==24 && Skill.MOMENTUM.owned(Progress.mask(a)),"all secondary skill branches");
                 act(a,Surgery.CLOSE);
             }
             case 217 -> {

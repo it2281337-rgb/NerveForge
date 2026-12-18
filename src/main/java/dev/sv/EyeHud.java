@@ -315,7 +315,7 @@ public final class EyeHud {
     private static String gear(int mask){
         if(mask<4)return tr("implants"+mask);
         java.util.List<String> names=new java.util.ArrayList<>();
-        for(int bit=0;bit<5;bit++)if((mask&(1<<bit))!=0)names.add(tr("part"+bit));
+        for(int bit=0;bit<10;bit++)if((mask&(1<<bit))!=0)names.add(tr("part"+bit));
         return String.join(" · ",names);
     }
     private static String tool(BlockState b){

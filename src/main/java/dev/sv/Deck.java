@@ -31,7 +31,7 @@ public final class Deck {
         Program(int cost,int range,int load,int cool){
             this.cost=cost;this.range=range;this.load=load;this.cool=cool;
         }
-        int delay(long mask){return Skill.COMPILE.owned(mask)?Math.round(load*.7f):load;}
+        int delay(Set<String> mask){return Skill.COMPILE.owned(mask)?Math.round(load*.7f):load;}
     }
     static final Program[] ALL=Program.values();
     // Negative request code starts the currently selected program, never a client-provided target.
@@ -87,7 +87,7 @@ public final class Deck {
     }
     private Status last;
     private int reason,age;
-    static int capacity(long mask){return Skill.RAM.owned(mask)?14:10;}
+    static int capacity(Set<String> mask){return Skill.RAM.owned(mask)?14:10;}
     private void init(ServerPlayer p){
         if(units>=0)return;
         var tag=Sv.data(p);
@@ -175,7 +175,7 @@ public final class Deck {
             return;
         }
         online=true;init(p);age++;
-        long mask=Progress.mask(p);
+        Set<String> mask=Progress.mask(p);
         boolean dirty=false;
         for(int i=0;i<timers.length;i++)if(timers[i]>0){timers[i]--;dirty=true;}
         if(dirty)Sv.data(p).putIntArray(TIMERS,timers.clone());
@@ -241,6 +241,8 @@ public final class Deck {
     }
     private boolean apply(ServerPlayer p,Program program){
         var level=p.serverLevel();
+        Physiology.reveal(p);
+        if(target instanceof ServerPlayer victim && Physiology.intercept(victim,p))return true;
         switch(program){
             case SWITCH -> {if(!pulse(p))return false;}
             case SURGE -> {if(!target.hurt(p.damageSources().playerAttack(p),8))return false;}

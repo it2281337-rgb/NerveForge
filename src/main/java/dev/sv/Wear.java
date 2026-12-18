@@ -123,12 +123,13 @@ final class Wear {
                 else RigData.sprint(pose,b,Mth.clamp(Math.abs(leg.xRot)*.91f,0,1),age,close);
                 pose.popPose();
             }
-            if((gear&24)!=0 && !ArmsClient.rendering(p)){
+            if((gear&152)!=0 && !ArmsClient.rendering(p)){
                 pose.pushPose();
                 (s<0?model.rightArm:model.leftArm).translateAndRotate(pose);
                 pose.scale(.0625f*s,.0625f,.0625f);
-                mount(pose,p,(gear&16)!=0,false);
+                mount(pose,p,(gear&144)!=0,false);
                 if((gear&16)!=0)RigData.filament(pose,b,0,0,close);
+                else if((gear&128)!=0)RigData.gorilla(pose,b,0,0,close);
                 else RigData.mantis(pose,b,0,0,close);
                 pose.popPose();
             }

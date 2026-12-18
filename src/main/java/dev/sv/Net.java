@@ -52,27 +52,28 @@ final class Net {
         void write(FriendlyByteBuf b){b.writeUtf(key);}
         public Type<Notice> type(){return ID;}
     }
-    record Profile(int level,int points,long mask,double xp,double need,boolean installed,
-                   boolean eyes,int lenses,boolean deck,int arms,int legs,int jam,long inventory,boolean clinic,int available,Stats stats,long revision,boolean open,boolean operated)
+    record Profile(int level,int points,java.util.Set<String> mask,double xp,double need,boolean installed,
+                   boolean eyes,int lenses,boolean deck,int arms,int legs,int jam,Map<String,Integer> inventory,boolean clinic,int available,Stats stats,long revision,boolean open,boolean operated)
             implements CustomPacketPayload {
         static final Type<Profile> ID=new Type<>(Sv.id("profile"));
+        int kind(BodySlot slot){return inventory.getOrDefault("slot_"+slot.id(),0);}
         int stock(BodySlot slot,int k){
             if(slot==BodySlot.SPINE)return available;
             if(slot==BodySlot.EYES)return lenses;
-            return (int)(inventory>>>slot.offset(k))&255;
+            return inventory.getOrDefault(slot.variant(k),0);
         }
         Profile(FriendlyByteBuf b){
-            this(b.readVarInt(),b.readVarInt(),b.readVarLong(),b.readDouble(),b.readDouble(),
-                b.readBoolean(),b.readBoolean(),b.readVarInt(),b.readBoolean(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readLong(),b.readBoolean(),b.readVarInt(),
+            this(b.readVarInt(),b.readVarInt(),Set.copyOf(b.readList(buf->buf.readUtf())),b.readDouble(),b.readDouble(),
+                b.readBoolean(),b.readBoolean(),b.readVarInt(),b.readBoolean(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readMap(buf->buf.readUtf(),buf->buf.readVarInt()),b.readBoolean(),b.readVarInt(),
                 new Stats(b.readVarInt(),b.readDouble(),b.readVarInt(),b.readVarInt(),b.readDouble(),
                     b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt()),
                 b.readLong(),b.readBoolean(),b.readBoolean());
         }
         void write(FriendlyByteBuf b){
-            b.writeVarInt(level); b.writeVarInt(points); b.writeVarLong(mask);
+            b.writeVarInt(level); b.writeVarInt(points); b.writeCollection(mask,(buf,id)->buf.writeUtf(id));
             b.writeDouble(xp); b.writeDouble(need);
             b.writeBoolean(installed); b.writeBoolean(eyes); b.writeVarInt(lenses);
-            b.writeBoolean(deck); b.writeVarInt(arms); b.writeVarInt(legs); b.writeVarInt(jam); b.writeLong(inventory); b.writeBoolean(clinic); b.writeVarInt(available);
+            b.writeBoolean(deck); b.writeVarInt(arms); b.writeVarInt(legs); b.writeVarInt(jam); b.writeMap(inventory,(buf,id)->buf.writeUtf(id),(buf,n)->buf.writeVarInt(n)); b.writeBoolean(clinic); b.writeVarInt(available);
             b.writeVarInt(stats.duration()); b.writeDouble(stats.gain()); b.writeVarInt(stats.cooldown());
             b.writeVarInt(stats.radius()); b.writeDouble(stats.speed()); b.writeVarInt(stats.fade());
             b.writeVarInt(stats.penalty()); b.writeVarInt(stats.weak()); b.writeVarInt(stats.nausea());
@@ -82,9 +83,9 @@ final class Net {
         public Type<Profile> type(){return ID;}
     }
     static void register(RegisterPayloadHandlersEvent event){
-        var r=event.registrar("7");
+        var r=event.registrar("8");
         Arms.register(r); Deck.register(r); Legs.register(r);
-        Scan.register(r);
+        Scan.register(r); Physiology.network(r);
         r.playToServer(Action.ID,StreamCodec.ofMember(Action::write,Action::new),(p,c)->Surgery.handle((ServerPlayer)c.player(),p));
         r.playToClient(Profile.ID,StreamCodec.ofMember(Profile::write,Profile::new),(p,c)->Client.receive(p));
         r.playToClient(Appearance.ID,StreamCodec.ofMember(Appearance::write,Appearance::new),(p,c)->Client.appearance(p));

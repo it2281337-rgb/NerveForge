@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "minecraft:golden_apple"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    },
+    "T": {
+      "item": "minecraft:totem_of_undying"
+    },
+    "K": {
+      "item": "sandevistan:coolant"
+    },
+    "H": {
+      "item": "minecraft:heart_of_the_sea"
+    }
+  },
+  "pattern": [
+    "GNG",
+    "XTX",
+    "KHK"
+  ],
+  "result": {
+    "id": "sandevistan:second_heart",
+    "count": 1
+  }
+}

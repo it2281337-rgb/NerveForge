@@ -200,7 +200,7 @@ public class OpticsCheck {
                 case 141 -> click((CyberScreen)mc.screen,260,14);
                 case 148 -> {click((CyberScreen)mc.screen,330,196);Client.action(0);}
                 case 160 -> {
-                    check(p.mask()==1 && p.points()==9 && p.stats().duration()==240,"skill once");
+                    check(p.mask().equals(Skill.legacy(1)) && p.points()==9 && p.stats().duration()==240,"skill once");
                     var screen=(CyberScreen)mc.screen;
                     click(screen,41,129);
                 }
@@ -330,6 +330,8 @@ public class OpticsCheck {
                     var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),net.minecraft.core.Direction.UP,pos,false);
                     mc.gameMode.useItemOn(mc.player,net.minecraft.world.InteractionHand.MAIN_HAND,hit);
                 }
+                case 1001 -> click((CyberScreen)mc.screen,186,37);
+                case 1006 -> {grab(mc,"organics");click((CyberScreen)mc.screen,186,37);}
                 case 1010 -> click((CyberScreen)mc.screen,191,72);
                 case 1020 -> {grab(mc,"conflict");Client.action(Surgery.operation(BodySlot.DECK,1,Surgery.INSTALL));}
                 case 1030 -> {
@@ -377,7 +379,7 @@ public class OpticsCheck {
                 case 1195 -> {mc.options.fov().set(70);mc.options.hideGui=false;
                     server.execute(()->server.getPlayerList().getPlayer(id).setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,Sv.RIOT_JACKET.get().getDefaultInstance()));
                     mc.options.setCameraType(CameraType.FIRST_PERSON);KeyMapping.click(ArmsClient.toggle.getKey());}
-                case 1231 -> {click((CyberScreen)mc.screen,77,131);click((CyberScreen)mc.screen,371,130);click((CyberScreen)mc.screen,304,175);}
+                case 1231 -> {click((CyberScreen)mc.screen,77,131);click((CyberScreen)mc.screen,336,130);click((CyberScreen)mc.screen,304,175);}
                 case 1245 -> {check(p.arms()==2,"wire swap");mc.screen.onClose();}
                 case 1255 -> KeyMapping.click(ArmsClient.toggle.getKey());
                 case 1268 -> grab(mc,"wireIdle");
@@ -550,6 +552,101 @@ public class OpticsCheck {
                 case 1690 -> check(!EyeClient.active && DeckClient.motion.position()==247,"deck standalone");
                 case 1755 -> {
                     check(DeckClient.motion.position()==0,"deck timeout");
+                    var who=server.getPlayerList().getPlayer(id);
+                    server.submit(()->{
+                        var legacy=new net.minecraft.nbt.CompoundTag();
+                        legacy.putLong("skills",(1L<<42)-1);
+                        check(Progress.read(legacy).size()==42 && Progress.read(legacy).contains("momentum"),"42 skills migrate once");
+                        var all=new java.util.HashSet<String>();
+                        for(int i=0;i<Skill.values().length;i++)for(var skill:Skill.values())if(skill.canBuy(all,100,100))all.add(skill.id());
+                        Progress.write(legacy,all);
+                        check(all.size()==75 && all.equals(Progress.read(legacy)),"75 skills reachable and saved");
+                        PhysiologyChecks.run(who);
+                        CombatCheck.run(who);
+                    }).join();
+                    for(var item:java.util.List.of(Sv.GORILLA_ARMS,Sv.BERSERK,Sv.BIOMONITOR,Sv.SECOND_HEART,Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO,Sv.TITANIUM_BONES,Sv.SELF_ICE,Sv.KERENZIKOV)){
+                        var lines=new ArrayList<Component>();
+                        Tips.append(item.get(),lines,true);
+                        check(lines.size()>=2 && lines.stream().noneMatch(c->c.getString().contains("Format error") ||
+                            c.getString().startsWith("item.sandevistan.")) &&
+                            mc.getItemRenderer().getModel(item.get().getDefaultInstance(),null,null,0)!=mc.getModelManager().getMissingModel(),
+                            "model and tooltip "+item.get().getDescriptionId());
+                    }
+                    server.execute(()->{
+                        who.teleportTo(who.serverLevel(),.3,120,-.3,0,0);
+                        who.getInventory().setItem(20,Sv.GORILLA_ARMS.get().getDefaultInstance());
+                        who.getInventory().setItem(21,Sv.SECOND_HEART.get().getDefaultInstance());
+                        who.getInventory().setItem(22,Sv.BERSERK.get().getDefaultInstance());
+                        who.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+                        Progress.addLevels(who,160);
+                        Surgery.open(who,pos);
+                    });
+                }
+                case 1770 -> {
+                    check(p.clinic() && p.stock(BodySlot.ARMS,3)>0 && p.stock(BodySlot.BLOOD,2)>0,"expanded inventory");
+                    click((CyberScreen)mc.screen,77,131);
+                    click((CyberScreen)mc.screen,384,130);
+                    click((CyberScreen)mc.screen,304,175);
+                }
+                case 1780 -> {
+                    check(p.arms()==3,"gorilla swap UI");
+                    click((CyberScreen)mc.screen,191,72);
+                    click((CyberScreen)mc.screen,374,175);
+                }
+                case 1790 -> {
+                    check(!p.deck(),"remove deck before berserk");
+                    click((CyberScreen)mc.screen,186,37);
+                    click((CyberScreen)mc.screen,371,130);
+                    click((CyberScreen)mc.screen,304,175);
+                }
+                case 1800 -> {
+                    check(p.kind(BodySlot.BLOOD)==2,"second heart installed");
+                    click((CyberScreen)mc.screen,191,72);
+                    click((CyberScreen)mc.screen,304,175);
+                }
+                case 1810 -> {
+                    check(p.kind(BodySlot.BERSERK)==1,"berserk installed");
+                    Client.action(Skill.FURY.ordinal());
+                }
+                case 1832 -> {
+                    check(Skill.FURY.owned(p.mask()),"berserk skill synced");
+                    grab(mc,"expansion");
+                    click((CyberScreen)mc.screen,260,14);
+                }
+                case 1845 -> {
+                    grab(mc,"berserkTree");
+                    mc.screen.onClose();
+                    var who=server.getPlayerList().getPlayer(id);
+                    server.submit(()->{
+                        who.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
+                        who.invulnerableTime=0;
+                        who.hurt(who.damageSources().generic(),200);
+                        check(who.isAlive() && who.getOffhandItem().isEmpty() && Sv.data(who).getInt("cd_second_heart")==0,"totem saves first");
+                        who.invulnerableTime=0;
+                        who.hurt(who.damageSources().generic(),200);
+                        check(who.isAlive() && Sv.data(who).getInt("cd_second_heart")>0,"heart saves next");
+                        who.setHealth(20);
+                    }).join();
+                }
+                case 1855 -> {
+                    // Removing the deck can fill the previously empty selected slot.
+                    var inventory=mc.player.getInventory();
+                    int free=inventory.getFreeSlot();
+                    check(free>=0 && free<9,"empty hotbar slot after surgery");
+                    inventory.selected=free;
+                }
+                case 1865 -> {
+                    check(mc.player.getMainHandItem().isEmpty(),"empty hand for gorilla deployment");
+                    key();KeyMapping.click(ArmsClient.toggle.getKey());
+                }
+                case 1910 -> {
+                    check(ArmsClient.deployed(3),"gorilla render");
+                    check(ArmsClient.berserkRemaining()>0,"berserk HUD with heart cooldown");
+                    grab(mc,"gorilla");
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                }
+                case 1921 -> {
+                    grab(mc,"gorilla3");
                     System.out.println("SV INTEGRATED PASS");
                     mc.stop();
                 }

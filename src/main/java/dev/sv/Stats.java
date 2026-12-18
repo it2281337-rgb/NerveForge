@@ -5,7 +5,7 @@ import static dev.sv.Skill.*;
 /** Effective limits after applying player upgrades to the server's base configuration. */
 record Stats(int duration, double gain, int cooldown, int radius, double speed, int fade,
              int penalty, int weak, int nausea, int slow, int lock) {
-    static Stats of(long mask) {
+    static Stats of(java.util.Set<String> mask) {
         // Scale the safety timer together with thermal endurance. Otherwise a longer
         // cycle would still hit the old heat ceiling at exactly ten seconds.
         double endurance = ENDURANCE.owned(mask) ? 1.20 : 1;
