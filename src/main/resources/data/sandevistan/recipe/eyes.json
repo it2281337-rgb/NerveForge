@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IRI",
+    "LPL",
+    " B "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "L": {
+      "item": "sandevistan:lens"
+    },
+    "P": {
+      "item": "sandevistan:processor"
+    },
+    "B": {
+      "item": "sandevistan:circuit"
+    }
+  },
+  "result": {
+    "id": "sandevistan:eyes",
+    "count": 1
+  }
+}

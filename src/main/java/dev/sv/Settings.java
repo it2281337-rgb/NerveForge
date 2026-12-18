@@ -1,0 +1,25 @@
+package dev.sv;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+import static net.neoforged.neoforge.common.ModConfigSpec.*;
+
+final class Settings {
+    private static final Builder s = new Builder(), c = new Builder();
+    static final IntValue duration = s.comment("Maximum cycle in ticks (20 ticks per second)").defineInRange("durationTicks",200,10,12000);
+    static final DoubleValue speed = s.comment("Fraction of normal time inside the field").defineInRange("timeScale",0.05,0.001,1.0);
+    static final DoubleValue gain = s.comment("Percentage points per second").defineInRange("heatPerSecond",10.0,0.01,200.0);
+    static final DoubleValue xpRate = s.comment("Cyber XP per positive vanilla XP point; fractional credit is retained").defineInRange("cyberXpRate",0.10,0.0,100.0);
+    static final IntValue lock = s.comment("Minimum time after critical overheating before restart, in ticks").defineInRange("criticalLockTicks",160,1,72000);
+    static final IntValue cooldown = s.comment("Cooling from 100% to 0% in ticks, independent of critical lock").defineInRange("cooldownTicks",400,1,72000);
+    static final IntValue radius = s.defineInRange("radius",32,2,128);
+    static final IntValue fade = s.defineInRange("recoveryTicks",24,1,100);
+    static final IntValue penalty = s.defineInRange("overloadTicks",120,0,1200);
+    static final IntValue weak = s.comment("Effect levels. Zero disables the effect").defineInRange("weakness",2,0,5);
+    static final IntValue nausea = s.defineInRange("nausea",1,0,5);
+    static final IntValue slow = s.defineInRange("slowness",2,0,5);
+    static final IntValue x = c.comment("Negative offsets anchor to right / bottom").defineInRange("hudX",10,-8192,8192);
+    static final IntValue y = c.defineInRange("hudY",10,-8192,8192);
+    static final DoubleValue fx = c.defineInRange("visualStrength",0.8,0.0,1.0);
+    static final DoubleValue volume = c.defineInRange("volume",0.75,0.0,1.0);
+    static final ModConfigSpec SERVER=s.build(), CLIENT=c.build();
+}

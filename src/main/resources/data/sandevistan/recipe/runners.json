@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": {
+      "item": "sandevistan:servo"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "B": {
+      "item": "sandevistan:circuit"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "pattern": [
+    "M M",
+    "FBF",
+    "G G"
+  ],
+  "result": {
+    "id": "sandevistan:runners",
+    "count": 1
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "start": {
+    "subtitle": "subtitles.sandevistan.start",
+    "sounds": [
+      "sandevistan:start"
+    ]
+  },
+  "stop": {
+    "subtitle": "subtitles.sandevistan.stop",
+    "sounds": [
+      "sandevistan:stop"
+    ]
+  },
+  "hum": {
+    "subtitle": "subtitles.sandevistan.hum",
+    "sounds": [
+      "sandevistan:hum"
+    ]
+  },
+  "warn": {
+    "subtitle": "subtitles.sandevistan.warn",
+    "sounds": [
+      "sandevistan:warn"
+    ]
+  },
+  "overload": {
+    "subtitle": "subtitles.sandevistan.overload",
+    "sounds": [
+      "sandevistan:overload"
+    ]
+  },
+  "ready": {
+    "subtitle": "subtitles.sandevistan.ready",
+    "sounds": [
+      "sandevistan:ready"
+    ]
+  },
+  "install": {
+    "subtitle": "subtitles.sandevistan.install",
+    "sounds": [
+      "sandevistan:install"
+    ]
+  },
+  "eyes_on": {
+    "subtitle": "subtitles.sandevistan.eyes_on",
+    "sounds": [
+      "sandevistan:eyes_on"
+    ]
+  },
+  "eyes_off": {
+    "subtitle": "subtitles.sandevistan.eyes_off",
+    "sounds": [
+      "sandevistan:eyes_off"
+    ]
+  },
+  "scan": {
+    "subtitle": "subtitles.sandevistan.scan",
+    "sounds": [
+      "sandevistan:scan"
+    ]
+  },
+  "extend": {
+    "subtitle": "subtitles.sandevistan.extend",
+    "sounds": [
+      "sandevistan:extend"
+    ]
+  },
+  "retract": {
+    "subtitle": "subtitles.sandevistan.retract",
+    "sounds": [
+      "sandevistan:retract"
+    ]
+  },
+  "slash": {
+    "subtitle": "subtitles.sandevistan.slash",
+    "sounds": [
+      "sandevistan:slash"
+    ]
+  },
+  "wire": {
+    "subtitle": "subtitles.sandevistan.wire",
+    "sounds": [
+      "sandevistan:wire"
+    ]
+  },
+  "dash": {
+    "subtitle": "subtitles.sandevistan.dash",
+    "sounds": [
+      "sandevistan:dash"
+    ]
+  },
+  "spring": {
+    "subtitle": "subtitles.sandevistan.spring",
+    "sounds": [
+      "sandevistan:spring"
+    ]
+  },
+  "land": {
+    "subtitle": "subtitles.sandevistan.land",
+    "sounds": [
+      "sandevistan:land"
+    ]
+  },
+  "shockwave": {
+    "subtitle": "subtitles.sandevistan.shockwave",
+    "sounds": [
+      "sandevistan:shockwave"
+    ]
+  },
+  "link_open": {
+    "subtitle": "subtitles.sandevistan.link_open",
+    "sounds": [
+      "sandevistan:link_open"
+    ]
+  },
+  "link_close": {
+    "subtitle": "subtitles.sandevistan.link_close",
+    "sounds": [
+      "sandevistan:link_close"
+    ]
+  },
+  "select": {
+    "subtitle": "subtitles.sandevistan.select",
+    "sounds": [
+      "sandevistan:select"
+    ]
+  },
+  "unlock": {
+    "subtitle": "subtitles.sandevistan.unlock",
+    "sounds": [
+      "sandevistan:unlock"
+    ]
+  },
+  "denied": {
+    "subtitle": "subtitles.sandevistan.denied",
+    "sounds": [
+      "sandevistan:denied"
+    ]
+  }
+}

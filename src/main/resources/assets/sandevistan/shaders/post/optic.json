@@ -1,0 +1,7 @@
+{
+  "targets": ["retina"],
+  "passes": [
+    { "name": "sandevistan:optic", "intarget": "minecraft:main", "outtarget": "retina" },
+    { "name": "blit", "intarget": "retina", "outtarget": "minecraft:main" }
+  ]
+}

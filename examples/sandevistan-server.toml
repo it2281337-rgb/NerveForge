@@ -1,0 +1,43 @@
+#Maximum cycle in ticks (20 ticks per second)
+# Default: 200
+# Range: 10 ~ 12000
+durationTicks = 200
+#Fraction of normal time inside the field
+# Default: 0.05
+# Range: 0.001 ~ 1.0
+timeScale = 0.05
+#Percentage points per second
+# Default: 10.0
+# Range: 0.01 ~ 200.0
+heatPerSecond = 10.0
+#Cooling from 100% to 0% in ticks, independent of critical lock
+# Default: 400
+# Range: 1 ~ 72000
+cooldownTicks = 400
+# Default: 32
+# Range: 2 ~ 128
+radius = 32
+# Default: 24
+# Range: 1 ~ 100
+recoveryTicks = 24
+# Default: 120
+# Range: 0 ~ 1200
+overloadTicks = 120
+#Effect levels. Zero disables the effect
+# Default: 2
+# Range: 0 ~ 5
+weakness = 2
+# Default: 1
+# Range: 0 ~ 5
+nausea = 1
+# Default: 2
+# Range: 0 ~ 5
+slowness = 2
+#Cyber XP per positive vanilla XP point; fractional credit is retained
+# Default: 0.1
+# Range: 0.0 ~ 100.0
+cyberXpRate = 0.1
+#Minimum time after critical overheating before restart, in ticks
+# Default: 160
+# Range: 1 ~ 72000
+criticalLockTicks = 160

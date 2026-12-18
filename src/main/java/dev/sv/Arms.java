@@ -1,0 +1,162 @@
+package dev.sv;
+
+import java.util.ArrayList;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
+import java.util.Comparator;
+import java.util.UUID;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+/** Runtime state belongs to one player in one dimension. The client never chooses hit entities. */
+final class Arms {
+    static final int TOGGLE=0,HIT=1,DASH=2;
+    int kind;
+    private int swing, ready, recovery, dashCooldown, sync, counter;
+    record Input(int op) implements CustomPacketPayload {
+        static final Type<Input> ID=new Type<>(Sv.id("arm_input"));
+        public Type<Input> type(){return ID;}
+    }
+    record State(UUID id,int kind,int swing,int dash) implements CustomPacketPayload {
+        static final Type<State> ID=new Type<>(Sv.id("arm_state"));
+        State(FriendlyByteBuf b){this(b.readUUID(),b.readByte(),b.readVarInt(),b.readVarInt());}
+        void write(FriendlyByteBuf b){b.writeUUID(id);b.writeByte(kind);b.writeVarInt(swing);b.writeVarInt(dash);}
+        public Type<State> type(){return ID;}
+    }
+    static void register(PayloadRegistrar r){
+        r.playToServer(Input.ID,StreamCodec.of((buf,a)->buf.writeByte(a.op),buf->new Input(buf.readByte())),
+            (a,ctx)->{ServerPlayer p=(ServerPlayer)ctx.player();Sv.user(p).arms.handle(p,a.op);});
+        r.playToClient(State.ID,StreamCodec.ofMember(State::write,State::new),(a,ctx)->ArmsClient.receive(a));
+    }
+
+    private void update(ServerPlayer p){
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,new State(p.getUUID(),kind,swing,dashCooldown));
+        sync=20;
+    }
+    private static void sound(ServerPlayer p,String id){
+        p.serverLevel().playSound(null,p.getX(),p.getY(),p.getZ(),Sv.sounds.get(id).get(),SoundSource.PLAYERS,.75f,.95f+p.getRandom().nextFloat()*.1f);
+    }
+    private void deploy(ServerPlayer p,int value){
+        kind=value;
+        counter=0;
+        ready=7;
+        sound(p,kind==0?"retract":"extend");
+        update(p);
+    }
+    private boolean valid(ServerPlayer p){
+        return p.isAlive() && !p.isRemoved() && !p.isSpectator() && p.getMainHandItem().isEmpty()
+            && !Sv.jammed(p) && !p.isSleeping();
+    }
+    void tick(ServerPlayer p){
+        if(kind!=0 && (!valid(p) || BodySlot.ARMS.kind(p)!=kind)){
+            deploy(p,0);
+            return;
+        }
+        if(kind!=0 && --sync<=0)update(p);
+        if(Sv.blocked(p))return;
+        if(counter>0)counter--;
+        if(ready>0)ready--;
+        if(recovery>0)recovery--;
+        if(dashCooldown>0)dashCooldown--;
+    }
+
+    void handle(ServerPlayer p,int op){
+        if(!valid(p) || Sv.blocked(p) || ready>0 || p.isUsingItem())return;
+        int equipped=BodySlot.ARMS.kind(p);
+        if(equipped==0)return;
+        if(op==TOGGLE){deploy(p,kind==0?equipped:0);return;}
+        if(kind!=equipped || (op!=HIT && op!=DASH))return;
+        boolean dash=op==DASH, wire=kind==2;
+        if(dash){
+            if(wire || dashCooldown>0 || !p.onGround() || p.getAbilities().flying || p.isPassenger()
+                || p.isInWaterOrBubble() || p.isFallFlying() || p.isInLava()
+                || p.level().noCollision(p,p.getBoundingBox().move(0,-.055,0)))return;
+            dashCooldown=4; // bound repeated targeting attempts, even on a miss
+        }else if(recovery>0)return;
+        long skills=Progress.mask(p);
+        var stats=Tuning.arm(skills,wire);
+        double range=dash?stats.dashRange():stats.range();
+        var origin=p.getEyePosition();
+        var look=p.getViewVector(1);
+        var end=origin.add(look.scale(range));
+        var targets=new ArrayList<LivingEntity>();
+        for(var e:p.serverLevel().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(range))){
+            if(e==p || !e.isAlive() || e.isSpectator() || e instanceof ArmorStand || e.isInvisibleTo(p)
+                || e.isAlliedTo(p) || p.isAlliedTo(e) || !e.isAttackable() || !p.canAttack(e)
+                || e instanceof TamableAnimal pet && pet.isTame()
+                || e instanceof Player other && (!p.getServer().isPvpAllowed() || !p.canHarmPlayer(other) || other.isCreative()))continue;
+            var bounds=e.getBoundingBox();
+            if(bounds.distanceToSqr(origin)>range*range)continue;
+            var beam=bounds.inflate(.13);
+            boolean direct=beam.contains(origin)||beam.clip(origin,end).isPresent();
+            if(!direct && (!wire || !(e instanceof Enemy || e instanceof Player)
+                || bounds.getCenter().subtract(origin).normalize().dot(look)<.74))continue;
+            if(p.hasLineOfSight(e))targets.add(e);
+        }
+        targets.sort(Comparator.comparingDouble(e->e.getBoundingBox().distanceToSqr(origin)));
+        if(dash){
+            if(targets.isEmpty())return;
+            var d=targets.getFirst().position().subtract(p.position()).multiply(1,0,1);
+            if(d.length()<1.8)return;
+            // Keep gravity, collision and step height under normal movement control.
+            p.setDeltaMovement(d.normalize().scale(Math.min(1.95,(d.length()-1.15)*.47)));
+            p.hurtMarked=true;
+            dashCooldown=stats.dashDelay();
+            if(Skill.RIPOSTE.owned(skills))counter=30;
+            sound(p,"dash");
+            p.serverLevel().sendParticles(ParticleTypes.CLOUD,p.getX(),p.getY()+.1,p.getZ(),9,.14,.08,.14,.04);
+            update(p);
+            return;
+        }
+        recovery=stats.recovery();
+        swing++;
+        p.resetAttackStrengthTicker();
+        p.swing(InteractionHand.MAIN_HAND,true);
+        sound(p,wire?"wire":"slash");
+        update(p);
+        int limit=stats.targets();
+        float power=stats.damage();
+        int applied=0,hostiles=0;
+        for(var target:targets){
+            if(!CommonHooks.onPlayerAttackTarget(p,target))continue;
+            if(target.hurt(p.damageSources().playerAttack(p),power)){
+                if(!wire && counter>0){
+                    counter=0;
+                    target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,60,0));
+                }
+                if(target instanceof Enemy){
+                    hostiles++;
+                    if(wire && Skill.SNARE.owned(skills))
+                        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,35,1));
+                    if(!wire && !target.isAlive() && Skill.SUTURE.owned(skills)){
+                        p.heal(2);
+                        dashCooldown=0;
+                        update(p);
+                        p.serverLevel().sendParticles(ParticleTypes.HEART,p.getX(),p.getY(1),p.getZ(),2,.15,.1,.15,0);
+                    }
+                }
+                p.serverLevel().sendParticles(wire?ParticleTypes.ELECTRIC_SPARK:ParticleTypes.CRIT,
+                    target.getX(),target.getY(.55),target.getZ(),8,.23,.23,.23,.12);
+                if(applied++==0 && wire && Skill.RELAY.owned(skills) && target.isAlive() && BodySlot.DECK.occupied(p))
+                    Deck.transmit(p,target);
+                if(applied>=limit)break;
+            }
+            if(!wire)break;
+        }
+        if(wire && hostiles>=2 && Skill.SIPHON.owned(skills))Sv.user(p).deck.refund(p,1);
+    }
+}

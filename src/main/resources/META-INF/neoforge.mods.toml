@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="sandevistan"
+version="3.0.7"
+displayName="Nerveforge"
+authors="SV Lab"
+logoFile="nerveforge.png"
+description="Implants, time control, optical scanning, programmable cyberdecks and streetwear."
+[[mixins]]
+config="sandevistan.mixins.json"
+[[dependencies.sandevistan]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.230,21.2)"
+side="BOTH"
+[[dependencies.sandevistan]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+side="BOTH"

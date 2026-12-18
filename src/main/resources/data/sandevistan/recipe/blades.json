@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "M": {
+      "item": "sandevistan:servo"
+    },
+    "B": {
+      "item": "sandevistan:circuit"
+    }
+  },
+  "pattern": [
+    "D D",
+    "INI",
+    "MBM"
+  ],
+  "result": {
+    "id": "sandevistan:blades",
+    "count": 1
+  }
+}

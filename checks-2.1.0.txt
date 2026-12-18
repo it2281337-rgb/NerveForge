@@ -1,0 +1,47 @@
+[21:03:21] [Server thread/INFO] [minecraft/GameTestServer]: All 3 required tests passed :)
+SV PASS deny non-op
+SV PASS sv status
+SV PASS sv level 10
+SV PASS sv xp 30 @s
+SV PASS sv points 7
+SV PASS sv heat 95
+SV PASS sv kit
+SV PASS command results
+SV PASS cool
+SV PASS K and cyber XP
+SV PASS readonly
+SV PASS right-click
+SV PASS install once
+SV PASS replace
+SV PASS remove
+SV PASS skill once
+SV PASS tree zoom
+SV PASS active
+SV PASS warm
+SV PASS restart
+SV PASS overload
+SV PASS lock
+SV PASS lock ends
+SV PASS post-overheat restart
+SV PASS lens inventory
+SV PASS dual implants
+SV PASS eye swap
+SV PASS eye extraction
+SV PASS eye skill
+SV PASS all eye skills
+SV PASS mob scan
+SV PASS night
+SV PASS target mark
+SV PASS hostiles
+SV PASS exposed ore
+SV PASS zoom
+SV PASS block scan
+SV PASS optics reset
+SV INTEGRATED PASS
+SV PASS echo SLIM adult, skin rig, head pose and scale
+SV PASS echo WIDE adult, skin rig, head pose and scale
+SV OPTICAL PASS player=PulseB implants=3 armor=6 speed=true occlusion=true reacquired=true
+SV SAVE VERIFY PASS level=10 xp=8.7 points=0 mask=12303 stack=SV-beta eyes=SV-vision tier=2
+SV SAVE SETUP PASS
+SV save PASS
+SV reload PASS

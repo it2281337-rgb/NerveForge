@@ -1,0 +1,24 @@
+allprojects {
+ configurations.configureEach {
+   exclude group:"io.netty",module:"netty-transport-native-epoll"
+   exclude group:"net.neoforged",module:"DevLaunch"
+ }
+ afterEvaluate {
+   sourceSets.main.java.srcDir 'src/multi/java'
+   tasks.register('exportMP') {
+     dependsOn 'classes', 'prepareClientRun', 'prepareServerRun'
+     doLast {
+       ["client","server"].each { type ->
+         
+         def out=project.file("build/pair/"+type+".args")
+         out.parentFile.mkdirs()
+         def argsFile=project.file("build/moddev/"+type+"RunProgramArgs.txt")
+         def vm=project.file("build/moddev/"+type+"RunVmArgs.txt")
+         def dirs=sourceSets.main.output
+         def mf=dirs.files.collect{"sandevistan%%"+it.absolutePath}.join(';')
+         out.text=vm.text+"\n"+'"-Dfml.modFolders='+mf.replace('\\','/')+'"\n-cp\n"'+sourceSets.main.runtimeClasspath.asPath.replace('\\','/')+'"\n'+argsFile.text+'\n'
+       }
+     }
+   }
+ }
+}

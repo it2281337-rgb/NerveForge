@@ -1,0 +1,13 @@
+#Negative offsets anchor to right / bottom
+# Default: 10
+# Range: -8192 ~ 8192
+hudX = 10
+# Default: 10
+# Range: -8192 ~ 8192
+hudY = 10
+# Default: 0.8
+# Range: 0.0 ~ 1.0
+visualStrength = 0.8
+# Default: 0.75
+# Range: 0.0 ~ 1.0
+volume = 0.75

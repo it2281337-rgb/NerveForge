@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": {
+      "item": "sandevistan:servo"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "B": {
+      "item": "sandevistan:circuit"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "H": {
+      "item": "minecraft:honey_block"
+    }
+  },
+  "pattern": [
+    "M M",
+    "SBS",
+    "IHI"
+  ],
+  "result": {
+    "id": "sandevistan:springs",
+    "count": 1
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,part=foot": {
+      "model": "sandevistan:block/medical_couch_foot",
+      "y": 0
+    },
+    "facing=east,part=foot": {
+      "model": "sandevistan:block/medical_couch_foot",
+      "y": 90
+    },
+    "facing=south,part=foot": {
+      "model": "sandevistan:block/medical_couch_foot",
+      "y": 180
+    },
+    "facing=west,part=foot": {
+      "model": "sandevistan:block/medical_couch_foot",
+      "y": 270
+    },
+    "facing=north,part=head": {
+      "model": "sandevistan:block/medical_couch_head",
+      "y": 0
+    },
+    "facing=east,part=head": {
+      "model": "sandevistan:block/medical_couch_head",
+      "y": 90
+    },
+    "facing=south,part=head": {
+      "model": "sandevistan:block/medical_couch_head",
+      "y": 180
+    },
+    "facing=west,part=head": {
+      "model": "sandevistan:block/medical_couch_head",
+      "y": 270
+    }
+  }
+}

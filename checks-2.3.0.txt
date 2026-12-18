@@ -1,0 +1,218 @@
+
+checks23
+[16:20:39] [Server thread/INFO] [minecraft/GameTestServer]: All 3 required tests passed :)
+SV PASS deny non-op
+SV PASS sv status
+SV PASS sv level 10
+SV PASS sv xp 30 @s
+SV PASS sv points 7
+SV PASS sv heat 95
+SV PASS sv kit
+SV PASS command results
+SV PASS cool
+SV PASS legacy leg slot migration preserves components
+SV PASS K and cyber XP
+SV PASS readonly
+SV PASS right-click
+SV PASS install once
+SV PASS replace
+SV PASS remove
+SV PASS skill once
+SV PASS tree zoom
+SV PASS active
+SV PASS warm
+SV PASS restart
+SV PASS echo SLIM adult, skin rig, head pose and scale
+SV PASS echo WIDE adult, skin rig, head pose and scale
+SV PASS rear camera
+SV PASS clear first person
+SV PASS front camera
+SV PASS overload
+SV PASS lock
+SV PASS lock ends
+SV PASS post-overheat restart
+SV PASS lens inventory
+SV PASS dual implants
+SV PASS eye swap
+SV PASS eye extraction
+SV PASS eye skill
+SV PASS all eye skills
+SV PASS mob scan
+SV PASS night
+SV PASS target mark
+SV PASS hostiles
+SV PASS exposed ore
+SV PASS zoom
+SV PASS block scan
+SV PASS optics reset
+SV PASS mutual exclusion
+SV PASS OS extraction
+SV PASS deck installation
+SV PASS blades installed
+SV PASS runners installed
+SV PASS leg swap
+SV PASS translated tooltip item.sandevistan.implant
+SV PASS baked model item.sandevistan.implant
+SV PASS translated tooltip item.sandevistan.eyes
+SV PASS baked model item.sandevistan.eyes
+SV PASS translated tooltip item.sandevistan.deck
+SV PASS baked model item.sandevistan.deck
+SV PASS translated tooltip item.sandevistan.blades
+SV PASS baked model item.sandevistan.blades
+SV PASS translated tooltip item.sandevistan.wire
+SV PASS baked model item.sandevistan.wire
+SV PASS translated tooltip item.sandevistan.springs
+SV PASS baked model item.sandevistan.springs
+SV PASS translated tooltip item.sandevistan.runners
+SV PASS baked model item.sandevistan.runners
+SV PASS translated tooltip item.sandevistan.dampers
+SV PASS baked model item.sandevistan.dampers
+SV PASS fall reduction tooltip tracks skill
+SV PASS spring fall allowance
+SV PASS upgraded fall damping
+SV PASS render blades
+SV PASS wire swap
+SV PASS render wire
+SV PASS mob program cooldown
+SV PASS retained springs
+SV PASS expanded tooltip rendered
+SV PASS client Z jump
+SV INTEGRATED PASS
+BUILD SUCCESSFUL in 1m 50s
+
+small23
+SV PASS deny non-op
+SV PASS sv status
+SV PASS sv level 10
+SV PASS sv xp 30 @s
+SV PASS sv points 7
+SV PASS sv heat 95
+SV PASS sv kit
+SV PASS command results
+SV PASS cool
+SV PASS legacy leg slot migration preserves components
+SV PASS K and cyber XP
+SV PASS readonly
+SV PASS right-click
+SV PASS install once
+SV PASS replace
+SV PASS remove
+SV PASS skill once
+SV PASS tree zoom
+SV PASS active
+SV PASS warm
+SV PASS restart
+SV PASS echo SLIM adult, skin rig, head pose and scale
+SV PASS echo WIDE adult, skin rig, head pose and scale
+SV PASS rear camera
+SV PASS clear first person
+SV PASS front camera
+SV PASS overload
+SV PASS lock
+SV PASS lock ends
+SV PASS post-overheat restart
+SV PASS lens inventory
+SV PASS dual implants
+SV PASS eye swap
+SV PASS eye extraction
+SV PASS eye skill
+SV PASS all eye skills
+SV PASS mob scan
+SV PASS night
+SV PASS target mark
+SV PASS hostiles
+SV PASS exposed ore
+SV PASS zoom
+SV PASS block scan
+SV PASS optics reset
+SV PASS mutual exclusion
+SV PASS OS extraction
+SV PASS deck installation
+SV PASS blades installed
+SV PASS runners installed
+SV PASS leg swap
+SV PASS translated tooltip item.sandevistan.implant
+SV PASS baked model item.sandevistan.implant
+SV PASS translated tooltip item.sandevistan.eyes
+SV PASS baked model item.sandevistan.eyes
+SV PASS translated tooltip item.sandevistan.deck
+SV PASS baked model item.sandevistan.deck
+SV PASS translated tooltip item.sandevistan.blades
+SV PASS baked model item.sandevistan.blades
+SV PASS translated tooltip item.sandevistan.wire
+SV PASS baked model item.sandevistan.wire
+SV PASS translated tooltip item.sandevistan.springs
+SV PASS baked model item.sandevistan.springs
+SV PASS translated tooltip item.sandevistan.runners
+SV PASS baked model item.sandevistan.runners
+SV PASS translated tooltip item.sandevistan.dampers
+SV PASS baked model item.sandevistan.dampers
+SV PASS fall reduction tooltip tracks skill
+SV PASS spring fall allowance
+SV PASS upgraded fall damping
+SV PASS render blades
+SV PASS wire swap
+SV PASS render wire
+SV PASS mob program cooldown
+SV PASS retained springs
+SV PASS expanded tooltip rendered
+SV PASS client Z jump
+SV INTEGRATED PASS
+BUILD SUCCESSFUL in 2m 47s
+
+mp23/build/pair/mp/tech23a/server
+TECH PASS slot DECK variant 1
+TECH PASS deck prevents spine install
+TECH PASS spine prevents deck install
+TECH PASS slot ARMS variant 1
+TECH PASS slot LEGS variant 1
+TECH PASS wire skills denied without wire
+TECH PASS seven purchases
+TECH PASS player acquired
+TECH PASS loading before jam
+TECH PASS jam and RAM debit
+TECH PASS jammed activation denied
+TECH PASS regen and cooldown
+TECH PASS remote trapdoor
+TECH PASS no air jump on release
+TECH PASS blades deployed
+TECH PASS no air dash
+TECH PASS ground dash
+TECH PASS jam expires
+TECH PASS client dash displacement
+TECH PASS jump starts grounded
+TECH PASS charged jump
+TECH PASS client jump displacement
+TECH PASS slot ARMS variant 2
+TECH PASS slot LEGS variant 2
+TECH PASS enhanced speed
+TECH PASS wire deployed
+TECH PASS wire damage
+TECH PASS wire program relay
+TECH PASS RAM restored from player NBT
+TECH PASS two client profiles and jam
+TECH PASS wire multi hit
+TECH PASS blind relayed
+TECH PASS disorientation
+TECH PASS surge hits mob
+TECH PASS piston extended
+TECH PASS piston reverted
+TECH PASS dispenser fired
+TECH PASS iron door
+TECH PASS remote deck, blades and leg charge
+TECH PASS remote wire and runners after swap
+SV TECH PASS
+
+verify23
+30 70 40 8.634 40 8.634
+95 195 100 21.586 5 1.079
+211 234 23 4.749 23 4.739
+285 310 25 5.396 25 5.612
+335 375 2 0.432 40 8.634
+405 445 40 8.634 0 0.000
+Max Z error after 6 ticks: 0.431
+PASS
+
+
+release23
+BUILD SUCCESSFUL in 1m 1s

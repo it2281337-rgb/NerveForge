@@ -1,0 +1,83 @@
+package dev.sv;
+
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.*;
+
+/** Persistent keys are independent of protocol ordering. Kind zero always means empty. */
+enum BodySlot {
+    SPINE("spine",Sv.IMPLANT), EYES("eyes",Sv.EYES), DECK("deck",Sv.DECK),
+    ARMS("arms",Sv.BLADES,Sv.WIRE), LEGS("legs",Sv.SPRINGS,Sv.RUNNERS);
+
+    private final String key;
+    private final List<Supplier<? extends Item>> items;
+    @SafeVarargs BodySlot(String id,Supplier<? extends Item>... variants) {
+        key="slot_"+id;
+        items=List.of(variants);
+    }
+    boolean occupied(Player p){return Sv.data(p).contains(key,Tag.TAG_COMPOUND);}
+    int size(){return items.size();}
+    Item item(int kind){return items.get(kind-1).get();}
+    int kind(Player p){
+        if(!occupied(p))return 0;
+        if(size()==1)return 1;
+        String id=Sv.data(p).getCompound(key).getString("id");
+        if(this==LEGS && id.equals("sandevistan:dampers"))return 1;
+        for(int k=1;k<=size();k++)
+            if(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item(k)).toString().equals(id))return k;
+        return 0;
+    }
+    private boolean accepts(ItemStack stack,int k){return k>0 && k<=size() && (stack.is(item(k)) || this==LEGS && k==1 && stack.is(Sv.DAMPERS.get())) && stack.getCount()==1;}
+    int count(ServerPlayer p){return count(p,1);}
+    int count(ServerPlayer p,int k){
+        int n=0;
+        for(var stack:p.getInventory().items)if(accepts(stack,k))n++;
+        return n;
+    }
+    // Five one-byte counters, one for each additional implant type. Inventory has 36 slots.
+    int offset(int k){return 8*(switch(this){case DECK->0;case ARMS->1;case LEGS->3;default->throw new IllegalArgumentException();}+k-1);}
+    static long stock(ServerPlayer p){
+        long result=0;
+        for(BodySlot slot:List.of(DECK,ARMS,LEGS))
+            for(int k=1;k<=slot.size();k++)result|=(long)slot.count(p,k)<<slot.offset(k);
+        return result;
+    }
+
+    // Rewrite the identifier only, preserving count, custom name and data components.
+    static void migrateLegs(Player p){
+        var stack=Sv.data(p).getCompound(LEGS.key);
+        if("sandevistan:dampers".equals(stack.getString("id")))stack.putString("id","sandevistan:springs");
+    }
+    boolean change(ServerPlayer p,int action){return change(p,action,1);}
+    boolean change(ServerPlayer p,int action,int k){
+        if(k<1 || k>size() || (action!=Surgery.INSTALL && action!=Surgery.REMOVE && action!=Surgery.SWAP))return false;
+        // These operating systems are mutually exclusive, including inventory swaps.
+        if(action!=Surgery.REMOVE && ((this==DECK && SPINE.occupied(p)) || (this==SPINE && DECK.occupied(p))))return false;
+        var inv=p.getInventory();
+        var data=Sv.data(p);
+        boolean installed=occupied(p);
+        if(action==Surgery.INSTALL ? installed : !installed)return false;
+        int previous=kind(p);
+        if(action==Surgery.REMOVE && previous!=k)return false;
+        ItemStack old=installed ? ItemStack.parseOptional(p.registryAccess(),data.getCompound(key)) : ItemStack.EMPTY;
+        if(installed && !accepts(old,previous))return false;
+        int target=-1;
+        if(action==Surgery.REMOVE)target=inv.getFreeSlot();
+        else for(int i=0;i<inv.items.size();i++){
+            if(accepts(inv.getItem(i),k)){target=i;break;}
+        }
+        if(target<0)return false;
+        if(action==Surgery.REMOVE)data.remove(key);
+        else {
+            data.put(key,inv.getItem(target).save(p.registryAccess()));
+            migrateLegs(p);
+        }
+        inv.setItem(target,old);
+        inv.setChanged();
+        p.inventoryMenu.broadcastChanges();
+        return true;
+    }
+}

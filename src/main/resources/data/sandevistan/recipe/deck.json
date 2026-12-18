@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "sandevistan:circuit"
+    },
+    "K": {
+      "item": "sandevistan:coolant"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    "GBG",
+    "KXK",
+    "IRI"
+  ],
+  "result": {
+    "id": "sandevistan:deck",
+    "count": 1
+  }
+}

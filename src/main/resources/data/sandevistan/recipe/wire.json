@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "T": {
+      "item": "minecraft:string"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "M": {
+      "item": "sandevistan:servo"
+    },
+    "B": {
+      "item": "sandevistan:circuit"
+    }
+  },
+  "pattern": [
+    "TNT",
+    "AGA",
+    "MBM"
+  ],
+  "result": {
+    "id": "sandevistan:wire",
+    "count": 1
+  }
+}
