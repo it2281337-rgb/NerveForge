@@ -34,7 +34,10 @@ public final class Sv {
     private static DeferredItem<Item> part(String id){
         return ITEMS.registerSimpleItem(id,new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
     }
-    static final DeferredItem<Item> GORILLA_ARMS=part("gorilla_arms"),
+    static final DeferredItem<Item> DYNALAR=part("dynalar"), ZETATECH=part("zetatech"),
+        QIANT=part("qiant"), FALCON=part("falcon"), APOGEE=part("apogee"),
+        CAPACITY_SHARD=ITEMS.registerItem("capacity_shard",CapacityShard::new),
+        GORILLA_ARMS=part("gorilla_arms"),
         BERSERK=part("berserk"),
         BIOMONITOR=part("biomonitor"),
         SECOND_HEART=part("second_heart"),
@@ -132,7 +135,7 @@ public final class Sv {
     static void jam(ServerPlayer p,int ticks,boolean forceCooldown){
         var u=user(p);
         var c=u.cycle;
-        var stats=Stats.of(Progress.mask(p));
+        var stats=Chrome.stats(p);
         u.scanning=false;
         data(p).putInt("jam",Math.max(data(p).getInt("jam"),ticks));
         if(c.running)c.stop(stats);
@@ -160,8 +163,8 @@ public final class Sv {
         if(now-u.last<3)return;
         u.last=now;
         Cycle c=u.cycle;
-        if(c.running)c.stop(Stats.of(Progress.mask(p)));
-        else c.start();
+        if(c.running)c.stop(Chrome.stats(p));
+        else if(!Neural.offline(p,BodySlot.SPINE) && c.start())Neural.use(p,BodySlot.SPINE,10);
         c.save(data(p));
     }
     static void effect(ServerPlayer p,Holder<MobEffect> type,int level,int ticks){
@@ -179,14 +182,16 @@ public final class Sv {
                 if(jam==1 || jam%5==0)u.menu.sync(p,false,false);
             }
 
+            Neural.tick(p,c);
             u.phys.tick(p);
             if(!c.running && c.left==0 && c.lock==0 && c.shock==0 && c.recovery==0)continue;
-            Stats stats=Stats.of(Progress.mask(p));
+            Stats stats=Chrome.stats(p);
             if(!valid(p)){
                 if(c.running)c.stop(stats);
                 c.recovery=0;
             }
             if(c.advance(stats)){
+                Neural.use(p,BodySlot.SPINE,30);
                 effect(p,MobEffects.WEAKNESS,stats.weak(),stats.penalty());
                 effect(p,MobEffects.CONFUSION,stats.nausea(),stats.penalty());
                 effect(p,MobEffects.MOVEMENT_SLOWDOWN,stats.slow(),stats.penalty());
@@ -214,7 +219,7 @@ public final class Sv {
                 u.lastGear=gear;
             }
             if(u.first || send || u.sent || worn!=u.wearing || (worn && (periodic || u.menu.viewing()))){
-                Stats stats=Stats.of(Progress.mask(p));
+                Stats stats=Chrome.stats(p);
                 PacketDistributor.sendToPlayer(p,new Net.Frame(c.state(),(float)c.heat/100,
                     c.remaining(stats),1-(float)c.heat/100,c.left,c.lock,c.shock,fields));
             }

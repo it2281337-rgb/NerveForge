@@ -47,7 +47,8 @@ public final class Clinic {
                 .title(Component.translatable("itemGroup.sandevistan.cybernetics"))
                 .icon(() -> PROCESSOR.get().getDefaultInstance())
                 .displayItems((params, out) -> {
-                    out.accept(Sv.IMPLANT.get());
+                    for(int i=1;i<=BodySlot.SPINE.size();i++)out.accept(BodySlot.SPINE.item(i));
+                    out.accept(Sv.CAPACITY_SHARD.get());
                     out.accept(Sv.EYES.get());
                     out.accept(Sv.LENS.get());
                     for(var item:java.util.List.of(Sv.DECK,Sv.BLADES,Sv.WIRE,Sv.SPRINGS,Sv.RUNNERS,Sv.GORILLA_ARMS,Sv.BERSERK,Sv.BIOMONITOR,Sv.SECOND_HEART,Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO,Sv.TITANIUM_BONES,Sv.SELF_ICE,Sv.KERENZIKOV,Sv.SERVO))out.accept(item.get());

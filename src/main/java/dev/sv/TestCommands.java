@@ -18,7 +18,8 @@ final class TestCommands {
         root.executes(c -> report(c.getSource(), c.getSource().getPlayerOrException()));
         root.then(target(literal("status"), (s,p,n) -> report(s,p)));
         root.then(target(literal("kit"), (source,p,n) -> {
-            p.getInventory().placeItemBackInInventory(Sv.IMPLANT.get().getDefaultInstance());
+            for(int i=1;i<=BodySlot.SPINE.size();i++)p.getInventory().placeItemBackInInventory(BodySlot.SPINE.item(i).getDefaultInstance());
+            p.getInventory().placeItemBackInInventory(Sv.CAPACITY_SHARD.get().getDefaultInstance());
             p.getInventory().placeItemBackInInventory(Sv.EYES.get().getDefaultInstance());
             p.getInventory().placeItemBackInInventory(Clinic.COUCH_ITEM.get().getDefaultInstance());
             for(var item:java.util.List.of(Sv.DECK,Sv.BLADES,Sv.WIRE,Sv.SPRINGS,Sv.RUNNERS,Sv.GORILLA_ARMS,Sv.BERSERK,Sv.BIOMONITOR,Sv.SECOND_HEART,Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO,Sv.TITANIUM_BONES,Sv.SELF_ICE,Sv.KERENZIKOV))
@@ -58,7 +59,7 @@ final class TestCommands {
 
     private static int heat(CommandSourceStack source,ServerPlayer p,int amount){
         Cycle cycle=Sv.user(p).cycle;
-        cycle.setHeat(amount,Stats.of(Progress.mask(p)));
+        cycle.setHeat(amount,Chrome.stats(p));
         cycle.save(Sv.data(p));
         return report(source,p);
     }

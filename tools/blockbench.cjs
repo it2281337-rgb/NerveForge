@@ -5,8 +5,15 @@ async function run(){
  if(!page)throw Error('Blockbench 5.2 not found');
  const ws=new WebSocket(page.webSocketDebuggerUrl);
  let code=process.argv[2]==='export'?fs.readFileSync('tools/export.bb.js','utf8'):'[Blockbench.version, Object.keys(Codecs), typeof newProject,typeof Cube,typeof Group,typeof Texture,typeof Formats.java_block, ModelProject.all.length]';
+ if(process.argv[3]==='edgerunner'){
+   const lights={dynalar:'#42f7a8',zetatech:'#39dbff',qiant:'#ff3279',falcon:'#ff7314',apogee:'#ffd851',capacity_shard:'#bf72ff'};
+   code=code.replace(/for\(const name of \[.*?\]\)/,'for(const name of '+JSON.stringify(Object.keys(lights))+')')
+     .replace(' for(let i=0;i<16;i++){',' colors[5]='+JSON.stringify(lights)+'[name]; for(let i=0;i<16;i++){')
+     .replace(/ if\(name==='implant'\)[\s\S]*? await new Promise/,fs.readFileSync('tools/edgerunner.bb.js','utf8')+' await new Promise');
+ }
  if(process.argv[3]==='expansion'){
-   const names=Object.keys(require('./implantRecipes.cjs'));
+   const all=require('./implantRecipes.cjs');
+   const names=Object.keys(all).filter(id=>!Object.hasOwn(all.edgerunner,id));
    code=code.replace(/for\(const name of \[.*?\]\)/,'for(const name of '+JSON.stringify(names)+')')
      .replace(/ if\(name==='implant'\)[\s\S]*? await new Promise/,fs.readFileSync('tools/expansion.bb.js','utf8')+' await new Promise');
  }

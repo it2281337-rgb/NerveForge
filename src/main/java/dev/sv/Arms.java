@@ -59,6 +59,7 @@ final class Arms {
         p.serverLevel().playSound(null,p.getX(),p.getY(),p.getZ(),Sv.sounds.get(id).get(),SoundSource.PLAYERS,.75f,.95f+p.getRandom().nextFloat()*.1f);
     }
     private void deploy(ServerPlayer p,int value){
+        if(value!=0)Neural.use(p,BodySlot.ARMS,5);
         kind=value;held=-1;
         counter=0;
         ready=7;
@@ -67,7 +68,7 @@ final class Arms {
     }
     private boolean valid(ServerPlayer p){
         return p.isAlive() && !p.isRemoved() && !p.isSpectator() && p.getMainHandItem().isEmpty()
-            && !Sv.jammed(p) && !p.isSleeping();
+            && !Sv.jammed(p) && !Neural.offline(p,BodySlot.ARMS) && !p.isSleeping();
     }
     void tick(ServerPlayer p){
         if(initial)dashCooldown=Math.clamp(Sv.data(p).getInt(DASH_KEY),0,2400);
@@ -139,6 +140,7 @@ final class Arms {
             // Keep gravity, collision and step height under normal movement control.
             p.setDeltaMovement(d.normalize().scale(Math.min(1.95,(d.length()-1.15)*.47)));
             p.hurtMarked=true;
+            Neural.use(p,BodySlot.ARMS,5);
             dashCooldown=stats.dashDelay();saveCooldown(p);
             if(Skill.RIPOSTE.owned(skills))counter=30;
             sound(p,"dash");
@@ -194,6 +196,7 @@ final class Arms {
         double radius=slam?CombatConfig.radius.get()+(Skill.FAULT.owned(mask)?1:0):Math.min(3.2,p.entityInteractionRange());
         double damage=slam?CombatConfig.slam.get():CombatConfig.base.get()+CombatConfig.extra.get()*fraction*fraction+
             (Skill.PISTON.owned(mask)?2:0)+(full && Berserk.active(p) && Skill.ONSLAUGHT.owned(mask)?4:0);
+        if(slam || full)Neural.use(p,BodySlot.ARMS,slam?7:4);
         if(slam){dashCooldown=CombatConfig.slamDelay.get();saveCooldown(p);}
         held=-1; recovery=slam?14:10;
         swing++;

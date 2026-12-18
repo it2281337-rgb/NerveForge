@@ -49,7 +49,7 @@ public final class Tips {
         return switch(type(item)){
             case "spine" -> {
                 if(Client.profile==null)yield tr("sync");
-                var s=Client.profile.stats();
+                var s=Client.profile.baseStats();
                 yield tr("field",s.radius(),num(100*s.speed()),time(new Cycle().remaining(s)),time(s.cooldown()),time(s.lock()));
             }
             case "eyes" -> {
@@ -73,10 +73,27 @@ public final class Tips {
     }
 
     @SubscribeEvent public static void tooltip(ItemTooltipEvent event){
-        append(event.getItemStack().getItem(),event.getToolTip(),Screen.hasShiftDown());
+        var spec=Chrome.of(event.getItemStack().getItem());
+        var lines=event.getToolTip();
+        if(spec!=null && !lines.isEmpty() && !event.getItemStack().has(net.minecraft.core.component.DataComponents.CUSTOM_NAME))
+            lines.set(0,lines.getFirst().copy().withColor(spec.color()&0xffffff));
+        append(event.getItemStack().getItem(),lines,Screen.hasShiftDown());
     }
 
     static void append(Item item,List<Component> out,boolean expanded){
+        var chrome=Chrome.of(item);
+        if(chrome!=null){
+            line(out,chrome.color()&0xffffff,I18n.get(chrome.key())+(chrome.load>0?" / "+I18n.get("edge.cost",chrome.load):""));
+            if(chrome==Chrome.CAPACITY_SHARD || chrome.ordinal()>0 && chrome.ordinal()<=Chrome.APOGEE.ordinal()){
+                line(out,TEXT,I18n.get(item.getDescriptionId()+".desc"));
+                line(out,GOLD,I18n.get(item.getDescriptionId()+".use",key(Client.toggle)));
+                if(expanded && chrome.load>0 && Client.profile!=null){
+                    var stats=chrome.tune(Client.profile.baseStats());
+                    line(out,MINT,I18n.get("edge.stats",stats.duration()/20.0,stats.radius(),stats.cooldown()/20.0));
+                }
+                return;
+            }
+        }
         String id=type(item);
         if(extra(item)){
             line(out,MINT,summary(item));
@@ -95,7 +112,7 @@ public final class Tips {
         switch(id){
             case "spine" -> {
                 if(Client.profile!=null){
-                    var s=Client.profile.stats();
+                    var s=Client.profile.baseStats();
                     line(out,TEXT,tr("heat",num(s.gain()),time(s.fade())));
                     if(s.penalty()>0 && s.weak()+s.slow()+s.nausea()>0){
                         line(out,CORAL,tr("overload",time(s.penalty())));

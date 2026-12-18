@@ -273,12 +273,13 @@ public final class EyeHud {
         if(loot!=null){
             ItemStack stack=loot.getItem();
             String rarity=stack.getRarity().getSerializedName();
-            String key="optic.sv.rarity."+rarity;
+            var spec=Chrome.of(stack.getItem());
+            String key=spec==null?"optic.sv.rarity."+rarity:spec.key();
             g.fill(x+5,y+18,x+23,y+38,0x59431727);
             g.renderItem(stack,x+6,y+20);
             label(g,x+21,y+19,width-21,stack.getHoverName().getString(),AQUA);
             label(g,x+21,y+31,width-21,tr("stack",stack.getCount(),range),SKY);
-            label(g,x,y+44,width,tr("grade",I18n.exists(key)?I18n.get(key):rarity),tone);
+            label(g,x,y+44,width,tr("grade",I18n.exists(key)?I18n.get(key):rarity),spec==null?tone:spec.color());
             label(g,x,y+height-11,width,tr(tagged==loot?"clear":"mark",mark.getTranslatedKeyMessage().getString()),AQUA);
         } else if(block!=null){
             var id=BuiltInRegistries.BLOCK.getKey(block.getBlock());

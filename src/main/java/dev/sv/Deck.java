@@ -100,7 +100,7 @@ public final class Deck {
     private static boolean equipped(ServerPlayer p){
         return p.isAlive() && !p.isRemoved() && !p.isSpectator() && !BodySlot.SPINE.occupied(p) && BodySlot.DECK.occupied(p);
     }
-    private static boolean usable(ServerPlayer p){return equipped(p) && !Sv.jammed(p);}
+    private static boolean usable(ServerPlayer p){return equipped(p) && !Sv.jammed(p) && !Neural.offline(p,BodySlot.DECK);}
     void refund(ServerPlayer p,int amount){
         if(!usable(p))return;
         init(p);
@@ -150,6 +150,7 @@ public final class Deck {
         int delay=program.delay(Progress.mask(p));
         // Let the hit that carries SURGE finish its vanilla damage immunity window.
         total=left=wire?Math.max(program==Program.SURGE?12:1,(delay+1)/2):delay;
+        Neural.use(p,BodySlot.DECK,7);
         reason=1;
     }
 

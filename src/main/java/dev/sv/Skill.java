@@ -77,7 +77,13 @@ enum Skill {
     BACKLASH("backlash", BodySlot.NERVES, 1, 3, 9, "traceback"),
     FOOTWORK("footwork", BodySlot.NERVES, 2, 1, 2),
     PERIMETER("perimeter", BodySlot.NERVES, 2, 2, 5, "footwork"),
-    FASTTRACK("fasttrack", BodySlot.NERVES, 2, 3, 9, "perimeter");
+    FASTTRACK("fasttrack", BodySlot.NERVES, 2, 3, 9, "perimeter"),
+    HEADROOM("headroom",BodySlot.EDGE,0,2,3),
+    OVERCLOCK("overclock",BodySlot.EDGE,0,3,7,"headroom"),
+    SHIELDING("shielding",BodySlot.EDGE,0,4,12,"overclock"),
+    COMPOSURE("composure",BodySlot.EDGE,0,2,3),
+    DETOX("detox",BodySlot.EDGE,0,3,7,"composure"),
+    EDGERUNNER("edgerunner",BodySlot.EDGE,0,5,15,"detox","overclock");
 
     private final String id;
     private final BodySlot slot;

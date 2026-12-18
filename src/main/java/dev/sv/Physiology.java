@@ -48,6 +48,7 @@ final class Physiology {
         }
         int get(ServerPlayer p){return Math.max(0,Sv.data(p).getInt(key));}
         void start(ServerPlayer p,int percent,int extra){
+            Neural.use(p,switch(this){case HEART,BIO->BodySlot.BLOOD;case CAMO->BodySlot.SKIN;default->BodySlot.NERVES;},this==HEART?20:6);
             Sv.data(p).putInt(key,duration.get()*percent/100+extra);
         }
     }

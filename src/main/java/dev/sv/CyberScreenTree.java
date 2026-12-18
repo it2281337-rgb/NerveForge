@@ -41,6 +41,7 @@ final class CyberScreenTree {
     private String title(int i){
         return switch(slot){
             case SPINE -> tr("branch"+i);
+            case EDGE -> tr("edgeBranch"+i);
             case EYES -> tr("eyeBranch"+i);
             case ARMS -> tr("armsBranch"+i);
             case DECK -> tr(i==0?"deckBranch":"circuitBranch");
@@ -104,7 +105,7 @@ final class CyberScreenTree {
     private static boolean owned(Skill node){return node.owned(Client.profile.mask());}
     private boolean fits(Skill node){
         int kind=CyberScreen.current(slot);
-        return kind>0 && (node.kind()==0 || kind==node.kind());
+        return slot==BodySlot.EDGE || kind>0 && (slot==BodySlot.SPINE || node.kind()==0 || kind==node.kind());
     }
     private boolean ready(Skill node){
         var p=Client.profile;
@@ -125,7 +126,7 @@ final class CyberScreenTree {
         if(!inside(sx,sy,12,55,232,133))return null;
         double px=(sx-128-panX)/scale+128, py=(sy-121-panY)/scale+121;
         for(var skill:nodes){
-            int r=skill.cost()==3?16:13;
+            int r=skill.cost()>=3?16:13;
             if(inside(px,py,x(skill)-r,y(skill)-r,2*r,2*r))return skill;
         }
         return null;
@@ -218,7 +219,7 @@ final class CyberScreenTree {
                 boolean over=skill==hovered;
                 int accent=statusColor(skill),x=x(skill),y=y(skill);
                 float h=glow[skill.ordinal()]=Mth.lerp(1-(float)Math.exp(-dt*21),glow[skill.ordinal()],over?1:0);
-                boolean crown=skill.cost()==3;
+                boolean crown=skill.cost()>=3;
                 int radius=crown?15:skill.requires().isEmpty()?12:10;
                 int cut=crown?12:3;
                 if(owned(skill)||over||skill==chosen){

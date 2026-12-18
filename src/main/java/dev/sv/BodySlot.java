@@ -9,11 +9,11 @@ import net.minecraft.world.item.*;
 
 /** Persistent keys are independent of protocol ordering. Kind zero always means empty. */
 enum BodySlot {
-    SPINE("spine",Sv.IMPLANT), EYES("eyes",Sv.EYES), DECK("deck",Sv.DECK),
+    SPINE("spine",Sv.IMPLANT,Sv.DYNALAR,Sv.ZETATECH,Sv.QIANT,Sv.FALCON,Sv.APOGEE), EYES("eyes",Sv.EYES), DECK("deck",Sv.DECK),
     ARMS("arms",Sv.BLADES,Sv.WIRE,Sv.GORILLA_ARMS), LEGS("legs",Sv.SPRINGS,Sv.RUNNERS),
     BERSERK("berserk",Sv.BERSERK), BLOOD("blood",Sv.BIOMONITOR,Sv.SECOND_HEART),
     SKIN("skin",Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO), SKELETON("skeleton",Sv.TITANIUM_BONES),
-    NERVES("nerves",Sv.SELF_ICE,Sv.KERENZIKOV);
+    NERVES("nerves",Sv.SELF_ICE,Sv.KERENZIKOV), EDGE("edge");
 
     private final String key;
     private final List<Supplier<? extends Item>> items;
@@ -53,6 +53,7 @@ enum BodySlot {
                 if(count>0)result.put(slot.variant(i),count);
             }
         }
+        Neural.snapshot(p,result);
         return java.util.Map.copyOf(result);
     }
 
@@ -61,9 +62,10 @@ enum BodySlot {
         var stack=Sv.data(p).getCompound(LEGS.key);
         if("sandevistan:dampers".equals(stack.getString("id")))stack.putString("id","sandevistan:springs");
     }
-    boolean change(ServerPlayer p,int action){return change(p,action,1);}
+    boolean change(ServerPlayer p,int action){return change(p,action,action==Surgery.REMOVE?kind(p):1);}
     boolean change(ServerPlayer p,int action,int k){
         if(k<1 || k>size() || (action!=Surgery.INSTALL && action!=Surgery.REMOVE && action!=Surgery.SWAP))return false;
+        if(action!=Surgery.REMOVE && !Chrome.accepts(p,this,k))return false;
         // These operating systems are mutually exclusive, including inventory swaps.
         if(action!=Surgery.REMOVE && os())for(var other:values())
             if(other!=this && other.os() && other.occupied(p))return false;

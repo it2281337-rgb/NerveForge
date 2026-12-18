@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "Y": {
+      "item": "minecraft:echo_shard"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    },
+    "U": {
+      "item": "minecraft:nether_star"
+    },
+    "J": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "pattern": [
+    "YDY",
+    "XUX",
+    "YJY"
+  ],
+  "result": {
+    "id": "sandevistan:capacity_shard",
+    "count": 1
+  }
+}

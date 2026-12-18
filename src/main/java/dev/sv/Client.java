@@ -100,7 +100,9 @@ public final class Client {
         };
         if(now-previousCue.getOrDefault(name,-1000L)<delay)return null;
         previousCue.put(name,now);
-        SoundInstance s=SimpleSoundInstance.forUI(Sv.sounds.get(name).get(),1f,volume.get().floatValue());
+        int stage=profile==null?0:profile.inventory().getOrDefault("severity",0);
+        float pitch=1f+(float)(Math.sin(now*.012)*stage*.14*Settings.distortion.get());
+        SoundInstance s=SimpleSoundInstance.forUI(Sv.sounds.get(name).get(),pitch,volume.get().floatValue());
         Minecraft.getInstance().getSoundManager().play(s);
         return s;
     }
@@ -152,10 +154,12 @@ public final class Client {
             loop=new Hum();
             audio.play(loop);
         }
+        NeuralHud.audio();
         Visual.strength=fx.get().floatValue();
         Visual.tick(frame.state()==1 || frame.shock()>0?Visual.strength:0,frame.heat(),frame.shock()>0 && frame.state()!=1);
     }
     @SubscribeEvent public static void render(RenderGuiEvent.Post e){
+        NeuralHud.render(e.getGuiGraphics());
         var p=Minecraft.getInstance().player;
         if(p!=null && Sv.equipped(p) && !(Minecraft.getInstance().screen instanceof CyberScreen))Hud.render(e.getGuiGraphics(),frame.state(),frame.heat(),frame.remaining(),
             frame.progress(),frame.lock(),x.get(),y.get(),fx.get().floatValue());

@@ -1,7 +1,10 @@
 const fs=require("fs"),dir="src/main/resources/assets/sandevistan/models/item/";
 for(let item of fs.readdirSync("blockbench").filter(x=>x.endsWith(".bbmodel"))){
  const name=item.split('.')[0],file=dir+name+'.json',m=JSON.parse(fs.readFileSync(file));
- if(process.argv[2]==='expansion' && !Object.hasOwn(require('./implantRecipes.cjs'),name))continue;
+ const recipes=require('./implantRecipes.cjs');
+ const edge=Object.hasOwn(recipes.edgerunner,name);
+ if(process.argv[2]==='edgerunner' && !edge)continue;
+ if(process.argv[2]==='expansion' && (edge || !Object.hasOwn(recipes,name)))continue;
  delete m.format_version;
  m.textures.particle='#0';
  m.gui_light='front';

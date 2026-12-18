@@ -21,6 +21,16 @@ final class Settings {
     static final IntValue y = c.defineInRange("hudY",10,-8192,8192);
     static final DoubleValue fx = c.defineInRange("visualStrength",0.8,0.0,1.0);
     static final DoubleValue volume = c.defineInRange("volume",0.75,0.0,1.0);
+    static final IntValue baseLoad=s.defineInRange("baseCapacity",40,1,1000);
+    static final DoubleValue maxLoad=s.defineInRange("installationLimit",1.5,1.0,4.0),
+        stressGain=s.defineInRange("stressGain",1.0,0.0,10.0),
+        relief=s.defineInRange("stressRecovery",1.0,0.0,10.0),
+        failureChance=s.defineInRange("failureChance",0.18,0.0,1.0);
+    static final IntValue apogeeBonus=s.defineInRange("apogeeExtensionTicks",60,0,200);
+    static final DoubleValue falconDamage=s.defineInRange("falconMeleeMultiplier",1.25,1.0,3.0);
+    static final BooleanValue reduceFlash=c.define("reduceFlashing",false);
+    static final DoubleValue noise=c.defineInRange("neuralInterference",0.75,0.0,1.0),
+        distortion=c.defineInRange("neuralAudio",0.5,0.0,1.0);
     static final boolean combat=CombatConfig.configure(s);
     static final ModConfigSpec SERVER=s.build(), CLIENT=c.build();
 }

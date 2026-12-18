@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "sandevistan:circuit"
+    },
+    "S": {
+      "item": "sandevistan:servo"
+    },
+    "M": {
+      "item": "sandevistan:implant"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "pattern": [
+    "ICI",
+    "SMS",
+    "IRI"
+  ],
+  "result": {
+    "id": "sandevistan:dynalar",
+    "count": 1
+  }
+}

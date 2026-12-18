@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "V": {
+      "item": "minecraft:blue_ice"
+    },
+    "K": {
+      "item": "sandevistan:coolant"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    },
+    "M": {
+      "item": "sandevistan:implant"
+    },
+    "P": {
+      "item": "minecraft:packed_ice"
+    }
+  },
+  "pattern": [
+    "VKV",
+    "XMX",
+    "PKP"
+  ],
+  "result": {
+    "id": "sandevistan:zetatech",
+    "count": 1
+  }
+}

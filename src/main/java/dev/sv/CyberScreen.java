@@ -50,6 +50,7 @@ public final class CyberScreen extends Screen {
     private int page(){return selected/5*5;}
     private static final int[] CX={185,84,191,77,185}, CY={113,78,72,131,165};
     private final CyberScreenTree[] trees=java.util.Arrays.stream(SLOTS).map(CyberScreenTree::new).toArray(CyberScreenTree[]::new);
+    private final CyberScreenTree edgeTree=new CyberScreenTree(BodySlot.EDGE);
     private CyberScreenTree tree=trees[0];
     private int selected,kind=1;
     private BodySlot slot(){return SLOTS[selected];}
@@ -65,6 +66,7 @@ public final class CyberScreen extends Screen {
 
     public CyberScreen(){
         super(Component.translatable("cyber.sandevistan.title"));
+        if(Client.profile!=null)kind=Math.max(1,current(slot()));
         Client.play("link_open");
     }
     @Override public boolean isPauseScreen(){return false;}
@@ -141,6 +143,7 @@ public final class CyberScreen extends Screen {
             }
             else {
                 body(c,now,pulse);
+                grade(c);
                 double px=c.x,py=c.y;
                 g.pose().pushPose();
                 g.pose().translate(DETAIL_X,DETAIL_Y,0);
@@ -180,7 +183,7 @@ public final class CyberScreen extends Screen {
     }
     private void branchTab(CyberScreenCanvas c,int i){
         int x=12+i%5*46;
-        boolean active=selected==i;
+        boolean active=tree!=edgeTree && selected==i;
         int accent=AQUA;
         boolean over=c.hit(x,190,45,15);
         float h=c.approach(5+i%5,over);
@@ -197,8 +200,16 @@ public final class CyberScreen extends Screen {
         c.box(12,21,84,2,EDGE);
         c.box(12,21,Math.round(84*xp),2,AQUA);
         for(int i=1;i<12;i++)c.box(12+i*7,21,1,2,INK);
-        c.text(number(p.xp())+" / "+number(p.need())+" XP",12,34,93,PAPER);
-        if(c.hit(10,4,94,42)||c.hit(310,5,75,18))c.tooltip(tr("profile",number(p.xp()),number(p.need())),tr("gainxp"));
+        if(skills){
+            c.frame(12,29,92,17,3,tree==edgeTree?AMBER:RED);
+            c.center("EDGERUNNER",58,34,86,tree==edgeTree || c.hit(12,29,92,17)?AMBER:AQUA);
+        }else{
+            int cap=metric("capacity"),load=metric("load");
+            c.text(tr("load",load,cap,projected()),12,34,138,tooHeavy()?RED:projected()>cap?AMBER:AQUA);
+            c.box(12,44,138,1,EDGE);
+            c.box(12,44,Math.min(138,138*load/Math.max(1,cap)),1,load>cap?RED:AQUA);
+        }
+        if(c.hit(10,4,94,20)||c.hit(310,5,75,18))c.tooltip(tr("profile",number(p.xp()),number(p.need())),tr("gainxp"));
         c.box(12,25,396,1,alpha(RED,170));
         c.frame(390,4,20,18,4,alpha(RED,80+Math.round(c.approach(10,c.hit(390,4,20,21))*160)));
         c.glyph(400,13,c.hit(390,4,20,21)?PAPER:RED,0,130,68,40,16,40,68,130,0);
@@ -239,6 +250,7 @@ public final class CyberScreen extends Screen {
     }
     private void footer(CyberScreenCanvas c,long now){
         String message=skills?limitation():installReason();
+        if(message.isEmpty() && !skills && tooHeavy())message=tr("limit",metric("limit"));
         int color=message.isEmpty()?AQUA:AMBER;
         if(message.isEmpty())message=tr("allow");
         if(Client.surgeryAt>0 && now-Client.surgeryAt<1350 && color==AQUA)message=tr("done");
@@ -403,23 +415,45 @@ public final class CyberScreen extends Screen {
         }
     }
 
+    private int metric(String id){return Client.profile.inventory().getOrDefault(id,0);}
+    private int projected(){return metric("load")-Chrome.cost(slot(),current(slot()))+Chrome.cost(slot(),kind);}
+    private boolean tooHeavy(){return projected()>Math.max(metric("load"),metric("limit"));}
+    private void grade(CyberScreenCanvas c){
+        var model=Chrome.of(slot().item(kind));
+        c.text(I18n.get(model.key()).toUpperCase(Locale.ROOT)+" / "+model.load,263,52,79,model.color());
+        c.right(tr("stress",metric("stress")),408,52,60,metric("severity")>0?RED:AQUA);
+        if(c.hit(12,28,140,19)||c.hit(263,50,145,11))c.tooltip(tr("limit",metric("limit")),tr("stressHint"));
+        if(selected!=0)return;
+        for(int i=1;i<=variants();i++){
+            int x=264+(i-1)*24;
+            var item=slot().item(i);
+            var spec=Chrome.of(item);
+            boolean over=c.hit(x,62,23,12);
+            c.box(x,62,23,12,alpha(spec.color(),kind==i?78:over?55:18));
+            c.center("0"+i,x+11,64,21,current(slot())==i?AQUA:spec.color());
+            if(kind==i)c.box(x,73,23,1,PAPER);
+            if(over)c.tooltip(item.getDescription().getString(),I18n.get(item.getDescriptionId()+".desc"),
+                I18n.get(spec.key())+" / "+spec.load+"  "+tr("stock32",Client.profile.stock(slot(),i)));
+        }
+    }
+
     private void spineDetails(CyberScreenCanvas c,int n){
         var p=Client.profile;
-        var s=p.stats();
+        var s=p.forSpine(kind);
         var f=Client.frame;
         int heat=Math.round(f.heat()*100);
         int color=heat>=80 || f.state()==2?RED:f.state()==3?SKY:AQUA;
-        c.g.renderItem(Sv.IMPLANT.get().getDefaultInstance(),204,54);
-        c.text(I18n.get("item.sandevistan.implant"),226,59,126,PAPER);
+        c.g.renderItem(slot().item(kind).getDefaultInstance(),204,54);
+        c.text(slot().item(kind).getDescription().getString(),226,59,126,PAPER);
         c.right(tr("rank",n+1),407,59,54,AQUA);
-        c.wrap(tr("description"),205,75,202,2,MUTED);
+        c.wrap(kind==1?tr("description"):I18n.get(slot().item(kind).getDescriptionId()+".desc"),205,75,202,2,MUTED);
         if(c.hit(201,54,208,42))c.tooltip(tr("details",Client.toggle.getTranslatedKeyMessage().getString()));
         c.text(!p.installed()?tr("empty"):f.state()==3?tr("cooling"):I18n.get("hud.sandevistan."+STATE[f.state()]),205,100,109,color);
         c.right(tr("heat")+" "+heat+"%",407,100,90,PAPER);
         c.box(205,112,202,4,EDGE);
         c.box(205,112,Math.round(f.heat()*202),4,color);
         for(int i=1;i<20;i++)c.box(205+i*10,112,1,4,INK);
-        int available=p.installed() || f.heat()>0?f.remaining():Math.min(s.duration(),(int)Math.ceil(2000/s.gain()));
+        int available=current(slot())==kind?f.remaining():(int)Math.ceil((1-f.heat())*Math.min(s.duration(),2000/s.gain()));
         String[] titles={"time","range","remaining","cool"};
         String[] values={number((1-s.speed())*100)+"%",tr("rangeval",s.radius()),seconds(available),seconds(s.cooldown())};
         tiles(c,titles,values);
@@ -505,7 +539,7 @@ public final class CyberScreen extends Screen {
     private boolean installed(){return current(slot())>0;}
     private int inBag(){
         return switch(slot()){
-            case SPINE -> Client.profile.available();
+            case SPINE -> Client.profile.stock(slot(),kind);
             case EYES -> Client.profile.lenses();
             default -> Client.profile.stock(slot(),kind);
         };
@@ -530,10 +564,11 @@ public final class CyberScreen extends Screen {
             c.tooltip(list.toArray(String[]::new));
         }
         String reason=installReason();
-        c.action(tr(installed()?"replace":"install"),205,188,98,reason.isEmpty()&&inBag()>0,AQUA,true);
+        c.action(tr(installed()?"replace":"install"),205,188,98,reason.isEmpty()&&!tooHeavy()&&inBag()>0,AQUA,true);
         c.action(tr("remove"),309,188,98,reason.isEmpty()&&installed(),RED,false);
         if(c.hit(205,188,202,17)){
             if(!reason.isEmpty())c.tooltip(reason);
+            else if(c.x<305 && tooHeavy())c.tooltip(tr("limit",metric("limit")));
             else if(c.x<305 && inBag()==0)c.tooltip(tr(selected==0?"bag":selected==1?"eyeBag":"moduleBag"));
             else if(c.x>=309 && !installed())c.tooltip(tr("equipType",slot().item(kind).getDescription().getString()));
         }
@@ -556,7 +591,7 @@ public final class CyberScreen extends Screen {
     }
     private void operate(int action){
         faceSlot();
-        if(selected==0)Client.action(action);
+        if(selected==0 && (kind==1 || action==Surgery.REMOVE))Client.action(action);
         else if(selected==1)Client.action(action==Surgery.INSTALL ? Surgery.EYE_INSTALL:
             action==Surgery.REMOVE?Surgery.EYE_REMOVE:Surgery.EYE_SWAP);
         else Client.action(Surgery.operation(slot(),action==Surgery.REMOVE?current(slot()):kind,action));
@@ -570,8 +605,16 @@ public final class CyberScreen extends Screen {
         if(button!=0 || Client.profile==null)return false;
         double x=(mx-ox())/scale(),y=(my-oy())/scale();
         if(inside(x,y,390,4,20,21)){onClose();return true;}
-        if(inside(x,y,111,4,96,22)){skills=false;return true;}
+        if(inside(x,y,111,4,96,22)){skills=false;tree=trees[selected];return true;}
         if(inside(x,y,212,4,96,22)){skills=true;return true;}
+        if(skills && inside(x,y,12,29,92,17)){
+            tree=tree==edgeTree?trees[selected]:edgeTree;
+            return true;
+        }
+        if(!skills && selected==0 && inside(x,y,264,62,144,12)){
+            kind=Math.min(variants(),1+(int)((x-264)/24));
+            return true;
+        }
         if(inside(x,y,skills?109:154,29,106,17)){
             selectSlot(page()==0?5:0);
             return true;
@@ -591,7 +634,7 @@ public final class CyberScreen extends Screen {
         if(inside(x,y,204,168,103,16)){skills=true;return true;}
 
         if(installReason().isEmpty()){
-            if(inside(x,y,205,188,98,17) && inBag()>0){
+            if(inside(x,y,205,188,98,17) && !tooHeavy() && inBag()>0){
                 operate(installed()?Surgery.SWAP:Surgery.INSTALL);
                 return true;
             }

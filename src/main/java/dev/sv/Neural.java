@@ -1,0 +1,105 @@
+package dev.sv;
+
+import java.util.Map;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.monster.Enemy;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+@EventBusSubscriber(modid="sandevistan")
+final class Neural {
+    static final String STRESS="neural_stress", WINDOW="neural_window", FAULT="neural_fault",
+        COOLDOWN="neural_guard", BURST="edge_burst", REST="edge_rest";
+    static double stress(ServerPlayer p){
+        double v=Sv.data(p).getDouble(STRESS);
+        return Double.isFinite(v)?Math.clamp(v,0,100):0;
+    }
+    static int stage(double ratio,double stress){
+        double strain=stress*Math.min(1.25,ratio);
+        return strain>=95 && stress>=80?3:strain>=70?2:strain>=45?1:0;
+    }
+    static boolean offline(ServerPlayer p,BodySlot slot){
+        var d=Sv.data(p);
+        return d.getInt(FAULT)>0 && slot.id().equals(d.getString("fault_slot"));
+    }
+    static void use(ServerPlayer p,BodySlot slot,double amount){
+        var d=Sv.data(p);
+        double ratio=Chrome.load(p)/(double)Chrome.capacity(p);
+        var item=Chrome.installed(p,slot);
+        // Higher factory grades use better signal filtering, balanced by greater load.
+        double gain=amount*(.6+.55*ratio)*(d.getInt(WINDOW)>0?1.55:1)
+            *(Skill.COMPOSURE.owned(Progress.mask(p))?.78:1)*(item==null?1:1-.04*item.grade);
+        d.putDouble(STRESS,Math.min(100,stress(p)+gain*Settings.stressGain.get()));
+        d.putInt(WINDOW,60);
+    }
+    private static void decrement(ServerPlayer p,String key){
+        var d=Sv.data(p);
+        if(d.getInt(key)>0)d.putInt(key,d.getInt(key)-1);
+    }
+    static void tick(ServerPlayer p,Cycle cycle){
+        if(!p.isAlive() || p.isSpectator())return;
+        var d=Sv.data(p);
+        for(String timer:TIMERS)decrement(p,timer);
+        if(d.getInt(FAULT)==0 && d.contains("fault_slot")){
+            d.remove("fault_slot");
+            Sv.user(p).menu.sync(p,false,false);
+        }
+        if(d.getInt(BURST)==1)Sv.effect(p,MobEffects.WEAKNESS,1,80);
+        if(p.tickCount%10!=0)return;
+        var skills=Progress.mask(p);
+        double ratio=Chrome.load(p)/(double)Chrome.capacity(p);
+        double excess=Math.max(0,ratio-1)*(Skill.OVERCLOCK.owned(skills)?.6:1);
+        boolean busy=cycle.running || Berserk.active(p);
+        double value=stress(p);
+        if(busy)value+=Settings.stressGain.get()*(.65+ratio)*(Skill.COMPOSURE.owned(skills)?.78:1);
+        // Idle overload converges to a floor instead of driving a resting player into crisis.
+        double floor=Math.min(65,excess*100);
+        if(value<floor)value=Math.min(floor,value+excess*Settings.stressGain.get());
+        else if(!busy && d.getInt(WINDOW)==0)value=Math.max(floor,value-Settings.relief.get()*(Skill.DETOX.owned(skills)?1.5:1));
+        value=Math.clamp(value,0,100);
+        if(value!=stress(p))d.putDouble(STRESS,value);
+        int severity=stage(ratio,value);
+        if(severity<2)return;
+        if(severity==3 && Skill.EDGERUNNER.owned(skills) && d.getInt(REST)==0){
+            d.putInt(BURST,100);d.putInt(REST,1200);
+            Sv.effect(p,MobEffects.MOVEMENT_SPEED,1,100);
+            Sv.effect(p,MobEffects.DAMAGE_BOOST,1,100);
+        }
+        double chance=Settings.failureChance.get()*(severity==3?1:.4)*(1+excess)*(Skill.SHIELDING.owned(skills)?.45:1);
+        if(d.getInt(COOLDOWN)==0 && p.getRandom().nextDouble()<chance){
+            var choices=new java.util.ArrayList<BodySlot>();
+            for(var slot:ACTIVE)if(slot.occupied(p))choices.add(slot);
+            if(!choices.isEmpty()){
+                var slot=choices.get(p.getRandom().nextInt(choices.size()));
+                d.putString("fault_slot",slot.id());d.putInt(FAULT,30);d.putInt(COOLDOWN,160);
+                Sv.user(p).menu.sync(p,false,false);
+                if(slot==BodySlot.SPINE && cycle.running)cycle.stop(Chrome.stats(p));
+                if(slot==BodySlot.BERSERK && Berserk.active(p))d.putInt(Berserk.ACTIVE,1);
+            }
+        }
+    }
+    private static final String[] TIMERS={WINDOW,FAULT,COOLDOWN,BURST,REST};
+    private static final BodySlot[] ACTIVE={BodySlot.SPINE,BodySlot.DECK,BodySlot.ARMS,BodySlot.LEGS,BodySlot.BERSERK,BodySlot.EYES};
+    static void snapshot(ServerPlayer p,Map<String,Integer> out){
+        var d=Sv.data(p);
+        int load=Chrome.load(p),capacity=Chrome.capacity(p);
+        out.put("load",load);out.put("capacity",capacity);out.put("limit",Chrome.limit(p));
+        out.put("stress",(int)Math.round(stress(p)));
+        out.put("severity",stage(load/(double)capacity,stress(p)));
+        if(d.getInt(FAULT)>0)out.put("offline."+d.getString("fault_slot"),1);
+        if(d.getInt(BURST)>0)out.put("burst",1);
+    }
+
+    @SubscribeEvent public static void falcon(LivingIncomingDamageEvent event){
+        if(event.getSource().getEntity() instanceof ServerPlayer p && Sv.user(p).cycle.running &&
+            Chrome.installed(p,BodySlot.SPINE)==Chrome.FALCON && Berserk.meleeHit(event.getSource()))
+            event.setAmount(event.getAmount()*Settings.falconDamage.get().floatValue());
+    }
+    @SubscribeEvent public static void apogee(LivingDeathEvent event){
+        if(event.getEntity() instanceof Enemy && event.getSource().getEntity() instanceof ServerPlayer p &&
+            Chrome.installed(p,BodySlot.SPINE)==Chrome.APOGEE)Sv.user(p).cycle.extend(Chrome.stats(p));
+    }
+}

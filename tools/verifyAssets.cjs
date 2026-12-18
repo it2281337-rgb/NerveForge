@@ -31,7 +31,7 @@ for(const name of expansion){
  const unlock=json(data+'advancement/recipes/'+name+'.json');
  assert.deepEqual(r.result,{id,count:1});
  assert.deepEqual(unlock.rewards.recipes,[id]);
- assert.equal(challenge.criteria[name].conditions.items[0].items,id);
+ if(!Object.hasOwn(require('./implantRecipes.cjs').edgerunner,name))assert.equal(challenge.criteria[name].conditions.items[0].items,id);
  assert.equal(r.pattern.length,3);
  for(const row of r.pattern)assert.equal(row.length,3);
  const shape=r.pattern.map(row=>[...row].map(s=>r.key[s].item));

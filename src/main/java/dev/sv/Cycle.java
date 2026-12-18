@@ -8,7 +8,16 @@ final class Cycle {
     int left, total, shock, lock, recovery;
     double heat;
     private double phase, initialHeat;
-    private int used, fade;
+    private int used, fade, extended;
+
+    void extend(Stats stats){
+        if(!running)return;
+        int ticks=Math.clamp(Settings.apogeeBonus.get()-extended,0,Math.min(20,used));
+        extended+=ticks;
+        used-=ticks;
+        heat=Math.max(initialHeat,heat-ticks*stats.gain()/20);
+        updateCooling(stats);
+    }
 
     int state() { return running ? 1 : lock > 0 ? 2 : heat > 0 ? 3 : 0; }
 
@@ -16,7 +25,7 @@ final class Cycle {
         if (running || lock > 0 || heat >= 100) return false;
         if (recovery == 0) phase = 0;
         recovery = 0;
-        used = 0;
+        used = extended = 0;
         initialHeat = heat;
         running = true;
         return true;
@@ -60,9 +69,9 @@ final class Cycle {
             if (remaining(stats) == 0) stop(stats);
         } else {
             if (recovery > 0) recovery--;
-            heat = Math.max(0, heat - 100.0 / stats.cooldown());
+            heat = Math.max(0, heat - 100.0 / Math.max(1,total));
             if (heat < 1e-8) heat = 0;
-            updateCooling(stats);
+            left=Math.max(0,(int)Math.ceil(heat*total/100-1e-8));
         }
         return false;
     }
@@ -96,7 +105,7 @@ final class Cycle {
         phase = initialHeat = 0;
         double stored = data.getDouble("heat");
         heat = Double.isFinite(stored) ? Math.clamp(stored, 0.0, 100.0) : 0;
-        total = Math.clamp(data.getInt("cooling"), 1, 72000);
+        total = Math.clamp(data.getInt("cooling"), 1, 144000);
         left = Math.max(0, (int) Math.ceil(heat * total / 100 - 1e-8));
         lock = Math.clamp(data.getInt("lock"), 0, 72000);
         shock = Math.clamp(data.getInt("shock"), 0, 1200);

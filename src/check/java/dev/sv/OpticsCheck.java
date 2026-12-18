@@ -560,11 +560,12 @@ public class OpticsCheck {
                         var all=new java.util.HashSet<String>();
                         for(int i=0;i<Skill.values().length;i++)for(var skill:Skill.values())if(skill.canBuy(all,100,100))all.add(skill.id());
                         Progress.write(legacy,all);
-                        check(all.size()==75 && all.equals(Progress.read(legacy)),"75 skills reachable and saved");
+                        check(all.size()==81 && all.equals(Progress.read(legacy)),"81 skills reachable and saved");
                         PhysiologyChecks.run(who);
                         CombatCheck.run(who);
+                        EdgeCheck.run(who);
                     }).join();
-                    for(var item:java.util.List.of(Sv.GORILLA_ARMS,Sv.BERSERK,Sv.BIOMONITOR,Sv.SECOND_HEART,Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO,Sv.TITANIUM_BONES,Sv.SELF_ICE,Sv.KERENZIKOV)){
+                    for(var item:java.util.List.of(Sv.DYNALAR,Sv.ZETATECH,Sv.QIANT,Sv.FALCON,Sv.APOGEE,Sv.CAPACITY_SHARD,Sv.GORILLA_ARMS,Sv.BERSERK,Sv.BIOMONITOR,Sv.SECOND_HEART,Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO,Sv.TITANIUM_BONES,Sv.SELF_ICE,Sv.KERENZIKOV)){
                         var lines=new ArrayList<Component>();
                         Tips.append(item.get(),lines,true);
                         check(lines.size()>=2 && lines.stream().noneMatch(c->c.getString().contains("Format error") ||
@@ -647,6 +648,32 @@ public class OpticsCheck {
                 }
                 case 1921 -> {
                     grab(mc,"gorilla3");
+                    KeyMapping.click(Client.menu.getKey());
+                }
+                case 1937 -> {
+                    check(p.inventory().get("capacity")==160,"level ceiling synced");
+                    click((CyberScreen)mc.screen,396,67);
+                }
+                case 1950 -> {
+                    grab(mc,"capacity");
+                    click((CyberScreen)mc.screen,260,14);
+                    click((CyberScreen)mc.screen,54,36);
+                }
+                case 1966 -> {
+                    grab(mc,"edgerunner");
+                    mc.screen.onClose();
+                    var who=server.getPlayerList().getPlayer(id);
+                    server.execute(()->{
+                        Sv.data(who).putDouble(Neural.STRESS,100);
+                        Sv.data(who).putInt(Neural.WINDOW,100);
+                        Sv.data(who).putInt("level",0);
+                        Sv.data(who).putInt(Neural.COOLDOWN,100);
+                        Sv.user(who).menu.sync(who,false,false);
+                    });
+                }
+                case 1992 -> {
+                    check(p.inventory().get("severity")==3,"critical state synced");
+                    grab(mc,"crisis");
                     System.out.println("SV INTEGRATED PASS");
                     mc.stop();
                 }

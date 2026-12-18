@@ -72,7 +72,7 @@ final class Surgery {
         boolean changed=false;
         if(op>=0 && op<Skill.values().length){
             Skill skill=Skill.values()[op];
-            changed=skill.slot().kind(p)==skill.kind() && Progress.buy(p,skill);
+            changed=(skill.slot()==BodySlot.SPINE?BodySlot.SPINE.kind(p)>0:skill.slot().kind(p)==skill.kind()) && Progress.buy(p,skill);
         } else if(op==EYE_INSTALL || op==EYE_REMOVE || op==EYE_SWAP){
             changed=BodySlot.EYES.change(p,op==EYE_INSTALL?INSTALL:op==EYE_REMOVE?REMOVE:SWAP);
             if(changed && op==EYE_REMOVE)u.scanning=false;
@@ -82,7 +82,7 @@ final class Surgery {
         } else if(op<=-100 && op>-100-BodySlot.values().length*256){
             int code=-op-100;
             var slot=BodySlot.values()[code/256];
-            if(slot.ordinal()<BodySlot.DECK.ordinal())return;
+            if(slot==BodySlot.EYES || slot==BodySlot.EDGE)return;
             int k=(code%256)/4;
             op=-(code%4);
             changed=slot.change(p,op,k);

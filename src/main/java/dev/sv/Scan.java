@@ -49,7 +49,7 @@ final class Scan {
         r.playToClient(Result.ID,StreamCodec.ofMember(Result::write,Result::new),(data,c)->EyeClient.receive(data));
     }
     static boolean enabled(ServerPlayer p){
-        return !Sv.jammed(p) && p.isAlive() && !p.isRemoved() && !p.isSpectator() && BodySlot.EYES.occupied(p);
+        return !Neural.offline(p,BodySlot.EYES) && !Sv.jammed(p) && p.isAlive() && !p.isRemoved() && !p.isSpectator() && BodySlot.EYES.occupied(p);
     }
     static void tick(ServerPlayer p,Sv.User u){
         if(!u.scanning || !enabled(p)){u.scanning=false;u.focus.id=-1;return;}

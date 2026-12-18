@@ -53,12 +53,14 @@ final class Net {
         public Type<Notice> type(){return ID;}
     }
     record Profile(int level,int points,java.util.Set<String> mask,double xp,double need,boolean installed,
-                   boolean eyes,int lenses,boolean deck,int arms,int legs,int jam,Map<String,Integer> inventory,boolean clinic,int available,Stats stats,long revision,boolean open,boolean operated)
+                   boolean eyes,int lenses,boolean deck,int arms,int legs,int jam,Map<String,Integer> inventory,boolean clinic,int available,Stats baseStats,long revision,boolean open,boolean operated)
             implements CustomPacketPayload {
         static final Type<Profile> ID=new Type<>(Sv.id("profile"));
+        Stats stats(){return forSpine(kind(BodySlot.SPINE));}
+        Stats forSpine(int k){return k>0?Chrome.of(BodySlot.SPINE.item(k)).tune(baseStats):baseStats;}
         int kind(BodySlot slot){return inventory.getOrDefault("slot_"+slot.id(),0);}
         int stock(BodySlot slot,int k){
-            if(slot==BodySlot.SPINE)return available;
+            if(slot==BodySlot.SPINE && k==1)return available;
             if(slot==BodySlot.EYES)return lenses;
             return inventory.getOrDefault(slot.variant(k),0);
         }
@@ -74,16 +76,16 @@ final class Net {
             b.writeDouble(xp); b.writeDouble(need);
             b.writeBoolean(installed); b.writeBoolean(eyes); b.writeVarInt(lenses);
             b.writeBoolean(deck); b.writeVarInt(arms); b.writeVarInt(legs); b.writeVarInt(jam); b.writeMap(inventory,(buf,id)->buf.writeUtf(id),(buf,n)->buf.writeVarInt(n)); b.writeBoolean(clinic); b.writeVarInt(available);
-            b.writeVarInt(stats.duration()); b.writeDouble(stats.gain()); b.writeVarInt(stats.cooldown());
-            b.writeVarInt(stats.radius()); b.writeDouble(stats.speed()); b.writeVarInt(stats.fade());
-            b.writeVarInt(stats.penalty()); b.writeVarInt(stats.weak()); b.writeVarInt(stats.nausea());
-            b.writeVarInt(stats.slow()); b.writeVarInt(stats.lock());
+            b.writeVarInt(baseStats.duration()); b.writeDouble(baseStats.gain()); b.writeVarInt(baseStats.cooldown());
+            b.writeVarInt(baseStats.radius()); b.writeDouble(baseStats.speed()); b.writeVarInt(baseStats.fade());
+            b.writeVarInt(baseStats.penalty()); b.writeVarInt(baseStats.weak()); b.writeVarInt(baseStats.nausea());
+            b.writeVarInt(baseStats.slow()); b.writeVarInt(baseStats.lock());
             b.writeLong(revision); b.writeBoolean(open); b.writeBoolean(operated);
         }
         public Type<Profile> type(){return ID;}
     }
     static void register(RegisterPayloadHandlersEvent event){
-        var r=event.registrar("8");
+        var r=event.registrar("9");
         Arms.register(r); Deck.register(r); Legs.register(r);
         Scan.register(r); Physiology.network(r);
         r.playToServer(Action.ID,StreamCodec.ofMember(Action::write,Action::new),(p,c)->Surgery.handle((ServerPlayer)c.player(),p));

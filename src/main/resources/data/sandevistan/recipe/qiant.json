@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "Y": {
+      "item": "minecraft:echo_shard"
+    },
+    "S": {
+      "item": "sandevistan:servo"
+    },
+    "M": {
+      "item": "sandevistan:implant"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    }
+  },
+  "pattern": [
+    "EYE",
+    "SMS",
+    "DXD"
+  ],
+  "result": {
+    "id": "sandevistan:qiant",
+    "count": 1
+  }
+}

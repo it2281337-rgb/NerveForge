@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "Y": {
+      "item": "minecraft:echo_shard"
+    },
+    "U": {
+      "item": "minecraft:nether_star"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    },
+    "M": {
+      "item": "sandevistan:implant"
+    },
+    "J": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "K": {
+      "item": "sandevistan:coolant"
+    }
+  },
+  "pattern": [
+    "YUY",
+    "XMX",
+    "JKJ"
+  ],
+  "result": {
+    "id": "sandevistan:apogee",
+    "count": 1
+  }
+}

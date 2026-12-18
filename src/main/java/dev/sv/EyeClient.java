@@ -51,7 +51,7 @@ public final class EyeClient {
     static float factor(){return magnification;}
     private static boolean canZoom(Minecraft mc){
         return mc.screen==null && mc.player!=null && mc.player.isAlive() && !mc.player.isSpectator()
-            && Client.profile!=null && Client.profile.eyes() && Client.profile.jam()==0 && zoomKey.isDown();
+            && Client.profile!=null && Client.profile.eyes() && !Client.profile.inventory().containsKey("offline.eyes") && Client.profile.jam()==0 && zoomKey.isDown();
     }
     private static ClientLevel scene;
     private static Player viewer;
@@ -120,7 +120,7 @@ public final class EyeClient {
             previous=magnification=1;zoom=1;nightPower=0;
             return;
         }
-        boolean equipped=Client.profile!=null && Client.profile.eyes() && Client.profile.jam()==0;
+        boolean equipped=Client.profile!=null && Client.profile.eyes() && !Client.profile.inventory().containsKey("offline.eyes") && Client.profile.jam()==0;
         if(active && !equipped)switchTo(false);
         while(toggle.consumeClick())if(mc.screen==null){
             if(equipped)switchTo(!active);else hint("missing");

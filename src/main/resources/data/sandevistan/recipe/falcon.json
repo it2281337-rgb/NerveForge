@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "Z": {
+      "item": "minecraft:blaze_rod"
+    },
+    "J": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "M": {
+      "item": "sandevistan:implant"
+    },
+    "S": {
+      "item": "sandevistan:servo"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    }
+  },
+  "pattern": [
+    "DZD",
+    "JMJ",
+    "SXS"
+  ],
+  "result": {
+    "id": "sandevistan:falcon",
+    "count": 1
+  }
+}

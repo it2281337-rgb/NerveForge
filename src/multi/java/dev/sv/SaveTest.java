@@ -100,6 +100,10 @@ final class SaveTest {
                 "extract once");
         act(p, Surgery.INSTALL);
         check(named(installed(p), "SV-beta") && BodySlot.SPINE.count(p) == 1, "reinstall");
+        inv.setItem(0,new ItemStack(Items.STONE,64));
+        inv.setItem(2,Sv.APOGEE.get().getDefaultInstance());
+        act(p,Surgery.operation(BodySlot.SPINE,6,Surgery.SWAP));
+        check(BodySlot.SPINE.kind(p)==6 && named(inv.getItem(2),"SV-beta"),"Apogee swap with full bag");
         act(p, Skill.ECONOMY.ordinal());
         check(Progress.points(p) == 10 && Progress.mask(p).equals(Skill.legacy(0)), "missing prerequisite");
         var buy = new Net.Action(Skill.ENDURANCE.ordinal(), revision(p));
@@ -115,6 +119,10 @@ final class SaveTest {
         check(Progress.points(p) == 7 && Progress.mask(p).equals(Skill.legacy(3)), "missing cross-branch prerequisite");
         act(p, Skill.COOLANT.ordinal());
         act(p, Skill.CAPACITY.ordinal());
+        inv.setItem(1,new ItemStack(Items.STONE,64));
+        act(p,Surgery.SWAP);
+        check(named(installed(p),"SV-beta") && inv.getItem(2).is(Sv.APOGEE.get()),"shared skills after Apogee");
+        inv.setItem(1,chip("SV-alpha"));
         act(p, Skill.RANGE.ordinal());
         check(Progress.points(p)==3 && Progress.mask(p).equals(Skill.legacy(15)),"no eye skills without eyes");
         var eyes=Sv.EYES.get().getDefaultInstance();
@@ -144,6 +152,10 @@ final class SaveTest {
             act(p,skill.ordinal());
         // Distinct off-round remaining ticks catch resets on clone, logout or restore.
         var data=Sv.data(p);
+        data.putInt("shards",3);
+        data.putDouble(Neural.STRESS,57.5);
+        data.putInt(Neural.WINDOW,600);
+        data.putInt(Neural.REST,1000);
         data.putInt("cd_second_heart",2881);
         data.putInt(Berserk.REST,681);
         data.putInt(Berserk.MAX,700);
@@ -170,6 +182,8 @@ final class SaveTest {
         check(Progress.points(p)==0 && Progress.mask(p).equals(expected),"persisted points and skills beyond 64 bits");
         check(BodySlot.BLOOD.kind(p)==2 && BodySlot.NERVES.kind(p)==2 && BodySlot.ARMS.kind(p)==3,"3.1 variants");
         check(BodySlot.BLOOD.count(p,2)==0 && BodySlot.NERVES.count(p,2)==0 && BodySlot.ARMS.count(p,3)==0,"3.1 no duplicate");
+        check(Chrome.load(p)==76 && Chrome.capacity(p)==66 && Neural.stress(p)==57.5 &&
+              Sv.data(p).getInt(Neural.REST)>0,"Edgerunner load, stress and cooldown persisted");
         int heart=Sv.data(p).getInt("cd_second_heart"),rage=Sv.data(p).getInt(Berserk.REST);
         check(heart<=2881 && rage<=681 && rage>0 && heart-rage==2200,"residual heart and Berserk ticks");
         System.out.println("SV EXPANSION VERIFY PASS second_heart="+heart+" berserk="+rage+" skill=fasttrack arms=3 blood=2 nerves=2");

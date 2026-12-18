@@ -13,7 +13,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 final class Legs {
     private static final ResourceLocation MOTOR=Sv.id("locomotion");
-    private int charge=-1,cooldown,impact,runTicks,shockTicks;
+    private static final String JUMP="leg_jump_recovery";
+    private int charge=-1,impact,runTicks,shockTicks;
     private static final ResourceLocation STEP=Sv.id("step_assist"),BRACE=Sv.id("brace"),DRIVE=Sv.id("drive");
     private static void modifier(net.minecraft.world.entity.ai.attributes.AttributeInstance attr,
                                  ResourceLocation id,boolean enabled,double amount){
@@ -38,7 +39,7 @@ final class Legs {
                 else if(m.event()==0 || m.event()==1)legs.handle(p,m.event()==1);});
     }
     private static int active(ServerPlayer p){
-        return p.isAlive() && !p.isRemoved() && !p.isSpectator() && !Sv.jammed(p) ? BodySlot.LEGS.kind(p):0;
+        return p.isAlive() && !p.isRemoved() && !p.isSpectator() && !Sv.jammed(p) && !Neural.offline(p,BodySlot.LEGS) ? BodySlot.LEGS.kind(p):0;
     }
     private static boolean grounded(ServerPlayer p){
         return p.onGround() && !p.getAbilities().flying && !p.isPassenger() && !p.isInWaterOrBubble() &&
@@ -46,7 +47,7 @@ final class Legs {
             !p.level().noCollision(p,p.getBoundingBox().move(0,-.055,0));
     }
     void handle(ServerPlayer p,boolean held){
-        if(active(p)!=1 || !grounded(p) || cooldown>0 || Sv.blocked(p)){charge=-1;return;}
+        if(active(p)!=1 || !grounded(p) || Sv.data(p).getInt(JUMP)>0 || Sv.blocked(p)){charge=-1;return;}
         if(held){if(charge<0)charge=0;return;}
         int elapsed=charge;
         charge=-1;
@@ -59,7 +60,8 @@ final class Legs {
         p.hurtMarked=true;
         p.setOnGround(false);
         p.causeFoodExhaustion(.35f);
-        cooldown=stats.cooldown();
+        Neural.use(p,BodySlot.LEGS,4);
+        Sv.data(p).putInt(JUMP,stats.cooldown());
         if(power>=1 && Skill.SHOCKWAVE.owned(Progress.mask(p)))shockTicks=60;
         fx(p,"spring");
     }
@@ -79,7 +81,8 @@ final class Legs {
         modifier(p.getAttribute(Attributes.ATTACK_DAMAGE),DRIVE,runTicks>=40 && Skill.MOMENTUM.owned(skills),2);
         if(runTicks==40 && Skill.MOMENTUM.owned(skills) && p.tickCount%5==0)
             p.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,p.getX(),p.getY()+.1,p.getZ(),2,.12,.02,.12,.02);
-        if(cooldown>0)cooldown--;
+        int cooldown=Sv.data(p).getInt(JUMP);
+        if(cooldown>0)Sv.data(p).putInt(JUMP,cooldown-1);
         if(impact>0)impact--;
         if(charge>=0){
             if(kind!=1 || !grounded(p) || ++charge>100)charge=-1;

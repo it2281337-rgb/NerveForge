@@ -56,3 +56,16 @@ node tools/verifyAssets.cjs
 ~~~
 
 Для правок анимации в существующем проекте gorilla.bbmodel оставьте имена групп Hammer_0…Hammer_3 и шкалу 0…1. После сохранения запустите только bakeRigs.cjs и verifyAssets.cjs, затем пересоберите мод.
+
+## 3.2 • Edgerunner
+
+Шесть редактируемых проектов лежат в корне blockbench. Чтобы заново экспортировать именно эти модели через отдельный экземпляр Blockbench 5.2.4, выполните из корня проекта следующие команды. Первая команда перезаписывает эти шесть проектов по описаниям из tools/edgerunner.bb.js.
+
+~~~sh
+node tools/blockbench.cjs export edgerunner
+node tools/java121.cjs edgerunner
+node tools/implantRecipes.cjs edgerunner
+node tools/verifyAssets.cjs
+~~~
+
+Пять моделей используют базовый сандевистан как компонент. Их рецепты открываются при получении базового импланта, а рецепт осколка ёмкости — при получении процессора.

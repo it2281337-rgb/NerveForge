@@ -21,8 +21,9 @@ public final class Berserk {
     static boolean active(ServerPlayer p){return Sv.data(p).getInt(ACTIVE)>0 && equipped(p);}
     static void activate(ServerPlayer p){
         var tag=Sv.data(p);
-        if(!equipped(p)||Sv.blocked(p)||p.isSleeping()||tag.getInt(ACTIVE)>0||tag.getInt(REST)>0)return;
+        if(Neural.offline(p,BodySlot.BERSERK)||!equipped(p)||Sv.blocked(p)||p.isSleeping()||tag.getInt(ACTIVE)>0||tag.getInt(REST)>0)return;
         int n=duration.get()+(Skill.FURY.owned(Progress.mask(p))?40:0);
+        Neural.use(p,BodySlot.BERSERK,18);
         tag.putInt(ACTIVE,n);
         tag.putInt(MAX,n);
         tag.putInt(BONUS,0);
