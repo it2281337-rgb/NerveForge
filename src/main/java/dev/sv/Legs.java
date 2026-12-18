@@ -65,7 +65,7 @@ final class Legs {
     }
     void tick(ServerPlayer p){
         int kind=active(p);
-        long skills=Progress.mask(p);
+        java.util.Set<String> skills=Progress.mask(p);
         if(shockTicks>0){
             if(kind!=1 || p.isInWaterOrBubble() || p.getAbilities().flying || p.isPassenger())shockTicks=0;
             else if(p.onGround() && shockTicks<58){shock(p);shockTicks=0;}

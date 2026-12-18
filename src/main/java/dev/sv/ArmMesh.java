@@ -18,7 +18,8 @@ final class ArmMesh {
     private static Vector3f cuff(PoseStack stack,VertexConsumer b,int side,ArmsClient.Animation a,float t,AbstractClientPlayer p,boolean first){
         float slide=a.length(t),cut=a.cut(t);
         stack.scale(-side*.0625f,.0625f,.0625f);
-        Wear.mount(stack,p,a.kind==2,first);
+        Wear.mount(stack,p,a.kind!=1,first);
+        if(a.kind==3){RigData.gorilla(stack,b,slide,Math.max(cut,a.power()*.6f),true);return null;}
         if(a.kind==2)return RigData.filament(stack,b,slide,cut,true);
         return RigData.mantis(stack,b,slide,(first?0:34)*slide+12*cut-7*a.wind(t),true);
     }
@@ -79,6 +80,7 @@ final class ArmMesh {
             float swing=cut*(wire?(lead?.64f:.25f):(lead?1:.11f));
             float draw=a.wind(t)*(lead?1:.23f),dash=a.dash(t);
             float settle=ArmsClient.Animation.pulse((a.phase(t)-.38f)/.62f,.35f)*(lead?1:.21f);
+            if(a.kind==3){draw+=a.power()*(lead?.1f:.9f);swing*=1.35f;}
             float breath=.007f*Mth.sin((clock+t)*.19f+side*.4f)*s;
             stack.pushPose();
             stack.translate(side*(.49f-.13f*swing+.06f*draw-.035f*settle),

@@ -136,5 +136,23 @@
     "sounds": [
       "sandevistan:denied"
     ]
+  },
+  "quake": {
+    "subtitle": "sv.sound.quake",
+    "sounds": [
+      "sandevistan:quake"
+    ]
+  },
+  "knuckle": {
+    "subtitle": "sv.sound.knuckle",
+    "sounds": [
+      "sandevistan:knuckle"
+    ]
+  },
+  "berserk": {
+    "subtitle": "sv.sound.berserk",
+    "sounds": [
+      "sandevistan:berserk"
+    ]
   }
 }

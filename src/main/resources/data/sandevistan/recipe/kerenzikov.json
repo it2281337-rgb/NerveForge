@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "S": {
+      "item": "sandevistan:servo"
+    },
+    "K": {
+      "item": "sandevistan:coolant"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    }
+  },
+  "pattern": [
+    "ESE",
+    "KXK",
+    "DND"
+  ],
+  "result": {
+    "id": "sandevistan:kerenzikov",
+    "count": 1
+  }
+}

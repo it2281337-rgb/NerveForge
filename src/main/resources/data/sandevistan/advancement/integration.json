@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "id": "sandevistan:gorilla_arms"
+    },
+    "title": {
+      "translate": "advancement.sandevistan.integration"
+    },
+    "description": {
+      "translate": "advancement.sandevistan.integration.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "gorilla_arms": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sandevistan:gorilla_arms"
+          }
+        ]
+      }
+    },
+    "berserk": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sandevistan:berserk"
+          }
+        ]
+      }
+    },
+    "biomonitor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sandevistan:biomonitor"
+          }
+        ]
+      }
+    },
+    "second_heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sandevistan:second_heart"
+          }
+        ]
+      }
+    },
+    "subdermal_armor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sandevistan:subdermal_armor"
+          }
+        ]
+      }
+    },
+    "optical_camo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sandevistan:optical_camo"
+          }
+        ]
+      }
+    },
+    "titanium_bones": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sandevistan:titanium_bones"
+          }
+        ]
+      }
+    },
+    "self_ice": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sandevistan:self_ice"
+          }
+        ]
+      }
+    },
+    "kerenzikov": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sandevistan:kerenzikov"
+          }
+        ]
+      }
+    }
+  }
+}

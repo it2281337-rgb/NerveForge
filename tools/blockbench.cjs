@@ -5,6 +5,11 @@ async function run(){
  if(!page)throw Error('Blockbench 5.2 not found');
  const ws=new WebSocket(page.webSocketDebuggerUrl);
  let code=process.argv[2]==='export'?fs.readFileSync('tools/export.bb.js','utf8'):'[Blockbench.version, Object.keys(Codecs), typeof newProject,typeof Cube,typeof Group,typeof Texture,typeof Formats.java_block, ModelProject.all.length]';
+ if(process.argv[3]==='expansion'){
+   const names=Object.keys(require('./implantRecipes.cjs'));
+   code=code.replace(/for\(const name of \[.*?\]\)/,'for(const name of '+JSON.stringify(names)+')')
+     .replace(/ if\(name==='implant'\)[\s\S]*? await new Promise/,fs.readFileSync('tools/expansion.bb.js','utf8')+' await new Promise');
+ }
  if(process.argv[3]==='deck')code=code.replace(/for\(const name of \[.*?\]\)/,"for(const name of ['deck'])");
  ws.onopen=()=>ws.send(JSON.stringify({id:1,method:"Runtime.evaluate",params:{expression:code,returnByValue:true,awaitPromise:true}}));
  ws.onmessage=e=>{

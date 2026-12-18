@@ -69,7 +69,7 @@ public class PairClient {
             if(host && p.deck() && p.arms()==2 && p.legs()==2 && !has("techWire"))send("techWire");
             if(host && Skill.MOMENTUM.owned(p.mask()) && Skill.SIPHON.owned(p.mask())
                     && Skill.CUSHION.owned(p.mask()) && Skill.ECHO.owned(p.mask())
-                    && Long.bitCount(p.mask())==24 && !Skill.ENDURANCE.owned(p.mask())
+                    && p.mask().size()==24 && !Skill.ENDURANCE.owned(p.mask())
                     && !has("techHighSkills"))send("techHighSkills");
             if(!host && p.jam()>0 && !has("techJam"))send("techJam");
             if(mc.screen instanceof CyberScreen screen)screen.onClose();

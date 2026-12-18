@@ -30,11 +30,11 @@ final class Scan {
         static final Type<Result> ID=new Type<>(Sv.id("analysis"));
         public Type<Result> type(){return ID;}
         Result(FriendlyByteBuf b){
-            this(b.readInt(),b.readBlockPos(),b.readFloat(),b.readFloat(),b.readVarInt(),b.readList(buf->buf.readUtf()),b.readByte());
+            this(b.readInt(),b.readBlockPos(),b.readFloat(),b.readFloat(),b.readVarInt(),b.readList(buf->buf.readUtf()),b.readVarInt());
         }
         void write(FriendlyByteBuf b){
             b.writeInt(entity); b.writeBlockPos(pos); b.writeFloat(health); b.writeFloat(maxHealth);
-            b.writeVarInt(armor); b.writeCollection(effects,(buf,s)->buf.writeUtf(s)); b.writeByte(implants);
+            b.writeVarInt(armor); b.writeCollection(effects,(buf,s)->buf.writeUtf(s)); b.writeVarInt(implants);
         }
     }
 
@@ -163,6 +163,11 @@ final class Scan {
                 if(BodySlot.DECK.occupied(other))implants|=4;
                 if(BodySlot.ARMS.occupied(other))implants|=8;
                 if(BodySlot.LEGS.occupied(other))implants|=16;
+                if(BodySlot.BERSERK.occupied(other))implants|=32;
+                if(BodySlot.BLOOD.occupied(other))implants|=64;
+                if(BodySlot.SKIN.occupied(other))implants|=128;
+                if(BodySlot.SKELETON.occupied(other))implants|=256;
+                if(BodySlot.NERVES.occupied(other))implants|=512;
             }
             return new Result(living.getId(),living.blockPosition(),living.getHealth(),living.getMaxHealth(),
                 living.getArmorValue(),living.getActiveEffects().stream().map(e->e.getEffect().value().getDescriptionId())

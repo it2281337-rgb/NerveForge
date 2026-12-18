@@ -30,13 +30,16 @@ public final class ArmsClient {
     static final class Animation {
         int kind,previousSwing,hit=-100,expiry,dashUntil,burst=-100;
         boolean deployed;
+        int holdStart,required=1;
+        boolean holding;
+        float power(){return holding?Mth.clamp((clock-holdStart)/(float)required,0,1):0;}
         float old,extension;
         float length(float t){
             float v=old+(extension-old)*t;
             return v*v*(3-2*v);
         }
         // Phase clocks stay inside the minimum recovery of each implant.
-        float phase(float t){return Mth.clamp((clock-hit+t)/(kind==1?8f:14f),0,1);}
+        float phase(float t){return Mth.clamp((clock-hit+t)/(kind==1?8f:kind==3?10f:14f),0,1);}
         static float pulse(float u,float apex){
             float v=Mth.clamp(u<apex?u/apex:(1-u)/(1-apex),0,1);
             return v*v*(3-2*v);
@@ -47,17 +50,27 @@ public final class ArmsClient {
         boolean lead(boolean main){return (previousSwing%2!=0)==main;}
     }
     private static int clock,nextAttack,hintUntil;
+    private static boolean charging;
+    private static int rageUntil,rechargeUntil,maximum;
     private static Object world;
     private static final Map<UUID,Animation> views=new HashMap<>();
     private static void scene(){
         var level=Minecraft.getInstance().level;
-        if(level!=world){world=level;views.clear();hintUntil=0;nextAttack=0;clock=0;}
+        if(level!=world){world=level;views.clear();hintUntil=0;nextAttack=0;clock=0;charging=false;rageUntil=rechargeUntil=0;}
     }
     static void receive(Arms.State packet){
         scene();
         var p=Minecraft.getInstance().player;
         if(p==null)return;
         var a=views.computeIfAbsent(packet.id(),key->new Animation());
+        if(packet.id().equals(p.getUUID())){
+            rageUntil=clock+packet.rage();
+            rechargeUntil=clock+packet.rest();
+            maximum=Math.max(1,packet.maximum());
+        }
+        a.holding=packet.held()>=0;
+        a.holdStart=clock-packet.held();
+        a.required=packet.required();
         if(packet.kind()!=0){
             if(!a.deployed || a.kind!=packet.kind())a.hit=a.burst=-100;
             if(a.kind!=packet.kind()){a.old=a.extension=0;a.kind=packet.kind();}
@@ -65,7 +78,7 @@ public final class ArmsClient {
             if(!a.deployed && packet.id().equals(p.getUUID())){
                 // Keep the scanner clear of overlays while optics are active.
                 if(EyeClient.active){
-                    p.displayClientMessage(hint(a.kind==1),true);
+                    p.displayClientMessage(hint(a.kind),true);
                     hintUntil=0;
                 }else hintUntil=clock+40;
             }
@@ -101,7 +114,7 @@ public final class ArmsClient {
             boolean lead=a.lead(main) || !p.getOffhandItem().isEmpty();
             var arm=side>0?model.rightArm:model.leftArm;
             float strike=cut*(lead?1:wire?.51f:.09f);
-            float draw=wind*(lead?1:.22f);
+            float draw=wind*(lead?1:.22f)+a.power()*(lead?.1f:.94f);
             float release=Animation.pulse((a.phase(t)-.36f)/.64f,.39f)*(lead?1:.22f);
             float raise=(wire?.79f:.48f)+.035f*Mth.sin(age*.16f+side)+strike*(wire?.88f:1.04f)
                         +.36f*draw-.26f*release+dash*.84f;
@@ -129,12 +142,19 @@ public final class ArmsClient {
         var a=local();
         if(a!=null && (!mc.player.isAlive() || Client.profile==null || Client.profile.jam()>0
             || a.kind!=Client.profile.arms() || !mc.player.getMainHandItem().isEmpty()))a.deployed=false;
+        if(charging){
+            boolean cancel=mc.screen!=null || a==null || !a.deployed || a.kind!=3 || !mc.isWindowActive() || mc.player.isUsingItem();
+            if(cancel || !mc.options.keyAttack.isDown()){
+                send(cancel?Arms.CANCEL:Arms.HIT);
+                charging=false;
+            }
+        }
         while(toggle.consumeClick()){
             if(mc.screen!=null || Client.profile==null || Client.profile.arms()==0)continue;
             if(!mc.player.getMainHandItem().isEmpty())mc.player.displayClientMessage(Component.translatable("sv.arms.free"),true);
             else send(Arms.TOGGLE);
         }
-        while(dash.consumeClick())if(mc.screen==null && a!=null && a.deployed && a.kind==1){
+        while(dash.consumeClick())if(mc.screen==null && a!=null && a.deployed && a.kind!=2){
             if(a.dashUntil>clock)mc.player.displayClientMessage(Component.translatable("sv.arms.wait",(a.dashUntil-clock+19)/20),true);
             else send(Arms.DASH);
         }
@@ -143,25 +163,55 @@ public final class ArmsClient {
         if(!event.isAttack())return;
         var a=local();
         if(a==null || !a.deployed || !Minecraft.getInstance().player.getMainHandItem().isEmpty())return;
+        if(a.kind==3){
+            var hit=Minecraft.getInstance().hitResult;
+            if(!charging && hit!=null && hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK)return;
+            event.setSwingHand(false);
+            event.setCanceled(true);
+            if(!charging){send(Arms.CHARGE);charging=true;}
+            return;
+        }
         event.setSwingHand(false);
         event.setCanceled(true);
         if(nextAttack<=clock){send(Arms.HIT);nextAttack=clock+4;}
     }
 
-    private static Component hint(boolean blades){
-        return blades?Component.translatable("sv.arms.blade",dash.getTranslatedKeyMessage()):
+    private static Component hint(int kind){
+        if(kind==3)return Component.translatable("sv.arms.gorilla",dash.getTranslatedKeyMessage());
+        return kind==1?Component.translatable("sv.arms.blade",dash.getTranslatedKeyMessage()):
                       Component.translatable("sv.arms.wire");
     }
 
     // Brief deployment instructions, then an unobtrusive cooldown in the free
     // space to the right of the hotbar. Dash time follows the server packet.
+    static int berserkRemaining(){return Math.max(rageUntil,rechargeUntil)-clock;}
+    @SubscribeEvent public static void berserk(RenderGuiEvent.Post event){
+        var mc=Minecraft.getInstance();
+        if(mc.player==null || mc.screen!=null || mc.options.hideGui || !mc.player.isAlive() || mc.player.isSpectator())return;
+        int left=berserkRemaining();
+        if(left<=0)return;
+        var g=event.getGuiGraphics();
+        int w=g.guiWidth(),h=g.guiHeight(),x=w/2-57;
+        boolean hot=rageUntil>clock;
+        int accent=hot?0xffff5140:0xff56e5ff;
+        if(hot && Visual.strength>0){
+            int tint=((int)(Visual.strength*(65+23*Math.sin(net.minecraft.Util.getMillis()*.013)))<<24)|0xef140a;
+            g.fillGradient(0,0,w,h/5,tint,0x00ef140a);
+            g.fillGradient(0,h*4/5,w,h,0x00ef140a,tint);
+        }
+        Hud.panel(g,x,6,114,19,accent,true);
+        Hud.text(g,mc.font,Component.translatable(hot?"sv.berserk":"sv.berserk.wait").getString(),x+5,9,73,accent,false);
+        Hud.text(g,mc.font,CyberScreen.seconds(left),x+109,9,28,accent,true);
+        float fill=Mth.clamp(left/(float)maximum,0,1);
+        Hud.gauge(g,x+5,19,104,14,hot?fill:1-fill,accent);
+    }
     @SubscribeEvent public static void overlay(RenderGuiEvent.Post event){
         var mc=Minecraft.getInstance();
         var a=local();
         if(a==null || !a.deployed || mc.screen!=null || mc.options.hideGui ||
            mc.player.isSpectator() || Client.profile==null || Client.profile.jam()>0)return;
         var g=event.getGuiGraphics();
-        boolean blades=a.kind==1;
+        boolean blades=a.kind!=2;
         int accent=0xff55eff9,coral=0xffff585b;
         int left=a.dashUntil-clock;
         if(blades && left>0){
@@ -170,12 +220,19 @@ public final class ArmsClient {
                 Hud.panel(g,x,y,51,20,coral,true);
                 Hud.text(g,mc.font,dash.getTranslatedKeyMessage().getString(),x+5,y+3,18,coral,false);
                 Hud.text(g,mc.font,CyberScreen.seconds(left),x+45,y+3,21,accent,true);
-                Hud.gauge(g,x+5,y+13,40,8,1-left/(float)Tuning.arm(Client.profile.mask(),false).dashDelay(),accent);
+                Hud.gauge(g,x+5,y+13,40,8,Math.max(0,1-left/(float)(a.kind==3?CombatConfig.slamDelay.get():Tuning.arm(Client.profile.mask(),false).dashDelay())),accent);
             }
         }
         int remaining=hintUntil-clock;
+        if(a.kind==3 && a.holding){
+            int x=g.guiWidth()/2-35,y=g.guiHeight()/2+22;
+            Hud.panel(g,x,y,70,17,coral,false);
+            Hud.text(g,mc.font,Component.translatable("sv.arms.power").getString(),x+4,y+2,61,accent,false);
+            Hud.gauge(g,x+4,y+12,62,10,a.power(),a.power()>=1?coral:accent);
+            return;
+        }
         if(remaining<=0 || (left>0 && blades) || EyeClient.active)return;
-        String hint=hint(blades).getString();
+        String hint=hint(a.kind).getString();
         int w=Math.min(g.guiWidth()-14,mc.font.width(hint)+28);
         int x=(g.guiWidth()-w)/2,y=g.guiHeight()-64;
         Hud.panel(g,x,y,w,16,coral,false);

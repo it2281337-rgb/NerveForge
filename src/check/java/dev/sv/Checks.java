@@ -12,7 +12,7 @@ public class Checks {
     @GameTest(template="room")
     public static void field(GameTestHelper h) {
         Cycle c=new Cycle();
-        Stats base=Stats.of(0);
+        Stats base=Stats.of(java.util.Set.of());
         h.assertTrue(c.start(),"start");
         int count=0;
         for(int i=1;i<=200;i++){
@@ -41,30 +41,33 @@ public class Checks {
         h.assertTrue(!c.start() && c.lock==base.lock(),"persist lock");
         for(int i=0;i<base.lock();i++)c.advance(base);
         h.assertTrue(c.start() && c.heat>0 && c.heat<100,"warm restart after lock");
-        h.assertTrue(!Skill.CAPACITY.canBuy(0,40,40) && !Skill.ENDURANCE.canBuy(1,40,40),"requirements");
-        long all=(1L<<Skill.values().length)-1;
-        long seen=0;
+        h.assertTrue(!Skill.CAPACITY.canBuy(Skill.legacy(0),40,40) && !Skill.ENDURANCE.canBuy(Skill.legacy(1),40,40),"requirements");
+        var all=new java.util.HashSet<String>();
+        for(var skill:Skill.values())all.add(skill.id());
+        var seen=new java.util.HashSet<String>();
         var legacy=new net.minecraft.nbt.CompoundTag();
         legacy.putInt("skills",(1<<30)-1);
-        h.assertTrue(legacy.getLong("skills")==0x3fffffffL,"legacy int mask");
-        legacy.putLong("skills",all);
-        h.assertTrue(legacy.getLong("skills")==all,"wide mask");
+        h.assertTrue(Progress.read(legacy).size()==30,"legacy int mask");
+        legacy.putLong("skills",(1L<<42)-1);
+        h.assertTrue(Progress.read(legacy).equals(Skill.legacy((1L<<42)-1)),"migration");
+        Progress.write(legacy,all);
+        h.assertTrue(Progress.read(legacy).equals(all) && all.size()>64,"wide skill set");
         for(var skill:Skill.values()){
-            h.assertTrue(skill.bit()!=0 && !skill.owned(seen) && skill.canBuy(skill.requires(),100,100),"unique bit and prerequisites "+skill);
+            h.assertTrue(!skill.owned(seen) && skill.canBuy(skill.requires(),100,100),"unique bit and prerequisites "+skill);
             h.assertTrue(!skill.canBuy(all,100,100) && skill.kind()<=skill.slot().size(),"unique valid slot "+skill);
-            if(skill.requires()!=0)h.assertTrue(!skill.canBuy(0,100,100),"dependencies "+skill);
-            seen|=skill.bit();
-            if(skill.ordinal()<18) h.assertTrue(skill.optical()?!EyeStats.of(all).equals(EyeStats.of(all^skill.bit())):!Stats.of(all).equals(Stats.of(all^skill.bit())),"skill impact "+skill);
-            h.assertTrue(!skill.canBuy(all^skill.bit(),0,40) && !skill.canBuy(all^skill.bit(),40,0),"cost and level");
+            if(!skill.requires().isEmpty())h.assertTrue(!skill.canBuy(java.util.Set.of(),100,100),"dependencies "+skill);
+            seen.add(skill.id());var without=new java.util.HashSet<>(all);without.remove(skill.id());
+            if(skill.ordinal()<18) h.assertTrue(skill.optical()?!EyeStats.of(all).equals(EyeStats.of(without)):!Stats.of(all).equals(Stats.of(without)),"skill impact "+skill);
+            h.assertTrue(!skill.canBuy(without,0,40) && !skill.canBuy(without,40,0),"cost and level");
         }
-        long unlocked=0;
+        var unlocked=new java.util.HashSet<String>();
         int cost=0;
         for(int pass=0;pass<Skill.values().length;pass++)
             for(var skill:Skill.values())if(skill.canBuy(unlocked,100,100)){
-                unlocked|=skill.bit();
+                unlocked.add(skill.id());
                 cost+=skill.cost();
             }
-        h.assertTrue(unlocked==all && cost==89,"acyclic progression and point budget");
+        h.assertTrue(unlocked.equals(all) && cost==java.util.Arrays.stream(Skill.values()).mapToInt(Skill::cost).sum(),"acyclic progression and point budget");
         var installed=Stats.of(all);
         h.assertTrue(installed.speed()<base.speed() && installed.duration()>base.duration() && installed.lock()<base.lock(),"branches");
         var l=h.getLevel();

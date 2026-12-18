@@ -24,17 +24,24 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Runtime state belongs to one player in one dimension. The client never chooses hit entities. */
 final class Arms {
-    static final int TOGGLE=0,HIT=1,DASH=2;
+    static final int TOGGLE=0,HIT=1,DASH=2,CHARGE=3,CANCEL=4;
+    private int held=-1;
+    private boolean initial=true;
+    private static final String DASH_KEY="arm_dash_recovery";
+    private void saveCooldown(ServerPlayer p){
+        if(dashCooldown<=0)Sv.data(p).remove(DASH_KEY);
+        else Sv.data(p).putInt(DASH_KEY,dashCooldown);
+    }
     int kind;
     private int swing, ready, recovery, dashCooldown, sync, counter;
     record Input(int op) implements CustomPacketPayload {
         static final Type<Input> ID=new Type<>(Sv.id("arm_input"));
         public Type<Input> type(){return ID;}
     }
-    record State(UUID id,int kind,int swing,int dash) implements CustomPacketPayload {
+    record State(UUID id,int kind,int swing,int dash,int held,int required,int rage,int rest,int maximum) implements CustomPacketPayload {
         static final Type<State> ID=new Type<>(Sv.id("arm_state"));
-        State(FriendlyByteBuf b){this(b.readUUID(),b.readByte(),b.readVarInt(),b.readVarInt());}
-        void write(FriendlyByteBuf b){b.writeUUID(id);b.writeByte(kind);b.writeVarInt(swing);b.writeVarInt(dash);}
+        State(FriendlyByteBuf b){this(b.readUUID(),b.readByte(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt());}
+        void write(FriendlyByteBuf b){b.writeUUID(id);b.writeByte(kind);b.writeVarInt(swing);b.writeVarInt(dash);b.writeVarInt(held);b.writeVarInt(required);b.writeVarInt(rage);b.writeVarInt(rest);b.writeVarInt(maximum);}
         public Type<State> type(){return ID;}
     }
     static void register(PayloadRegistrar r){
@@ -43,15 +50,16 @@ final class Arms {
         r.playToClient(State.ID,StreamCodec.ofMember(State::write,State::new),(a,ctx)->ArmsClient.receive(a));
     }
 
-    private void update(ServerPlayer p){
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,new State(p.getUUID(),kind,swing,dashCooldown));
+    void update(ServerPlayer p){
+        var tag=Sv.data(p);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,new State(p.getUUID(),kind,swing,dashCooldown,held,required(p),tag.getInt(Berserk.ACTIVE),tag.getInt(Berserk.REST),tag.getInt(Berserk.MAX)));
         sync=20;
     }
-    private static void sound(ServerPlayer p,String id){
+    static void sound(ServerPlayer p,String id){
         p.serverLevel().playSound(null,p.getX(),p.getY(),p.getZ(),Sv.sounds.get(id).get(),SoundSource.PLAYERS,.75f,.95f+p.getRandom().nextFloat()*.1f);
     }
     private void deploy(ServerPlayer p,int value){
-        kind=value;
+        kind=value;held=-1;
         counter=0;
         ready=7;
         sound(p,kind==0?"retract":"extend");
@@ -62,23 +70,39 @@ final class Arms {
             && !Sv.jammed(p) && !p.isSleeping();
     }
     void tick(ServerPlayer p){
+        if(initial)dashCooldown=Math.clamp(Sv.data(p).getInt(DASH_KEY),0,2400);
+        boolean refresh=Berserk.tick(p);
+        if(initial || refresh){initial=false;update(p);}
         if(kind!=0 && (!valid(p) || BodySlot.ARMS.kind(p)!=kind)){
             deploy(p,0);
             return;
         }
         if(kind!=0 && --sync<=0)update(p);
         if(Sv.blocked(p))return;
+        if(held>=0){
+            if(p.isUsingItem() || ++held>required(p)+60)held=-1;
+            if(held<0 || held%4==0 || held==required(p))update(p);
+        }
         if(counter>0)counter--;
         if(ready>0)ready--;
         if(recovery>0)recovery--;
-        if(dashCooldown>0)dashCooldown--;
+        if(dashCooldown>0){dashCooldown--;saveCooldown(p);}
     }
 
     void handle(ServerPlayer p,int op){
+        if(op==CANCEL && held>=0){held=-1;recovery=2;update(p);return;}
         if(!valid(p) || Sv.blocked(p) || ready>0 || p.isUsingItem())return;
         int equipped=BodySlot.ARMS.kind(p);
         if(equipped==0)return;
         if(op==TOGGLE){deploy(p,kind==0?equipped:0);return;}
+        if(kind==3 && equipped==kind){
+            if(recovery>0)return;
+            if(op==CHARGE && held<0){held=0;update(p);}
+            else if(op==HIT && held>=0)strike(p,false);
+            else if(op==DASH && dashCooldown<=0 && p.onGround() && !p.getAbilities().flying && !p.isPassenger()
+                && !p.level().noCollision(p,p.getBoundingBox().move(0,-.055,0)))strike(p,true);
+            return;
+        }
         if(kind!=equipped || (op!=HIT && op!=DASH))return;
         boolean dash=op==DASH, wire=kind==2;
         if(dash){
@@ -87,7 +111,7 @@ final class Arms {
                 || p.level().noCollision(p,p.getBoundingBox().move(0,-.055,0)))return;
             dashCooldown=4; // bound repeated targeting attempts, even on a miss
         }else if(recovery>0)return;
-        long skills=Progress.mask(p);
+        var skills=Progress.mask(p);
         var stats=Tuning.arm(skills,wire);
         double range=dash?stats.dashRange():stats.range();
         var origin=p.getEyePosition();
@@ -115,7 +139,7 @@ final class Arms {
             // Keep gravity, collision and step height under normal movement control.
             p.setDeltaMovement(d.normalize().scale(Math.min(1.95,(d.length()-1.15)*.47)));
             p.hurtMarked=true;
-            dashCooldown=stats.dashDelay();
+            dashCooldown=stats.dashDelay();saveCooldown(p);
             if(Skill.RIPOSTE.owned(skills))counter=30;
             sound(p,"dash");
             p.serverLevel().sendParticles(ParticleTypes.CLOUD,p.getX(),p.getY()+.1,p.getZ(),9,.14,.08,.14,.04);
@@ -144,7 +168,7 @@ final class Arms {
                         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,35,1));
                     if(!wire && !target.isAlive() && Skill.SUTURE.owned(skills)){
                         p.heal(2);
-                        dashCooldown=0;
+                        dashCooldown=0;saveCooldown(p);
                         update(p);
                         p.serverLevel().sendParticles(ParticleTypes.HEART,p.getX(),p.getY(1),p.getZ(),2,.15,.1,.15,0);
                     }
@@ -158,5 +182,57 @@ final class Arms {
             if(!wire)break;
         }
         if(wire && hostiles>=2 && Skill.SIPHON.owned(skills))Sv.user(p).deck.refund(p,1);
+    }
+
+    static int required(ServerPlayer p){
+        return CombatConfig.charge.get()*(Skill.CAPACITOR.owned(Progress.mask(p))?3:4)/4;
+    }
+    private void strike(ServerPlayer p, boolean slam){
+        var mask=Progress.mask(p);
+        float fraction=Math.clamp(held/(float)required(p),0,1);
+        boolean full=fraction>=1;
+        double radius=slam?CombatConfig.radius.get()+(Skill.FAULT.owned(mask)?1:0):Math.min(3.2,p.entityInteractionRange());
+        double damage=slam?CombatConfig.slam.get():CombatConfig.base.get()+CombatConfig.extra.get()*fraction*fraction+
+            (Skill.PISTON.owned(mask)?2:0)+(full && Berserk.active(p) && Skill.ONSLAUGHT.owned(mask)?4:0);
+        if(slam){dashCooldown=CombatConfig.slamDelay.get();saveCooldown(p);}
+        held=-1; recovery=slam?14:10;
+        swing++;
+        p.resetAttackStrengthTicker();
+        p.swing(InteractionHand.MAIN_HAND,true);
+        sound(p,slam?"quake":"knuckle");
+        update(p);
+        var world=p.serverLevel();
+        if(slam){
+            for(int i=0;i<24;i++){
+                double a=i*Math.PI/12;
+                world.sendParticles(ParticleTypes.CLOUD,p.getX()+radius*Math.sin(a),p.getY()+.1,p.getZ()+radius*Math.cos(a),1,.05,.04,.05,.021);
+            }
+        }
+        var origin=slam?p.position():p.getEyePosition();
+        var end=origin.add(p.getViewVector(1).scale(radius));
+        var targets=world.getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(radius));
+        targets.sort(Comparator.comparingDouble(e->e.getBoundingBox().distanceToSqr(origin)));
+        int hits=0;
+        for(var e:targets){
+            if(e==p || !e.isAlive() || e.isSpectator() || e instanceof ArmorStand || e.isInvisibleTo(p)
+                || e.isAlliedTo(p) || p.isAlliedTo(e) || !e.isAttackable() || !p.canAttack(e)
+                || e instanceof TamableAnimal pet && pet.isTame()
+                || e instanceof Player other && (!p.getServer().isPvpAllowed() || !p.canHarmPlayer(other) || other.isCreative()))continue;
+            var bounds=e.getBoundingBox();
+            if(bounds.distanceToSqr(origin)>radius*radius || !p.hasLineOfSight(e))continue;
+            if(slam){
+                if(!(e instanceof Enemy || e instanceof Player) || Math.abs(e.getY()-p.getY())>1.3)continue;
+            }else if(!bounds.contains(origin) && bounds.inflate(.08).clip(origin,end).isEmpty())continue;
+            if(!CommonHooks.onPlayerAttackTarget(p,e))continue;
+            if(e.hurt(p.damageSources().playerAttack(p),(float)damage)){
+                e.knockback(slam?.8:full?1.35:.35,p.getX()-e.getX(),p.getZ()-e.getZ());
+                if(e instanceof Player)e.hurtMarked=true;
+                if(e instanceof Enemy && e.isAlive() && (slam?Skill.AFTERSHOCK.owned(mask):full)){
+                    GorillaStun.apply(e,CombatConfig.stun.get()+(Skill.CONCUSSION.owned(mask)?10:0));
+                }
+                world.sendParticles(ParticleTypes.CRIT,e.getX(),e.getY(.55),e.getZ(),12,.21,.2,.21,.16);
+            }
+            if(!slam || ++hits>=8)break;
+        }
     }
 }

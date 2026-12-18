@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "L": {
+      "item": "sandevistan:lens"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    },
+    "F": {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    "K": {
+      "item": "sandevistan:coolant"
+    }
+  },
+  "pattern": [
+    "ALA",
+    "EXE",
+    "FKF"
+  ],
+  "result": {
+    "id": "sandevistan:optical_camo",
+    "count": 1
+  }
+}

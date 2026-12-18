@@ -34,6 +34,15 @@ public final class Sv {
     private static DeferredItem<Item> part(String id){
         return ITEMS.registerSimpleItem(id,new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
     }
+    static final DeferredItem<Item> GORILLA_ARMS=part("gorilla_arms"),
+        BERSERK=part("berserk"),
+        BIOMONITOR=part("biomonitor"),
+        SECOND_HEART=part("second_heart"),
+        SUBDERMAL_ARMOR=part("subdermal_armor"),
+        OPTICAL_CAMO=part("optical_camo"),
+        TITANIUM_BONES=part("titanium_bones"),
+        SELF_ICE=part("self_ice"),
+        KERENZIKOV=part("kerenzikov");
     static final DeferredItem<Item> DECK=part("deck"), BLADES=part("blades"), WIRE=part("wire"),
         SPRINGS=part("springs"), RUNNERS=part("runners"), DAMPERS=part("dampers"),
         SERVO=ITEMS.registerSimpleItem("servo");
@@ -43,8 +52,9 @@ public final class Sv {
     static final DeferredRegister<SoundEvent> AUDIO=DeferredRegister.create(Registries.SOUND_EVENT,"sandevistan");
     static final Map<String,DeferredHolder<SoundEvent,SoundEvent>> sounds=new HashMap<>();
     public Sv(IEventBus bus,ModContainer container){
-        for(String name:List.of("start","stop","hum","warn","overload","ready","eyes_on","eyes_off","scan","extend","retract","slash","wire","dash","spring","land","shockwave","link_open","link_close","select","unlock","denied"))
+        for(String name:List.of("start","stop","hum","warn","overload","ready","eyes_on","eyes_off","scan","extend","retract","slash","wire","dash","spring","land","shockwave","link_open","link_close","select","unlock","denied","berserk","knuckle","quake"))
             sounds.put(name,AUDIO.register(name,()->SoundEvent.createVariableRangeEvent(id(name))));
+        Physiology.register(container);
         Clinic.register(bus);
         Memorial.register(bus);
         ITEMS.register(bus); AUDIO.register(bus);
@@ -78,6 +88,9 @@ public final class Sv {
         return root.getCompound(DATA);
     }
     static final class User {
+        net.minecraft.nbt.Tag learnedSource;
+        Set<String> learned=Set.of();
+        final Physiology phys=new Physiology();
         final Cycle cycle=new Cycle();
         final Deck deck=new Deck();
         final Arms arms=new Arms();
@@ -94,7 +107,7 @@ public final class Sv {
             var root=p.getPersistentData();
             if(root.contains("sv_cooldown")){
                 if(!tag.contains("heat")){
-                    cycle.total=Stats.of(0).cooldown();
+                    cycle.total=Stats.of(Set.of()).cooldown();
                     cycle.left=Math.clamp(root.getInt("sv_cooldown"),0,cycle.total);
                     cycle.heat=100.0*cycle.left/cycle.total;
                     cycle.save(tag);
@@ -112,7 +125,7 @@ public final class Sv {
     static Net.Appearance appearance(ServerPlayer p){
         int arms=BodySlot.ARMS.kind(p),legs=BodySlot.LEGS.kind(p);
         int gear=(equipped(p)?1:0)|(BodySlot.EYES.occupied(p)?2:0)|(BodySlot.DECK.occupied(p)?4:0)
-            |(arms==1?8:arms==2?16:0)|(legs==1?32:legs==2?64:0);
+            |(arms==1?8:arms==2?16:arms==3?128:0)|(legs==1?32:legs==2?64:0);
         return new Net.Appearance(p.getUUID(),gear,user(p).legs.motion(p));
     }
     static boolean jammed(Player p){return data(p).getInt("jam")>0;}
@@ -139,7 +152,9 @@ public final class Sv {
         for(var fields:zones.values()) fields.removeIf(f->f.owner()==p.getId());
     }
     static void toggle(ServerPlayer p){
-        if(!valid(p))return;
+        if(!p.isAlive() || p.isRemoved() || p.isSpectator() || jammed(p))return;
+        if(BodySlot.BERSERK.occupied(p)){Berserk.activate(p);return;}
+        if(!valid(p)||user(p).phys.pulse>0)return;
         User u=user(p);
         long now=p.getServer().getTickCount();
         if(now-u.last<3)return;
@@ -164,6 +179,7 @@ public final class Sv {
                 if(jam==1 || jam%5==0)u.menu.sync(p,false,false);
             }
 
+            u.phys.tick(p);
             if(!c.running && c.left==0 && c.lock==0 && c.shock==0 && c.recovery==0)continue;
             Stats stats=Stats.of(Progress.mask(p));
             if(!valid(p)){

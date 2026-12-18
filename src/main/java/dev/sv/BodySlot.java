@@ -10,7 +10,10 @@ import net.minecraft.world.item.*;
 /** Persistent keys are independent of protocol ordering. Kind zero always means empty. */
 enum BodySlot {
     SPINE("spine",Sv.IMPLANT), EYES("eyes",Sv.EYES), DECK("deck",Sv.DECK),
-    ARMS("arms",Sv.BLADES,Sv.WIRE), LEGS("legs",Sv.SPRINGS,Sv.RUNNERS);
+    ARMS("arms",Sv.BLADES,Sv.WIRE,Sv.GORILLA_ARMS), LEGS("legs",Sv.SPRINGS,Sv.RUNNERS),
+    BERSERK("berserk",Sv.BERSERK), BLOOD("blood",Sv.BIOMONITOR,Sv.SECOND_HEART),
+    SKIN("skin",Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO), SKELETON("skeleton",Sv.TITANIUM_BONES),
+    NERVES("nerves",Sv.SELF_ICE,Sv.KERENZIKOV);
 
     private final String key;
     private final List<Supplier<? extends Item>> items;
@@ -37,13 +40,20 @@ enum BodySlot {
         for(var stack:p.getInventory().items)if(accepts(stack,k))n++;
         return n;
     }
-    // Five one-byte counters, one for each additional implant type. Inventory has 36 slots.
-    int offset(int k){return 8*(switch(this){case DECK->0;case ARMS->1;case LEGS->3;default->throw new IllegalArgumentException();}+k-1);}
-    static long stock(ServerPlayer p){
-        long result=0;
-        for(BodySlot slot:List.of(DECK,ARMS,LEGS))
-            for(int k=1;k<=slot.size();k++)result|=(long)slot.count(p,k)<<slot.offset(k);
-        return result;
+    boolean os(){return this==SPINE || this==DECK || this==BERSERK;}
+    String id(){return key.substring(5);}
+    String variant(int kind){return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item(kind)).toString();}
+    static java.util.Map<String,Integer> stock(ServerPlayer p,boolean viewing){
+        var result=new java.util.HashMap<String,Integer>();
+        for(var slot:values()){
+            int k=slot.kind(p);
+            if(k!=0)result.put(slot.key,k);
+            if(viewing)for(int i=1;i<=slot.size();i++){
+                int count=slot.count(p,i);
+                if(count>0)result.put(slot.variant(i),count);
+            }
+        }
+        return java.util.Map.copyOf(result);
     }
 
     // Rewrite the identifier only, preserving count, custom name and data components.
@@ -55,7 +65,8 @@ enum BodySlot {
     boolean change(ServerPlayer p,int action,int k){
         if(k<1 || k>size() || (action!=Surgery.INSTALL && action!=Surgery.REMOVE && action!=Surgery.SWAP))return false;
         // These operating systems are mutually exclusive, including inventory swaps.
-        if(action!=Surgery.REMOVE && ((this==DECK && SPINE.occupied(p)) || (this==SPINE && DECK.occupied(p))))return false;
+        if(action!=Surgery.REMOVE && os())for(var other:values())
+            if(other!=this && other.os() && other.occupied(p))return false;
         var inv=p.getInventory();
         var data=Sv.data(p);
         boolean installed=occupied(p);

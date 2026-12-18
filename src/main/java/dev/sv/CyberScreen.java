@@ -19,7 +19,7 @@ import static dev.sv.CyberScreenCanvas.*;
 public final class CyberScreen extends Screen {
     private static long closedAt;
     private final long openedAt=Util.getMillis();
-    private final float[] hover=new float[5],buttons=new float[16];
+    private final float[] hover=new float[10],buttons=new float[16];
     private long selectionAt;
     private int previous=-1,previousKind;
     private boolean previousSkills;
@@ -44,24 +44,18 @@ public final class CyberScreen extends Screen {
         g.fill(w-r,h-2,w+r,h+2,alpha(AQUA,a/4));
         g.fill(w-r,h,w+r,h+1,alpha(AQUA,a));
     }
-    private static final BodySlot[] SLOTS={BodySlot.SPINE,BodySlot.EYES,BodySlot.DECK,BodySlot.ARMS,BodySlot.LEGS};
-    private static final String[] LABELS={"spine","eyes","deck","arms","legs"};
-    private static final int[] TONES={AQUA,AQUA,AQUA,AQUA,AQUA};
+    private static final BodySlot[] SLOTS={BodySlot.SPINE,BodySlot.EYES,BodySlot.DECK,BodySlot.ARMS,BodySlot.LEGS,
+        BodySlot.BLOOD,BodySlot.SKIN,BodySlot.BERSERK,BodySlot.SKELETON,BodySlot.NERVES};
+    private static final String[] LABELS={"spine","eyes","deck","arms","legs","blood","skin","berserk","skeleton","nerves"};
+    private int page(){return selected/5*5;}
     private static final int[] CX={185,84,191,77,185}, CY={113,78,72,131,165};
     private final CyberScreenTree[] trees=java.util.Arrays.stream(SLOTS).map(CyberScreenTree::new).toArray(CyberScreenTree[]::new);
     private CyberScreenTree tree=trees[0];
     private int selected,kind=1;
     private BodySlot slot(){return SLOTS[selected];}
-    private int variants(){return slot()==BodySlot.LEGS || slot()==BodySlot.ARMS?2:1;}
+    private int variants(){return slot().size();}
     static int current(BodySlot slot){
-        var p=Client.profile;
-        return switch(slot){
-            case SPINE -> p.installed()?1:0;
-            case EYES -> p.eyes()?1:0;
-            case DECK -> p.deck()?1:0;
-            case ARMS -> p.arms();
-            case LEGS -> p.legs();
-        };
+        return Client.profile.kind(slot);
     }
     private boolean skills, rotating, moved;
     private int startX=Integer.MIN_VALUE,startY;
@@ -143,7 +137,7 @@ public final class CyberScreen extends Screen {
             header(c,pulse);
             if(skills){
                 tree.draw(c,now,pulse,dt);
-                for(int i=0;i<SLOTS.length;i++)branchTab(c,i);
+                for(int i=page();i<page()+5;i++)branchTab(c,i);
             }
             else {
                 body(c,now,pulse);
@@ -173,23 +167,23 @@ public final class CyberScreen extends Screen {
             if(reveal>0){
                 int left=skills?251:263;
                 int scan=left+(408-left)*(255-reveal)/255;
-                c.g.fillGradient(scan,54,408,184,alpha(TONES[selected],reveal/4),0);
-                c.box(scan,54,1,130,alpha(TONES[selected],reveal));
+                c.g.fillGradient(scan,54,408,184,alpha(AQUA,reveal/4),0);
+                c.box(scan,54,1,130,alpha(AQUA,reveal));
                 c.box(12,54,396,151,alpha(INK,reveal*2/5));
                 for(int line=0;line<6;line++){
                     int x=12+(255-reveal)*(396-line*9)/255;
-                    c.box(x,55+line*25,1+line,3,alpha(TONES[selected],reveal/2));
+                    c.box(x,55+line*25,1+line,3,alpha(AQUA,reveal/2));
                 }
             }
             g.pose().popPose();
         } finally { if(!moved)c.tip.clear(); c.end(); }
     }
     private void branchTab(CyberScreenCanvas c,int i){
-        int x=12+i*46;
+        int x=12+i%5*46;
         boolean active=selected==i;
-        int accent=TONES[i];
+        int accent=AQUA;
         boolean over=c.hit(x,190,45,15);
-        float h=c.approach(5+i,over);
+        float h=c.approach(5+i%5,over);
         c.box(x,190,45,15,alpha(accent,(active?44:12)+Math.round(30*h)));
         if(h>.01f)c.box(x,190,Math.round(h*45),1,accent);
         c.center(tr(i==0?"backSlot":LABELS[i]),x+22,193,41,active?accent:over?PAPER:MUTED);
@@ -225,15 +219,22 @@ public final class CyberScreen extends Screen {
         else c.lock(320,38,color);
         c.text(tr(p.clinic()?"clinic":"view").toUpperCase(Locale.ROOT),331,34,77,color);
         if(c.hit(314,29,95,19))c.tooltip(tr(p.clinic()?"allow":"lock"));
-        c.center(minecraft.player.getGameProfile().getName(),skills?161:210,34,94,SKY);
+        int px=skills?109:154;
+        c.box(px,29,106,17,alpha(RED,c.hit(px,29,106,17)?78:28));
+        c.frame(px,29,106,17,3,RED);
+        c.center(tr(page()==0?"moreSystems":"baseSystems"),px+53,34,98,AQUA);
+        if(c.hit(px,29,106,17))c.tooltip(tr("systemsHint"));
         c.box(12,48,396,1,alpha(RED,68));
     }
     private static final float DETAIL_SCALE=.70f,DETAIL_X=122,DETAIL_Y=38;
+    private static boolean conflicts(BodySlot slot){
+        if(slot.os())for(var other:SLOTS)if(other!=slot && other.os() && current(other)>0)return true;
+        return false;
+    }
     private String installReason(){
         String base=limitation();
         if(!base.isEmpty() || installed())return base;
-        if(slot()==BodySlot.DECK && Client.profile.installed())return tr("exclusive");
-        if(slot()==BodySlot.SPINE && Client.profile.deck())return tr("noDeck");
+        if(conflicts(slot()))return tr("osConflict");
         return "";
     }
     private void footer(CyberScreenCanvas c,long now){
@@ -273,11 +274,11 @@ public final class CyberScreen extends Screen {
             bed=bed*bed*(3-2*bed);
             if(bed>.01f){
                 drawCouch(c.g,bed);
-                int tone=TONES[selected];
+                int tone=AQUA;
                 c.box(42,82,120,2,alpha(tone,96));
                 c.box(42,82,(int)(120*t),2,tone);
                 for(int k=0;k<8;k++)c.box(42+15*k,82,1,2,INK);
-                c.port(102,72,selected,tone);
+                c.port(102,72,selected%5,tone);
             }
             var pose=c.g.pose();
             pose.pushPose();
@@ -298,29 +299,30 @@ public final class CyberScreen extends Screen {
             if(bed<.25f){
                 c.g.pose().pushPose();
                 c.g.pose().translate(-42,0,0);
-                for(int i=0;i<SLOTS.length;i++)drawSlot(c,i,pulse);
+                for(int i=page();i<page()+5;i++)drawSlot(c,i,pulse);
                 c.g.pose().popPose();
             } else {
                 c.frame(42,99,120,48,8,alpha(AQUA,pulse));
                 int probe=42+Math.round(120*Mth.clamp((t-.1f)/.8f,0f,1f));
                 c.box(probe,98,2,49,AQUA);
-                c.box(probe-5,98,12,49,alpha(TONES[selected],56));
+                c.box(probe-5,98,12,49,alpha(AQUA,56));
                 c.box(probe-2,95,6,3,PAPER);
                 c.box(probe-2,147,6,3,PAPER);
             }
             c.g.pose().popPose();
         } finally {c.g.pose().popPose(); c.g.disableScissor();}
         c.center(tr("rotate"),133,193,163,MUTED);
-        for(int i=0;i<SLOTS.length;i++)if(slotHit(i,c.x,c.y)){
+        for(int i=page();i<page()+5;i++)if(slotHit(i,c.x,c.y)){
             var part=SLOTS[i];
             int worn=current(part);
-            if(i==0 && Client.profile.deck())c.tooltip(tr(LABELS[i]),tr("noDeck"));
-            else if(i==2 && Client.profile.installed())c.tooltip(tr(LABELS[i]),tr("exclusive"));
+            if(conflicts(part))c.tooltip(tr(LABELS[i]),tr("osConflict"));
             else c.tooltip(tr(LABELS[i]),worn==0?tr("empty"):part.item(worn).getDescription().getString());
         }
     }
-    private static boolean slotHit(int i,double x,double y){
-        if(inside(x,y,CX[i]-(CX[i]<133?67:12),CY[i]-13,80,27))return true;
+    private boolean slotHit(int i,double x,double y){
+        if(i/5!=selected/5)return false;
+        i%=5;
+        if(inside(x,y,CX[i%5]-(CX[i%5]<133?67:12),CY[i%5]-13,80,27))return true;
         return switch(i){
             case 0 -> inside(x,y,124,102,19,33);
             case 1 -> inside(x,y,118,71,31,15);
@@ -331,14 +333,14 @@ public final class CyberScreen extends Screen {
         };
     }
     private void drawSlot(CyberScreenCanvas c,int i,int pulse){
-        int cx=CX[i],cy=CY[i],worn=current(SLOTS[i]);
+        int cx=CX[i%5],cy=CY[i%5],worn=current(SLOTS[i]);
         boolean active=selected==i,over=slotHit(i,c.x,c.y),left=cx<133;
-        boolean conflict=i==0 && Client.profile.deck() || i==2 && Client.profile.installed();
+        boolean conflict=conflicts(SLOTS[i]);
         int ink=active?AQUA:over?PAPER:RED;
         int line=alpha(ink,active?pulse+54:110);
-        int end=switch(i){case 0 ->141;case 1->118;case 2->152;case 3->112;default->142;};
+        int end=switch(i%5){case 0 ->141;case 1->118;case 2->152;case 3->112;default->142;};
         int start=cx+(left?12:-12);
-        int delta=switch(i){case 2->11;case 4->-8;case 3->-6;default->0;};
+        int delta=switch(i%5){case 2->11;case 4->-8;case 3->-6;default->0;};
         int bend=end+(left?-1:1)*Math.abs(delta);
         c.box(Math.min(start,bend),cy,Math.abs(start-bend)+1,1,line);
         for(int j=1;j<=Math.abs(delta);j++)c.box(bend+(left?j:-j),cy+j*Integer.signum(delta),1,1,line);
@@ -459,14 +461,19 @@ public final class CyberScreen extends Screen {
 
     private void moduleDetails(CyberScreenCanvas c){
         var slot=slot();
-        int equipped=current(slot),accent=TONES[selected],count=variants();
+        int equipped=current(slot),accent=AQUA,count=variants();
         var preview=slot.item(kind);
         c.g.renderItem(preview.getDefaultInstance(),204,54);
         c.text(preview.getDescription().getString(),226,59,135,PAPER);
         c.right(tr(LABELS[selected]),407,59,42,accent);
         String description=I18n.get(preview.getDescriptionId()+".desc");
         c.wrap(Tips.summary(preview),205,74,201,3,MUTED);
-        if(c.hit(205,54,202,48))c.tooltip(preview.getDescription().getString(),description,Tips.summary(preview));
+        if(c.hit(205,54,202,48)){
+            var use=preview.getDescriptionId()+".use";
+            c.tooltip(preview.getDescription().getString(),description,I18n.exists(use)?
+                I18n.get(use,Client.toggle.getTranslatedKeyMessage().getString(),ArmsClient.toggle.getTranslatedKeyMessage().getString(),
+                    ArmsClient.dash.getTranslatedKeyMessage().getString()):Tips.summary(preview));
+        }
         c.text(tr("fitted"),205,106,65,MUTED);
         c.right(equipped==0?tr("empty"):slot.item(equipped).getDescription().getString(),407,106,132,equipped==0?MUTED:accent);
         int width=204/count;
@@ -507,8 +514,8 @@ public final class CyberScreen extends Screen {
         var p=Client.profile;
         int n=tree.learned(p.mask());
         c.g.fillGradient(201,54,408,166,0xff30141f,0xff100c15);
-        c.box(201,54,207,17,alpha(TONES[selected],24));
-        c.frame(201,54,207,17,4,alpha(TONES[selected],115));
+        c.box(201,54,207,17,alpha(AQUA,24));
+        c.frame(201,54,207,17,4,alpha(AQUA,115));
         c.box(201,54,2,17,RED);
         c.box(201,169,207,16,alpha(AQUA,c.hit(204,168,103,16)?28:10));
         if(selected==0)spineDetails(c,n);
@@ -565,11 +572,15 @@ public final class CyberScreen extends Screen {
         if(inside(x,y,390,4,20,21)){onClose();return true;}
         if(inside(x,y,111,4,96,22)){skills=false;return true;}
         if(inside(x,y,212,4,96,22)){skills=true;return true;}
+        if(inside(x,y,skills?109:154,29,106,17)){
+            selectSlot(page()==0?5:0);
+            return true;
+        }
         if(skills){
-            for(int i=0;i<SLOTS.length;i++)if(inside(x,y,12+i*46,190,45,15)){selectSlot(i);return true;}
+            for(int i=page();i<page()+5;i++)if(inside(x,y,12+i%5*46,190,45,15)){selectSlot(i);return true;}
             return tree.click(x,y);
         }
-        for(int i=0;i<SLOTS.length;i++)if(slotHit(i,x,y)){selectSlot(i);return true;}
+        for(int i=page();i<page()+5;i++)if(slotHit(i,x,y)){selectSlot(i);return true;}
         if(inside(x,y,96,55,74,150)){rotating=true;return true;}
         x=(x-DETAIL_X)/DETAIL_SCALE;y=(y-DETAIL_Y)/DETAIL_SCALE;
         if(selected>=2 && inside(x,y,205,119,204,46)){

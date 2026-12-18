@@ -1,66 +1,116 @@
 package dev.sv;
 
-import java.util.Locale;
+import java.util.*;
 
-/** Stable persisted bit positions and network indices. Append new skills, never reorder. */
 enum Skill {
-    ENDURANCE(1, 1, 0), ECONOMY(2, 4, 1 << 0), CAPACITY(3, 8, (1 << 1) | (1 << 3)),
-    COOLANT(1, 1, 0), RESTART(2, 4, 1 << 3), RECOVERY(3, 8, (1 << 4) | (1 << 0)),
-    DILATION(1, 2, 0), REACH(2, 5, 1 << 6), STABILITY(3, 9, (1 << 7) | (1 << 9)),
-    DAMPER(1, 1, 0), ADAPTATION(2, 4, 1 << 9), RESILIENCE(3, 8, (1 << 10) | (1 << 6)),
-    RANGE(1,1,0), FOCUS(2,3,1<<12), ZOOM(3,6,1<<13),
-    NIGHT(1,2,0), TRACK(2,5,1<<15), ORE(3,9,(1<<16)|(1<<13)),
-    RAM(1,2,0), BANDWIDTH(2,5,1<<18), COMPILE(3,9,1<<19),
-    TALON(1,2,0), LUNGE(2,5,1<<21), FLURRY(3,9,1<<22),
-    FIBER(1,2,0), ARC(2,5,1<<24), RELAY(3,9,1<<25),
-    SPRING(2,4,0), STRIDE(2,4,0), IMPACT(2,4,0),
-    SALVAGE(2,4,RAM.bit()), SHUNT(2,7,SALVAGE.bit()), ECHO(3,11,SHUNT.bit()),
-    RIPOSTE(2,5,TALON.bit()), SUTURE(3,9,RIPOSTE.bit()),
-    SNARE(2,5,FIBER.bit()), SIPHON(3,9,SNARE.bit()),
-    SHOCKWAVE(3,8,SPRING.bit()), CUSHION(2,7,IMPACT.bit()),
-    PARKOUR(2,6,STRIDE.bit()), SLIPSTREAM(2,6,STRIDE.bit()), MOMENTUM(3,10,SLIPSTREAM.bit());
+    ENDURANCE("endurance", BodySlot.SPINE, 1, 1, 1),
+    ECONOMY("economy", BodySlot.SPINE, 1, 2, 4, "endurance"),
+    CAPACITY("capacity", BodySlot.SPINE, 1, 3, 8, "economy", "coolant"),
+    COOLANT("coolant", BodySlot.SPINE, 1, 1, 1),
+    RESTART("restart", BodySlot.SPINE, 1, 2, 4, "coolant"),
+    RECOVERY("recovery", BodySlot.SPINE, 1, 3, 8, "restart", "endurance"),
+    DILATION("dilation", BodySlot.SPINE, 1, 1, 2),
+    REACH("reach", BodySlot.SPINE, 1, 2, 5, "dilation"),
+    STABILITY("stability", BodySlot.SPINE, 1, 3, 9, "reach", "damper"),
+    DAMPER("damper", BodySlot.SPINE, 1, 1, 1),
+    ADAPTATION("adaptation", BodySlot.SPINE, 1, 2, 4, "damper"),
+    RESILIENCE("resilience", BodySlot.SPINE, 1, 3, 8, "adaptation", "dilation"),
+    RANGE("range", BodySlot.EYES, 1, 1, 1),
+    FOCUS("focus", BodySlot.EYES, 1, 2, 3, "range"),
+    ZOOM("zoom", BodySlot.EYES, 1, 3, 6, "focus"),
+    NIGHT("night", BodySlot.EYES, 1, 1, 2),
+    TRACK("track", BodySlot.EYES, 1, 2, 5, "night"),
+    ORE("ore", BodySlot.EYES, 1, 3, 9, "track", "focus"),
+    RAM("ram", BodySlot.DECK, 1, 1, 2),
+    BANDWIDTH("bandwidth", BodySlot.DECK, 1, 2, 5, "ram"),
+    COMPILE("compile", BodySlot.DECK, 1, 3, 9, "bandwidth"),
+    TALON("talon", BodySlot.ARMS, 1, 1, 2),
+    LUNGE("lunge", BodySlot.ARMS, 1, 2, 5, "talon"),
+    FLURRY("flurry", BodySlot.ARMS, 1, 3, 9, "lunge"),
+    FIBER("fiber", BodySlot.ARMS, 2, 1, 2),
+    ARC("arc", BodySlot.ARMS, 2, 2, 5, "fiber"),
+    RELAY("relay", BodySlot.ARMS, 2, 3, 9, "arc"),
+    SPRING("spring", BodySlot.LEGS, 1, 2, 4),
+    STRIDE("stride", BodySlot.LEGS, 2, 2, 4),
+    IMPACT("impact", BodySlot.LEGS, 1, 2, 4),
+    SALVAGE("salvage", BodySlot.DECK, 1, 2, 4, "ram"),
+    SHUNT("shunt", BodySlot.DECK, 1, 2, 7, "salvage"),
+    ECHO("echo", BodySlot.DECK, 1, 3, 11, "shunt"),
+    RIPOSTE("riposte", BodySlot.ARMS, 1, 2, 5, "talon"),
+    SUTURE("suture", BodySlot.ARMS, 1, 3, 9, "riposte"),
+    SNARE("snare", BodySlot.ARMS, 2, 2, 5, "fiber"),
+    SIPHON("siphon", BodySlot.ARMS, 2, 3, 9, "snare"),
+    SHOCKWAVE("shockwave", BodySlot.LEGS, 1, 3, 8, "spring"),
+    CUSHION("cushion", BodySlot.LEGS, 1, 2, 7, "impact"),
+    PARKOUR("parkour", BodySlot.LEGS, 2, 2, 6, "stride"),
+    SLIPSTREAM("slipstream", BodySlot.LEGS, 2, 2, 6, "stride"),
+    MOMENTUM("momentum", BodySlot.LEGS, 2, 3, 10, "slipstream"),
+    PISTON("piston", BodySlot.ARMS, 3, 1, 2),
+    CAPACITOR("capacitor", BodySlot.ARMS, 3, 2, 5, "piston"),
+    CONCUSSION("concussion", BodySlot.ARMS, 3, 3, 9, "capacitor"),
+    FELLER("feller", BodySlot.ARMS, 3, 1, 3),
+    FAULT("fault", BodySlot.ARMS, 3, 2, 6, "feller"),
+    AFTERSHOCK("aftershock", BodySlot.ARMS, 3, 3, 10, "fault"),
+    FURY("fury", BodySlot.BERSERK, 1, 1, 2),
+    ONSLAUGHT("onslaught", BodySlot.BERSERK, 1, 2, 5, "fury"),
+    FRENZY("frenzy", BodySlot.BERSERK, 1, 3, 10, "onslaught"),
+    BULWARK("bulwark", BodySlot.BERSERK, 1, 1, 2),
+    REBOUND("rebound", BodySlot.BERSERK, 1, 2, 6, "bulwark"),
+    BLOODLUST("bloodlust", BodySlot.BERSERK, 1, 3, 10, "rebound"),
+    TRIAGE("triage", BodySlot.BLOOD, 1, 1, 2),
+    INFUSION("infusion", BodySlot.BLOOD, 1, 2, 5, "triage"),
+    DIALYSIS("dialysis", BodySlot.BLOOD, 1, 3, 9, "infusion"),
+    REBOOT("reboot", BodySlot.BLOOD, 2, 1, 2),
+    DEFIB("defib", BodySlot.BLOOD, 2, 2, 5, "reboot"),
+    LIFELINE("lifeline", BodySlot.BLOOD, 2, 3, 9, "defib"),
+    PLATING("plating", BodySlot.SKIN, 1, 1, 2),
+    LAMINATE("laminate", BodySlot.SKIN, 1, 2, 5, "plating"),
+    REFRACT("refract", BodySlot.SKIN, 1, 3, 9, "laminate"),
+    MIRAGE("mirage", BodySlot.SKIN, 2, 1, 2),
+    GHOST("ghost", BodySlot.SKIN, 2, 2, 5, "mirage"),
+    REFRACTION("refraction", BodySlot.SKIN, 2, 3, 9, "ghost"),
+    ALLOY("alloy", BodySlot.SKELETON, 1, 1, 2),
+    BRACE("brace", BodySlot.SKELETON, 1, 2, 5, "alloy"),
+    ANCHOR("anchor", BodySlot.SKELETON, 1, 3, 9, "brace"),
+    FIREWALL("firewall", BodySlot.NERVES, 1, 1, 2),
+    TRACEBACK("traceback", BodySlot.NERVES, 1, 2, 5, "firewall"),
+    BACKLASH("backlash", BodySlot.NERVES, 1, 3, 9, "traceback"),
+    FOOTWORK("footwork", BodySlot.NERVES, 2, 1, 2),
+    PERIMETER("perimeter", BodySlot.NERVES, 2, 2, 5, "footwork"),
+    FASTTRACK("fasttrack", BodySlot.NERVES, 2, 3, 9, "perimeter");
 
-    boolean optical(){return slot()==BodySlot.EYES;}
-    BodySlot slot(){
-        if(ordinal()>=30)return switch(this){
-            case SALVAGE,SHUNT,ECHO -> BodySlot.DECK;
-            case RIPOSTE,SUTURE,SNARE,SIPHON -> BodySlot.ARMS;
-            default -> BodySlot.LEGS;
-        };
-        return switch(ordinal()/3){
-            case 4,5 -> BodySlot.EYES;
-            case 6 -> BodySlot.DECK;
-            case 7,8 -> BodySlot.ARMS;
-            case 9 -> BodySlot.LEGS;
-            default -> BodySlot.SPINE;
-        };
+    private final String id;
+    private final BodySlot slot;
+    private final int kind,cost,level;
+    private final Set<String> requires;
+    Skill(String id,BodySlot slot,int kind,int cost,int level,String... parents){
+        this.id=id;
+        this.slot=slot;
+        this.kind=kind;
+        this.cost=cost;
+        this.level=level;
+        this.requires=Set.of(parents);
     }
-    int kind(){
-        return switch(this){
-            case FIBER,ARC,RELAY,SNARE,SIPHON,STRIDE,PARKOUR,SLIPSTREAM,MOMENTUM -> 2;
-            default -> 1;
-        };
+    String id(){return id;}
+    boolean optical(){return slot==BodySlot.EYES;}
+    BodySlot slot(){return slot;}
+    int kind(){return kind;}
+    int cost(){return cost;}
+    int level(){return level;}
+    String key(){return "skill.sandevistan."+id;}
+    Set<String> requires(){return requires;}
+    boolean owned(Set<String> learned){return learned.contains(id);}
+    boolean canBuy(Set<String> learned,int rank,int available){
+        return !owned(learned) && rank>=level && available>=cost && learned.containsAll(requires);
     }
 
-    private final int cost, level;
-    private final long requires;
-    private final String key;
-
-    Skill(int cost, int level, long requires) {
-        this.cost = cost;
-        this.level = level;
-        this.requires = requires;
-        this.key = "skill.sandevistan." + name().toLowerCase(Locale.ROOT);
-    }
-
-    int cost() { return cost; }
-    int level() { return level; }
-    long requires() { return requires; }
-    long bit() { return 1L << ordinal(); }
-    boolean owned(long mask) { return (mask & bit()) != 0; }
-    String key() { return key; }
-
-    boolean canBuy(long mask, int playerLevel, int points) {
-        return !owned(mask) && playerLevel >= level && points >= cost && (mask & requires) == requires;
+    // Fixed 3.0.7 bit order. Never derive this table from the current enum order.
+    private static final String[] LEGACY={
+        "endurance","economy","capacity","coolant","restart","recovery","dilation","reach","stability","damper","adaptation","resilience","range","focus","zoom","night","track","ore","ram","bandwidth","compile","talon","lunge","flurry","fiber","arc","relay","spring","stride","impact","salvage","shunt","echo","riposte","suture","snare","siphon","shockwave","cushion","parkour","slipstream","momentum"
+    };
+    static Set<String> legacy(long bits){
+        var ids=new HashSet<String>();
+        for(int i=0;i<LEGACY.length;i++)if((bits&(1L<<i))!=0)ids.add(LEGACY[i]);
+        return Set.copyOf(ids);
     }
 }

@@ -321,4 +321,89 @@ final class RigData {
         pose.popPose();
         return port;
     }
+    private static final float[] K27={0f,0f,0.25f,0.25f,0.73f,0.19f,1f,0.09f};
+    private static final float[] K28={0f,0f,0.25f,0f,0.73f,0.4f,1f,0.25f};
+    private static final float[] K29={0f,0f,0.15f,0f,0.56f,0.8f,1f,0.6f};
+    private static final float[] K30={0f,0f,0.21f,0f,0.62f,0.8f,1f,0.6f};
+    private static final float[] K31={0f,0f,0.27f,0f,0.68f,0.8f,1f,0.6f};
+    private static final float[] K32={0f,0f,0.33f,0f,0.74f,0.8f,1f,0.6f};
+    static Vector3f gorilla(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
+        Vector3f port=null;
+        Wear.box(sink,pose.last().pose(),0xff10131c,-2.14f,6f,-2.14f,4.28f,1.26f,4.28f);
+        Wear.box(sink,pose.last().pose(),0xff404754,-2.19f,7.26f,-2.19f,4.38f,0.29f,4.38f);
+        Wear.box(sink,pose.last().pose(),0xff222632,-2.2f,7.55f,-2.2f,4.4f,2.52f,4.4f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,2.2f,7.65f,-1.89f,0.32f,2.1f,3.78f);
+        Wear.box(sink,pose.last().pose(),0xff222632,2.01f,3.66f,-1.7f,0.84f,2.78f,0.96f);
+        Wear.box(sink,pose.last().pose(),0xff7a8798,2.24f,6.44f,-1.5f,0.47f,1.2f,0.56f);
+        Wear.box(sink,pose.last().pose(),0xffb8372b,2.11f,5.75f,-1.75f,0.82f,0.39f,1.06f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff404754,2.85f,4.13f,-1.43f,0.06f,0.42f,0.42f);
+        Wear.box(sink,pose.last().pose(),0xff222632,2.01f,3.66f,0.74f,0.84f,2.78f,0.96f);
+        Wear.box(sink,pose.last().pose(),0xff7a8798,2.24f,6.44f,0.94f,0.47f,1.2f,0.56f);
+        Wear.box(sink,pose.last().pose(),0xffb8372b,2.11f,5.75f,0.69f,0.82f,0.39f,1.06f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff404754,2.85f,4.13f,1.01f,0.06f,0.42f,0.42f);
+        // Compressor
+        pose.pushPose();
+        pose.translate(sample(u,K27),sample(u,K28),0f);
+        pose.translate(2.4f,7.02f,0f);
+        pose.translate(-2.4f,-7.02f,0f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.36f,5.13f,-0.63f,0.69f,3.36f,1.26f);
+            Wear.box(sink,pose.last().pose(),0xffe35b10,3.05f,5.32f,-0.37f,0.11f,1.68f,0.74f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,3.05f,7.16f,-0.4f,0.09f,0.19f,0.8f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,3.05f,7.54f,-0.4f,0.09f,0.19f,0.8f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,3.05f,7.92f,-0.4f,0.09f,0.19f,0.8f);
+        pose.popPose();
+        // Hammer_0
+        pose.pushPose();
+        pose.translate(0f,sample(u,K29)+force*.37f,0f);
+        pose.translate(2f,9f,-1.61f);
+        pose.translate(-2f,-9f,1.61f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.21f,8.17f,-2.11f,0.55f,2.01f,0.99f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,2.76f,8.41f,-1.97f,0.12f,1.55f,0.71f);
+            Wear.box(sink,pose.last().pose(),(u*4>0?0xff61ffd8:0xffffb433),2.88f,8.67f,-1.79f,0.1f,0.76f,0.35f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,8.52f,-1.91f,3.35f,1.3f,0.59f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-1.68f,9.82f,-2.11f,4.34f,0.71f,0.99f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.27f,10.53f,-2.07f,1.35f,0.27f,0.91f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff222632,1.66f,10.8f,-1.79f,0.44f,0.05f,0.35f);
+        pose.popPose();
+        // Hammer_1
+        pose.pushPose();
+        pose.translate(0f,sample(u,K30)+force*.37f,0f);
+        pose.translate(2f,9f,-0.54f);
+        pose.translate(-2f,-9f,0.54f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.21f,8.17f,-1.04f,0.55f,2.01f,0.99f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,2.76f,8.41f,-0.9f,0.12f,1.55f,0.71f);
+            Wear.box(sink,pose.last().pose(),(u*4>1?0xff61ffd8:0xffffb433),2.88f,8.67f,-0.72f,0.1f,0.76f,0.35f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,8.52f,-0.84f,3.35f,1.3f,0.59f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-1.68f,9.82f,-1.04f,4.34f,0.71f,0.99f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.27f,10.53f,-1f,1.35f,0.27f,0.91f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff222632,1.66f,10.8f,-0.72f,0.44f,0.05f,0.35f);
+        pose.popPose();
+        // Hammer_2
+        pose.pushPose();
+        pose.translate(0f,sample(u,K31)+force*.37f,0f);
+        pose.translate(2f,9f,0.53f);
+        pose.translate(-2f,-9f,-0.53f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.21f,8.17f,0.03f,0.55f,2.01f,0.99f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,2.76f,8.41f,0.17f,0.12f,1.55f,0.71f);
+            Wear.box(sink,pose.last().pose(),(u*4>2?0xff61ffd8:0xffffb433),2.88f,8.67f,0.35f,0.1f,0.76f,0.35f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,8.52f,0.23f,3.35f,1.3f,0.59f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-1.68f,9.82f,0.03f,4.34f,0.71f,0.99f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.27f,10.53f,0.07f,1.35f,0.27f,0.91f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff222632,1.66f,10.8f,0.35f,0.44f,0.05f,0.35f);
+        pose.popPose();
+        // Hammer_3
+        pose.pushPose();
+        pose.translate(0f,sample(u,K32)+force*.37f,0f);
+        pose.translate(2f,9f,1.6f);
+        pose.translate(-2f,-9f,-1.6f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.21f,8.17f,1.1f,0.55f,2.01f,0.99f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,2.76f,8.41f,1.24f,0.12f,1.55f,0.71f);
+            Wear.box(sink,pose.last().pose(),(u*4>3?0xff61ffd8:0xffffb433),2.88f,8.67f,1.42f,0.1f,0.76f,0.35f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,8.52f,1.3f,3.35f,1.3f,0.59f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-1.68f,9.82f,1.1f,4.34f,0.71f,0.99f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.27f,10.53f,1.14f,1.35f,0.27f,0.91f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff222632,1.66f,10.8f,1.42f,0.44f,0.05f,0.35f);
+        pose.popPose();
+        return port;
+    }
 }

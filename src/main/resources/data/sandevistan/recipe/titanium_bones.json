@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "sandevistan:servo"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "C": {
+      "item": "sandevistan:circuit"
+    }
+  },
+  "pattern": [
+    "BIB",
+    "SNS",
+    "BCB"
+  ],
+  "result": {
+    "id": "sandevistan:titanium_bones",
+    "count": 1
+  }
+}

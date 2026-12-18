@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "S": {
+      "item": "sandevistan:servo"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "sandevistan:circuit"
+    }
+  },
+  "pattern": [
+    "BDB",
+    "SNS",
+    "ICI"
+  ],
+  "result": {
+    "id": "sandevistan:gorilla_arms",
+    "count": 1
+  }
+}

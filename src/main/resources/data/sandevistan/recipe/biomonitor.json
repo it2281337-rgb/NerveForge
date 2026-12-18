@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "minecraft:golden_apple"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "sandevistan:circuit"
+    },
+    "K": {
+      "item": "sandevistan:coolant"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "RCR",
+    "IKI"
+  ],
+  "result": {
+    "id": "sandevistan:biomonitor",
+    "count": 1
+  }
+}
