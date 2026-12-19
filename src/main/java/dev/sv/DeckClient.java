@@ -23,7 +23,7 @@ public final class DeckClient {
         }
     }
     static Deck.Status status;
-    static final int PANEL_HEIGHT=129;
+    static final int PANEL_HEIGHT=85;
     private static int selected,show;
     static int reason,timeout;
     private static final int CYAN=0xff51f4f4,GOLD=0xffffcd57,WHITE=0xffffe7de,PINK=0xffff625c;
@@ -82,7 +82,7 @@ public final class DeckClient {
     private static String time(int ticks){
         return Integer.toString(ticks/20)+"."+(ticks%20)/2+(ticks%2==0?"":"5");
     }
-    private static void line(GuiGraphics g,String text,int x,int y,int limit,int color){
+    static void line(GuiGraphics g,String text,int x,int y,int limit,int color){
         var font=Minecraft.getInstance().font;
         if(font.width(text)>limit*1.35f)text=font.plainSubstrByWidth(text,(int)(limit*1.35f)-8)+"…";
         g.pose().pushPose();g.pose().translate(x,y,0);
@@ -98,6 +98,7 @@ public final class DeckClient {
         var mc=Minecraft.getInstance();
         var profile=Client.profile;
         var s=status;
+        if(mc.screen instanceof HackScreen)return;
         if(mc.player==null || mc.screen!=null || mc.options.hideGui || profile==null || !profile.deck() ||
             profile.jam()>0 || s==null || mc.player.isSpectator() || !mc.player.isAlive()){
             motion.reset();
@@ -106,7 +107,7 @@ public final class DeckClient {
         var g=event.getGuiGraphics();
         var prog=Deck.ALL[selected];
         var rig=Rig.of(profile.kind(BodySlot.DECK));
-        int cap=rig.capacity(profile.mask()), w=Math.min(139,g.guiWidth()*34/100);
+        int cap=rig.capacity(profile.mask()), w=Math.min(126,g.guiWidth()*34/100);
         int x=6,y=EyeHud.panelTop(g.guiHeight(),PANEL_HEIGHT);
         long now=net.minecraft.Util.getMillis();
         boolean visible=show>0 || EyeClient.active || s.left()>0;
@@ -117,15 +118,17 @@ public final class DeckClient {
         lastFrame=now;
         var chips=HackScreen.chips();
         int slot=Math.max(0,chips.indexOf(selected));
-        int offset=Math.max(0,slot-6);
+        int offset=Math.max(0,slot-2);
         focus+=(slot-offset-focus)*f;
-        ram+=(s.charge()-ram)*f;
-        int c=s.charge()<prog.cost*10?PINK:s.waiting()>0?GOLD:CYAN;
+
+        int free=Math.max(0,s.charge()-10*HackScreen.reserved(s));
+        ram+=(free-ram)*f;
+        int c=free<prog.cost*10?PINK:s.waiting()>0?GOLD:CYAN;
         int base=x;
         x=base-entranceOffset(elapsed,0,w);
         EyeHud.glass(g,x,y,w,20,PINK);
         line(g,"RAM",x+6,y+4,20,PINK);
-        line(g,s.charge()/10+"."+s.charge()%10+" / "+cap,x+30,y+4,w-36,c);
+        line(g,free/10+"."+free%10+" / "+cap,x+30,y+4,w-36,c);
         for(int i=0;i<cap;i++){
             int l=x+6+i*(w-12)/cap,r=x+5+(i+1)*(w-12)/cap;
             g.fill(l,y+14,r,y+17,0xff643040);
@@ -141,10 +144,10 @@ public final class DeckClient {
         int slide=y+21+Math.round(focus*11);
         int rail=base-entranceOffset(elapsed,18+Math.round(focus*12),w);
         g.fill(rail-3,slide,rail-1,slide+10,c);
-        for(int j=0;j<7 && j+offset<chips.size();j++){
+        for(int j=0;j<3 && j+offset<chips.size();j++){
             int i=chips.get(j+offset);
             int row=y+22+j*11;
-            boolean low=s.charge()<10*Deck.ALL[i].cost,chosen=i==selected;
+            boolean low=free<10*Deck.ALL[i].cost,chosen=i==selected;
             int start=base-entranceOffset(elapsed,18+j*12,w)+Math.round(5*Math.max(0,1-Math.abs(focus-j)));
             int end=start+w,ink=0xff230d1b;
             int bg=chosen?PINK:0xe51e101e;
@@ -158,17 +161,17 @@ public final class DeckClient {
             line(g,Integer.toString(Deck.ALL[i].cost),end-11,row+1,9,chosen?ink:low?PINK:CYAN);
         }
         x=base-entranceOffset(elapsed,102,w);
-        EyeHud.glass(g,x,y+99,w,30,PINK);
+        EyeHud.glass(g,x,y+55,w,30,PINK);
         int range=rig.range(prog,EyeClient.active,profile.mask());
-        line(g,I18n.get("deck.range",range,time(rig.ticks(prog,profile.mask())),time(s.waiting()>0?s.waiting():prog.cool)),x+6,y+102,w-12,s.waiting()>0?GOLD:WHITE);
-        g.fill(x+5,y+111,x+w-5,y+113,0xff743543);
+        line(g,I18n.get("deck.range",range,time(rig.ticks(prog,profile.mask())),time(s.waiting()>0?s.waiting():prog.cool)),x+6,y+58,w-12,s.waiting()>0?GOLD:WHITE);
+        g.fill(x+5,y+67,x+w-5,y+69,0xff743543);
         if(s.left()>0 || s.waiting()>0){
             // Animate between server updates but never report completion before confirmation.
             float advance=mc.isPaused() || Visual.strength<=0?0:Math.clamp((now-lastUpdate)/50f,0f,4f);
             float progress=s.left()>0?1-Math.max(.5f,s.left()-advance)/Math.max(1,s.total()):
                 1-Math.max(.5f,s.waiting()-advance)/Math.max(1,prog.cool);
             int end=x+5+Math.round((w-10)*Math.clamp(progress,0,1));
-            g.fill(x+5,y+111,end,y+113,s.left()>0?CYAN:GOLD);
+            g.fill(x+5,y+67,end,y+69,s.left()>0?CYAN:GOLD);
             g.fill(end-1,y+110,end,y+114,WHITE);
         }
         boolean feedback=timeout>0 || s.left()>0;
@@ -177,12 +180,12 @@ public final class DeckClient {
         if(s.left()>0 && s.lockedId()>=0 && mc.level!=null){
             var host=mc.level.getEntity(s.lockedId());
             if(host!=null && host.isAlive() && !host.isInvisibleTo(mc.player)){
-                icon(g,x+6,y+116,5,CYAN);
-                line(g,host.getName().getString(),x+17,y+116,w-48,WHITE);
-                line(g,(100-100*s.left()/Math.max(1,s.total()))+"%",x+w-28,y+116,24,CYAN);
+                icon(g,x+6,y+72,5,CYAN);
+                line(g,host.getName().getString(),x+17,y+72,w-48,WHITE);
+                line(g,(100-100*s.left()/Math.max(1,s.total()))+"%",x+w-28,y+72,24,CYAN);
                 return;
             }
         }
-        line(g,text,x+6,y+116,w-12,feedback && reason>1 && reason<6?PINK:CYAN);
+        line(g,text,x+6,y+72,w-12,feedback && reason>1 && reason<6?PINK:CYAN);
     }
 }

@@ -21,7 +21,6 @@ final class HackScreen extends Screen {
     @Override public void tick(){
         if(minecraft.player==null || Client.profile==null || !Client.profile.deck() || !minecraft.player.isAlive())onClose();
     }
-    private float scale(){return Math.min(width/400f,height/221f);}
     private static String seconds(int ticks){return CyberScreen.number(ticks/20.0)+" s";}
     static List<Integer> chips(){
         List<Integer> list=new ArrayList<>();
@@ -36,84 +35,103 @@ final class HackScreen extends Screen {
     static int reserved(Deck.Status status){
         return status.queue().stream().mapToInt(i->Deck.ALL[i].cost).sum();
     }
+
+    private static final int WIDTH=142, HEADER=20, ROW=13;
+    private record Layout(int left,int top,float scale){
+        double x(double mouse){return (mouse-left)/scale;}
+        double y(double mouse){return (mouse-top)/scale;}
+        int row(double mx,double my,int count){
+            if(x(mx)<2 || x(mx)>=WIDTH-2 || y(my)<HEADER)return -1;
+            int index=(int)((y(my)-HEADER)/ROW);
+            return index<count?index:-1;
+        }
+    }
+    private Layout layout(int count){
+        int heightNeeded=HEADER+ROW*Math.max(count,1)+58;
+        float scale=Math.min(1f,Math.min((width*.36f-6)/WIDTH,(height-16f)/heightNeeded));
+        return new Layout(6,EyeHud.panelTop(height,Math.round(heightNeeded*scale)),scale);
+    }
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
         var profile=Client.profile;
         var state=DeckClient.status;
-        if(profile==null || state==null)return;
-        var rig=Rig.of(profile.kind(BodySlot.DECK));
-        float scale=scale();
-        double x=mx/scale,y=my/scale;
-        int right=(int)(width/scale)-139;
+        if(profile==null || state==null || minecraft.level==null)return;
+        Rig rig=Rig.of(profile.kind(BodySlot.DECK));
+        var list=chips();
+        var box=layout(list.size());
+        int hover=box.row(mx,my,list.size());
+        int foot=HEADER+ROW*Math.max(1,list.size());
+        int cap=rig.capacity(profile.mask()), held=reserved(state);
+        int free=Math.max(0,state.charge()/10-held);
+        int reveal=(int)Math.clamp((net.minecraft.Util.getMillis()-opened)*WIDTH/160,0,WIDTH);
         g.pose().pushPose();
-        g.pose().scale(scale,scale,1);
-        int reveal=(int)Math.clamp((net.minecraft.Util.getMillis()-opened)*2,0,400);
-        g.fillGradient(4,4,162,218,0xe7380d1b,0xe5090b16);
-        g.fill(4,4,4+Math.min(158,reveal),6,RED);
-        g.drawString(font,title,9,10,RED);
-        int available=state.charge()/10-reserved(state);
-        g.drawString(font,"RAM "+available+"/"+rig.capacity(profile.mask()),97,10,CYAN);
-        var chips=chips();
-        if(chips.isEmpty())g.drawString(font,I18n.get("deck.msg10"),9,36,RED);
-        g.fillGradient(right,4,right+135,205,0xf52c0e18,0xe90a0d19);
-        g.fill(right,4,right+135,6,RED);
-        g.fill(right+5,141,right+130,142,0x88fa5565);
-        var scan=EyeClient.active?EyeClient.target:null;
-        var entity=state.left()>0?minecraft.level.getEntity(state.lockedId()):
-            scan!=null?minecraft.level.getEntity(scan.entity()):minecraft.crosshairPickEntity;
-        if(state.queue().isEmpty()){
-            g.drawWordWrap(font,Component.translatable("net.hint"),right+6,28,119,0xffddb4ba);
-            if(entity!=null){
-                g.drawString(font,font.plainSubstrByWidth(entity.getDisplayName().getString(),120),right+6,63,CYAN);
-                int resist=scan!=null?scan.resist():Deck.resistance(entity);
-                if(scan!=null || !(entity instanceof net.minecraft.world.entity.player.Player))
-                    g.drawString(font,I18n.get("net.resist",resist),right+6,84,GOLD);
-            }
+        g.pose().translate(box.left,box.top,0);
+        g.pose().scale(box.scale,box.scale,1);
+        EyeHud.glass(g,0,0,WIDTH,HEADER,RED);
+        g.fill(0,0,reveal,1,RED);
+        DeckClient.line(g,title.getString(),5,4,62,RED);
+        String memory="RAM "+free+"/"+cap;
+        g.drawString(font,memory,WIDTH-5-font.width(memory),4,CYAN,false);
+        for(int i=0;i<cap;i++){
+            int x=5+i*(WIDTH-10)/cap, end=4+(i+1)*(WIDTH-10)/cap;
+            g.fill(x,14,end,17,i<free?CYAN:i<free+held?GOLD:0xff683447);
         }
-        int row=0;
-        for(int id:chips){
-            int top=23+row++*18;
-            boolean over=x>=6 && x<160 && y>=top && y<top+18;
+        if(list.isEmpty())DeckClient.line(g,I18n.get("deck.msg10"),4,HEADER+2,WIDTH-8,RED);
+        for(int row=0;row<list.size();row++){
+            int id=list.get(row), y=HEADER+row*ROW;
+            int wait=state.cooldowns().get(id), order=state.queue().indexOf(id);
             var pr=Deck.ALL[id];
-            int cooldown=state.cooldowns().get(id);
-            int tone=cooldown>0 || available<pr.cost?RED:CYAN;
-            g.fill(6,top,160,top+17,over?0x805acac9:0x5028152b);
-            g.fill(6,top,8,top+17,tone);
-            g.renderItem(Sv.CHIPS.get(id).get().getDefaultInstance(),9,top);
-            g.drawString(font,font.plainSubstrByWidth(I18n.get("deck.name"+id),94),27,top+4,over?GOLD:tone);
-            g.drawString(font,cooldown>0?seconds(cooldown):pr.cost+" R",124,top+4,tone);
-            if(over){
-                String stats=pr.cost+" RAM  /  "+seconds(rig.ticks(pr,profile.mask()))+"  /  "+
-                    rig.range(pr,EyeClient.active,profile.mask())+" m";
-                g.drawString(font,stats,9,206,GOLD);
-                g.drawWordWrap(font,Component.translatable(Sv.CHIPS.get(id).get().getDescriptionId()+".about"),right+6,146,122,CYAN);
+            int ink=order>=0?GOLD:wait>0 || free<pr.cost?RED:CYAN;
+            g.fill(1,y,WIDTH,y+ROW-1,row==hover?0xf1413440:0xea1c1020);
+            g.fill(0,y,2,y+ROW-1,row==hover?0xffffffff:ink);
+            g.pose().pushPose();
+            g.pose().translate(4,y,0);
+            g.pose().scale(.75f,.75f,1);
+            g.renderItem(Sv.CHIPS.get(id).get().getDefaultInstance(),0,0);
+            g.pose().popPose();
+            DeckClient.line(g,I18n.get("deck.name"+id),18,y+2,91,row==hover?0xffffffff:ink);
+            String value=order>=0?"#"+(order+1):wait>0?seconds(wait):pr.cost+" R";
+            DeckClient.line(g,value,WIDTH-4-Math.min(27,font.width(value)),y+2,27,ink);
+            if(order==0 && state.left()>0)
+                g.fill(2,y+ROW-2,2+(WIDTH-2)*(state.total()-state.left())/Math.max(1,state.total()),y+ROW-1,GOLD);
+        }
+        EyeHud.glass(g,0,foot,WIDTH,56,RED);
+        String feedback=state.left()>0?I18n.get("net.queue")+" "+state.queue().size()+" / "+seconds(state.left())+" / "+I18n.get("net.resist",state.resistance()):
+            state.duration()>0?I18n.get("deck.name"+state.effect())+"  "+seconds(state.duration()):I18n.get("net.queue")+"  "+held+" RAM";
+        boolean error=DeckClient.timeout>0 && DeckClient.reason!=1 && DeckClient.reason!=6;
+        DeckClient.line(g,error?I18n.get("deck.msg"+DeckClient.reason):feedback,5,foot+4,WIDTH-10,error?RED:GOLD);
+        if(hover>=0){
+            int id=list.get(hover);
+            var pr=Deck.ALL[id];
+            DeckClient.line(g,pr.cost+" RAM / "+seconds(rig.ticks(pr,profile.mask()))+" / "+
+                rig.range(pr,EyeClient.active,profile.mask())+" m",5,foot+15,WIDTH-10,CYAN);
+            var lines=font.split(Component.translatable(Sv.CHIPS.get(id).get().getDescriptionId()+".about"),WIDTH-10);
+            for(int i=0;i<Math.min(3,lines.size());i++)g.drawString(font,lines.get(i),5,foot+25+i*9,0xffffded9,false);
+        }else{
+            if(!EyeClient.active){
+                var host=state.left()>0?minecraft.level.getEntity(state.lockedId()):minecraft.crosshairPickEntity;
+                if(host!=null && !host.isInvisibleTo(minecraft.player)){
+                    DeckClient.line(g,host.getDisplayName().getString(),5,foot+16,WIDTH-10,CYAN);
+                    if(!(host instanceof net.minecraft.world.entity.player.Player))
+                        DeckClient.line(g,I18n.get("net.resist",Deck.resistance(host)),5,foot+27,WIDTH-10,GOLD);
+                }
             }
+            if(state.queue().isEmpty() && (EyeClient.active || minecraft.crosshairPickEntity==null)){
+                g.drawWordWrap(font,Component.translatable("net.hint"),5,foot+16,WIDTH-10,CYAN);
+            }
+            if(!state.queue().isEmpty())DeckClient.line(g,I18n.get("net.cancel"),5,foot+42,WIDTH-10,RED);
         }
-
-        g.fill(right,4,right+135,6,RED);
-        g.drawString(font,I18n.get("net.queue")+"  "+reserved(state)+" RAM",right+6,11,GOLD);
-        int line=27;
-        for(int id:state.queue()){
-            g.drawString(font,font.plainSubstrByWidth(I18n.get("deck.name"+id),123),right+6,line,CYAN);
-            line+=12;
-        }
-        if(state.left()>0){
-            g.fill(right+5,77,right+5+125*(state.total()-state.left())/state.total(),79,CYAN);
-            g.drawString(font,seconds(state.left())+"  /  "+I18n.get("net.resist",state.resistance()),right+6,84,CYAN);
-        }
-        if(state.duration()>0)g.drawString(font,font.plainSubstrByWidth(I18n.get("deck.name"+state.effect()),78)+" "+seconds(state.duration()),right+6,98,GOLD);
-        if(DeckClient.timeout>0)g.drawWordWrap(font,Component.translatable("deck.msg"+DeckClient.reason),right+6,112,120,RED);
-        g.drawString(font,I18n.get("net.cancel"),right+6,190,x>=right && y>=185?GOLD:RED);
         g.pose().popPose();
     }
     @Override public boolean mouseClicked(double mx,double my,int button){
-        double x=mx/scale(),y=my/scale();
-        if(button==1 || x>=width/scale()-139 && y>=185 && y<205){
+        var list=chips();
+        var box=layout(list.size());
+        int cancel=HEADER+ROW*Math.max(1,list.size())+40;
+        if(button==1 || button==0 && DeckClient.status!=null && !DeckClient.status.queue().isEmpty() && box.x(mx)>=0 && box.x(mx)<WIDTH && box.y(my)>=cancel && box.y(my)<cancel+14){
             PacketDistributor.sendToServer(new Deck.Request(-2));
             return true;
         }
-        int row=(int)((y-23)/18);
-        var list=chips();
-        if(button!=0 || x<6 || x>=160 || y<23 || row>=list.size())return false;
+        int row=box.row(mx,my,list.size());
+        if(button!=0 || row<0)return false;
         PacketDistributor.sendToServer(new Deck.Request(32+list.get(row)));
         Client.play("select");
         return true;

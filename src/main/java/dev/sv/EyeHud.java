@@ -151,7 +151,7 @@ public final class EyeHud {
 
     @SubscribeEvent public static void render(RenderGuiEvent.Post event){
         Minecraft mc=Minecraft.getInstance();
-        if(mc.options.hideGui || mc.screen!=null || mc.player==null || mc.player.isSpectator() || mc.level==null)return;
+        if(mc.options.hideGui || (mc.screen!=null && !(mc.screen instanceof HackScreen)) || mc.player==null || mc.player.isSpectator() || mc.level==null)return;
         long now=Util.getMillis(),elapsed=now-changed;
         if(!active && elapsed>=300 && factor()<=1.001f){resetPanel();return;}
         var g=event.getGuiGraphics();

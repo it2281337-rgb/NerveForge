@@ -165,6 +165,8 @@ public class OpticsCheck {
             var p=Client.profile;
             var f=Client.frame;
             if(f.state()!=last){last=f.state();System.out.println("SV STATE "+last+" HEAT "+f.heat()+" tick "+t);}
+            // Keep the scripted line of sight on the stationary husk while the upload completes.
+            if(t>=1298 && t<=1345){mc.player.setYRot(0);mc.player.setXRot(0);}
             switch(t){
                 case 2 -> {
                     check(!Wheel.longPress(249,250) && Wheel.longPress(250,250),"wheel threshold");
@@ -429,6 +431,12 @@ public class OpticsCheck {
                         who.teleportTo(who.serverLevel(),.5,120,-.5,0,0);
                     });
                 }
+                case 1308 -> key();
+                case 1316 -> {
+                    check(mc.screen instanceof HackScreen && EyeClient.active && EyeClient.target!=null && EyeClient.locked(),"deck retains scanned mob");
+                    grab(mc,"linkedMob");
+                    mc.screen.onClose();
+                }
                 case 1320 -> KeyMapping.click(DeckClient.upload.getKey());
                 case 1329 -> grab(mc,"deck");
                 case 1345 -> {
@@ -578,6 +586,14 @@ public class OpticsCheck {
                 case 1694 -> key();
                 case 1702 -> {check(mc.screen instanceof HackScreen,"G opens deck");grab(mc,"scripts");mc.screen.onClose();}
                 case 1690 -> check(!EyeClient.active && DeckClient.motion.position()==247,"deck standalone");
+                case 1706 -> KeyMapping.click(EyeClient.toggle.getKey());
+                case 1718 -> key();
+                case 1730 -> {
+                    check(mc.screen instanceof HackScreen && EyeClient.active && EyeHud.motion.position()==215,"simultaneous scan and deck");
+                    grab(mc,"linked");
+                    mc.screen.onClose();
+                }
+                case 1734 -> KeyMapping.click(EyeClient.toggle.getKey());
                 case 1755 -> {
                     check(DeckClient.motion.position()==0,"deck timeout");
                     var who=server.getPlayerList().getPlayer(id);
