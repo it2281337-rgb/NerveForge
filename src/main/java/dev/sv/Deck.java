@@ -73,7 +73,7 @@ public final class Deck {
     private static final String POWER="deck_power", PROGRAM="deck_program", TIMERS="deck_timers";
     private int selected,units=-1,left,total,lastStart=-1000;
     private final int[] timers=new int[ALL.length];
-    private boolean wire,online;
+    private boolean wire,online,intercepted;
     private int fraction,activeEffect=-1,effectTicks,resistance;
     private final Deque<Integer> pending=new ArrayDeque<>();
     int uploading(){return busy()?selected:-1;}
@@ -280,9 +280,9 @@ public final class Deck {
                     timers[selected]=program.cool;
                     Sv.data(p).putIntArray(TIMERS,timers.clone());
                     Sv.data(p).putInt(POWER,units);
-                    reason=6;
+                    reason=intercepted?11:6;
                     activeEffect=selected;
-                    effectTicks=duration(program);
+                    effectTicks=intercepted?0:duration(program);
                     if(!pending.isEmpty()){
                         selected=pending.removeFirst();
                         if(valid(p,ALL[selected]) && Rig.powered(p,selected))begin(p);
@@ -342,7 +342,8 @@ public final class Deck {
     private boolean apply(ServerPlayer p,Program program){
         var level=p.serverLevel();
         if(Rig.of(p)!=Rig.ARASAKA)Physiology.reveal(p);
-        if(target instanceof ServerPlayer victim && Physiology.intercept(victim,p))return true;
+        intercepted=target instanceof ServerPlayer victim && Physiology.intercept(victim,p);
+        if(intercepted)return true;
         switch(program){
             case SWITCH,REPEAT,DISABLE,TRACE,PING,LURE -> {if(!Network.execute(p,pos,program))return false;}
             case SURGE -> {if(!target.hurt(p.damageSources().indirectMagic(p,p), (Rig.of(p)==Rig.TETRA?11:8)*(resistance==100?.5f:1)))return false;}
@@ -359,7 +360,7 @@ public final class Deck {
         if(target instanceof ServerPlayer other)Sv.data(other).putInt("net_guard",duration(program)+Settings.hackGuard.get());
         var point=target!=null?target.getBoundingBox().getCenter():pos.getCenter();
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK,point.x,point.y,point.z,18,.28,.36,.28,.05);
-        level.playSound(null,BlockPos.containing(point),SoundEvents.BEACON_POWER_SELECT,SoundSource.PLAYERS,.4f,1.8f);
+        if(program!=Program.LURE)level.playSound(p,BlockPos.containing(point),Sv.sounds.get("hack_done").get(),SoundSource.PLAYERS,.38f,1);
         return true;
     }
 

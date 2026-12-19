@@ -35,6 +35,7 @@ public final class LegClient {
         }
         if(down && !waitRelease && cooldown==0){
             if(held++==0)PacketDistributor.sendToServer(new Legs.Input(1));
+            if(held==LegStats.of(Client.profile.mask()).charge())Client.play("charge");
             if(held>=95){held=0;waitRelease=true;PacketDistributor.sendToServer(new Legs.Input(2));}
         }else if(held>0){
             PacketDistributor.sendToServer(new Legs.Input(0));

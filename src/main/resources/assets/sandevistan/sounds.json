@@ -56,55 +56,70 @@
   "scan": {
     "subtitle": "subtitles.sandevistan.scan",
     "sounds": [
-      "sandevistan:scan"
+      "sandevistan:scan",
+      "sandevistan:scan_1",
+      "sandevistan:scan_2"
     ]
   },
   "extend": {
     "subtitle": "subtitles.sandevistan.extend",
     "sounds": [
-      "sandevistan:extend"
+      "sandevistan:extend",
+      "sandevistan:extend_1"
     ]
   },
   "retract": {
     "subtitle": "subtitles.sandevistan.retract",
     "sounds": [
-      "sandevistan:retract"
+      "sandevistan:retract",
+      "sandevistan:retract_1"
     ]
   },
   "slash": {
     "subtitle": "subtitles.sandevistan.slash",
     "sounds": [
-      "sandevistan:slash"
+      "sandevistan:slash",
+      "sandevistan:slash_1",
+      "sandevistan:slash_2",
+      "sandevistan:slash_3"
     ]
   },
   "wire": {
     "subtitle": "subtitles.sandevistan.wire",
     "sounds": [
-      "sandevistan:wire"
+      "sandevistan:wire",
+      "sandevistan:wire_1",
+      "sandevistan:wire_2",
+      "sandevistan:wire_3",
+      "sandevistan:wire_4"
     ]
   },
   "dash": {
     "subtitle": "subtitles.sandevistan.dash",
     "sounds": [
-      "sandevistan:dash"
+      "sandevistan:dash",
+      "sandevistan:dash_1"
     ]
   },
   "spring": {
     "subtitle": "subtitles.sandevistan.spring",
     "sounds": [
-      "sandevistan:spring"
+      "sandevistan:spring",
+      "sandevistan:spring_1"
     ]
   },
   "land": {
     "subtitle": "subtitles.sandevistan.land",
     "sounds": [
-      "sandevistan:land"
+      "sandevistan:land",
+      "sandevistan:land_1"
     ]
   },
   "shockwave": {
     "subtitle": "subtitles.sandevistan.shockwave",
     "sounds": [
-      "sandevistan:shockwave"
+      "sandevistan:shockwave",
+      "sandevistan:shockwave_1"
     ]
   },
   "link_open": {
@@ -140,19 +155,178 @@
   "quake": {
     "subtitle": "sv.sound.quake",
     "sounds": [
-      "sandevistan:quake"
+      "sandevistan:quake",
+      "sandevistan:quake_1"
     ]
   },
   "knuckle": {
     "subtitle": "sv.sound.knuckle",
     "sounds": [
-      "sandevistan:knuckle"
+      "sandevistan:knuckle",
+      "sandevistan:knuckle_1",
+      "sandevistan:knuckle_2"
     ]
   },
   "berserk": {
     "subtitle": "sv.sound.berserk",
     "sounds": [
       "sandevistan:berserk"
+    ]
+  },
+  "wire_on": {
+    "subtitle": "subtitles.sandevistan.wire_on",
+    "sounds": [
+      "sandevistan:wire_on"
+    ]
+  },
+  "wire_off": {
+    "subtitle": "subtitles.sandevistan.wire_off",
+    "sounds": [
+      "sandevistan:wire_off"
+    ]
+  },
+  "hack": {
+    "subtitle": "subtitles.sandevistan.hack",
+    "sounds": [
+      "sandevistan:hack"
+    ]
+  },
+  "grip_on": {
+    "subtitle": "subtitles.sandevistan.grip_on",
+    "sounds": [
+      "sandevistan:grip_on",
+      "sandevistan:grip_on_1"
+    ]
+  },
+  "grip_off": {
+    "subtitle": "subtitles.sandevistan.grip_off",
+    "sounds": [
+      "sandevistan:grip_off",
+      "sandevistan:grip_off_1"
+    ]
+  },
+  "cut": {
+    "subtitle": "subtitles.sandevistan.cut",
+    "sounds": [
+      "sandevistan:cut",
+      "sandevistan:cut_1",
+      "sandevistan:cut_2"
+    ]
+  },
+  "rage_end": {
+    "subtitle": "subtitles.sandevistan.rage_end",
+    "sounds": [
+      "sandevistan:rage_end"
+    ]
+  },
+  "boost": {
+    "subtitle": "subtitles.sandevistan.boost",
+    "sounds": [
+      "sandevistan:boost",
+      "sandevistan:boost_1"
+    ]
+  },
+  "bio": {
+    "subtitle": "subtitles.sandevistan.bio",
+    "sounds": [
+      "sandevistan:bio"
+    ]
+  },
+  "heart": {
+    "subtitle": "subtitles.sandevistan.heart",
+    "sounds": [
+      "sandevistan:heart"
+    ]
+  },
+  "ice": {
+    "subtitle": "subtitles.sandevistan.ice",
+    "sounds": [
+      "sandevistan:ice"
+    ]
+  },
+  "ker": {
+    "subtitle": "subtitles.sandevistan.ker",
+    "sounds": [
+      "sandevistan:ker",
+      "sandevistan:ker_1"
+    ]
+  },
+  "camo": {
+    "subtitle": "subtitles.sandevistan.camo",
+    "sounds": [
+      "sandevistan:camo"
+    ]
+  },
+  "camo_off": {
+    "subtitle": "subtitles.sandevistan.camo_off",
+    "sounds": [
+      "sandevistan:camo_off"
+    ]
+  },
+  "lure": {
+    "subtitle": "subtitles.sandevistan.lure",
+    "sounds": [
+      "sandevistan:lure"
+    ]
+  },
+  "night": {
+    "subtitle": "subtitles.sandevistan.night",
+    "sounds": [
+      "sandevistan:night"
+    ]
+  },
+  "mark": {
+    "subtitle": "subtitles.sandevistan.mark",
+    "sounds": [
+      "sandevistan:mark",
+      "sandevistan:mark_1"
+    ]
+  },
+  "zoom": {
+    "subtitle": "subtitles.sandevistan.zoom",
+    "sounds": [
+      "sandevistan:zoom",
+      "sandevistan:zoom_1",
+      "sandevistan:zoom_2"
+    ]
+  },
+  "rearmed": {
+    "subtitle": "subtitles.sandevistan.rearmed",
+    "sounds": [
+      "sandevistan:rearmed",
+      "sandevistan:rearmed_1"
+    ]
+  },
+  "charge": {
+    "subtitle": "subtitles.sandevistan.charge",
+    "sounds": [
+      "sandevistan:charge"
+    ]
+  },
+  "hack_done": {
+    "subtitle": "subtitles.sandevistan.hack_done",
+    "sounds": [
+      "sandevistan:hack_done",
+      "sandevistan:hack_done_1"
+    ]
+  },
+  "hack_fail": {
+    "subtitle": "subtitles.sandevistan.hack_fail",
+    "sounds": [
+      "sandevistan:hack_fail",
+      "sandevistan:hack_fail_1"
+    ]
+  },
+  "deck_open": {
+    "subtitle": "subtitles.sandevistan.deck_open",
+    "sounds": [
+      "sandevistan:deck_open"
+    ]
+  },
+  "deck_close": {
+    "subtitle": "subtitles.sandevistan.deck_close",
+    "sounds": [
+      "sandevistan:deck_close"
     ]
   }
 }

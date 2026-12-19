@@ -55,15 +55,24 @@ final class Arms {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,new State(p.getUUID(),kind,swing,dashCooldown,held,required(p),tag.getInt(Berserk.ACTIVE),tag.getInt(Berserk.REST),tag.getInt(Berserk.MAX)));
         sync=20;
     }
+    static void readyTone(ServerPlayer p){
+        if(p.isAlive() && !p.isSpectator())
+            p.playNotifySound(Sv.sounds.get("rearmed").get(),SoundSource.PLAYERS,.56f,1);
+    }
     static void sound(ServerPlayer p,String id){
         p.serverLevel().playSound(null,p.getX(),p.getY(),p.getZ(),Sv.sounds.get(id).get(),SoundSource.PLAYERS,.75f,.95f+p.getRandom().nextFloat()*.1f);
     }
     private void deploy(ServerPlayer p,int value){
         if(value!=0)Neural.use(p,BodySlot.ARMS,5);
+        int hardware=value==0?kind:value;
         kind=value;held=-1;
         counter=0;
         ready=7;
-        sound(p,kind==0?"retract":"extend");
+        sound(p,switch(hardware){
+            case 2 -> kind==0?"wire_off":"wire_on";
+            case 3 -> kind==0?"grip_off":"grip_on";
+            default -> kind==0?"retract":"extend";
+        });
         update(p);
     }
     private boolean valid(ServerPlayer p){
@@ -87,7 +96,10 @@ final class Arms {
         if(counter>0)counter--;
         if(ready>0)ready--;
         if(recovery>0)recovery--;
-        if(dashCooldown>0){dashCooldown--;saveCooldown(p);}
+        if(dashCooldown>0){
+            dashCooldown--;saveCooldown(p);
+            if(dashCooldown==0 && kind!=0)readyTone(p);
+        }
     }
 
     void handle(ServerPlayer p,int op){
@@ -160,6 +172,8 @@ final class Arms {
         for(var target:targets){
             if(!CommonHooks.onPlayerAttackTarget(p,target))continue;
             if(target.hurt(p.damageSources().playerAttack(p),power)){
+                if(!wire)p.serverLevel().playSound(null,target.getX(),target.getY(.55),target.getZ(),
+                    Sv.sounds.get("cut").get(),SoundSource.PLAYERS,.43f,1);
                 if(!wire && counter>0){
                     counter=0;
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,60,0));

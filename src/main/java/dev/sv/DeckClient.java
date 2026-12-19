@@ -49,10 +49,13 @@ public final class DeckClient {
     }
     static void receive(Deck.Status data){
         if(status!=null && selected!=data.index())show=60;
+        if(status!=null && data.reason()==0 && data.left()==0 &&
+            data.index()==status.index() && status.waiting()>0 && data.waiting()==0)
+            Client.play("rearmed");
         status=data;selected=data.index();lastUpdate=net.minecraft.Util.getMillis();
         if(data.reason()!=0){
             reason=data.reason();timeout=24;show=44;
-            if(reason==1 || reason==6)Client.play("scan");
+            Client.play(reason==1?"hack":reason==6?"hack_done":"hack_fail");
         }
     }
     private static void send(int op){

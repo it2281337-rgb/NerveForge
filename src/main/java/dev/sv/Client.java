@@ -67,6 +67,23 @@ public final class Client {
     static Level scene;
     static int age;
     private static Hum loop;
+    private static Transition transition;
+    // Crossfade the long start sample when the player switches off early.
+    private static final class Transition extends AbstractTickableSoundInstance {
+        private float gain=1;
+        Transition(String name,float rate){
+            super(Sv.sounds.get(name).get(),net.minecraft.sounds.SoundSource.PLAYERS,SoundInstance.createUnseededRandom());
+            relative=true;
+            attenuation=SoundInstance.Attenuation.NONE;
+            pitch=rate;
+            volume=Settings.volume.get().floatValue();
+        }
+        @Override public void tick(){
+            if(transition!=this)gain=Math.max(0,gain-.34f);
+            volume=gain*gain*Settings.volume.get().floatValue();
+            if(volume==0)stop();
+        }
+    }
     private static final Map<String,Long> previousCue=new HashMap<>();
     // A single native loop keeps phase independent of packet timing and local TPS.
     private static final class Hum extends AbstractTickableSoundInstance {
@@ -93,7 +110,11 @@ public final class Client {
         if(volume.get()==0)return null;
         long now=net.minecraft.Util.getMillis();
         int delay=switch(name){
-            case "scan" -> 205;
+            case "scan" -> 310;
+            case "zoom" -> 88;
+            case "hack_fail" -> 320;
+            case "hack" -> 160;
+            case "warn" -> 540;
             case "select" -> 82;
             case "denied" -> 245;
             default -> 105;
@@ -102,13 +123,17 @@ public final class Client {
         previousCue.put(name,now);
         int stage=profile==null?0:profile.inventory().getOrDefault("severity",0);
         float pitch=1f+(float)(Math.sin(now*.012)*stage*.14*Settings.distortion.get());
-        SoundInstance s=SimpleSoundInstance.forUI(Sv.sounds.get(name).get(),pitch,volume.get().floatValue());
+        SoundInstance s;
+        if(name.equals("start") || name.equals("stop") || name.equals("overload")){
+            transition=new Transition(name,pitch);
+            s=transition;
+        }else s=SimpleSoundInstance.forUI(Sv.sounds.get(name).get(),pitch,volume.get().floatValue());
         Minecraft.getInstance().getSoundManager().play(s);
         return s;
     }
     static void stop(){
         if(loop!=null)Minecraft.getInstance().getSoundManager().stop(loop);
-        loop=null; previousCue.clear();
+        transition=null; loop=null; previousCue.clear();
     }
     static void reset(){
         ActivationClip.stop();

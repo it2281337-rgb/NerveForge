@@ -92,7 +92,7 @@ public final class EyeClient {
         Minecraft.getInstance().player.displayClientMessage(Component.translatable("optic.sv."+id),true);
     }
     static void scan(){switchTo(!active);}
-    static void nightVision(){if(stats().night())nightOn=!nightOn;else hint("locked");}
+    static void nightVision(){if(stats().night()){nightOn=!nightOn;Client.play("night");}else hint("locked");}
     static void tag(){
         if(!locked()){
             if(pin!=null || tagged!=null)clearMark();else hint("wait");
@@ -108,7 +108,7 @@ public final class EyeClient {
         } else if(e instanceof LivingEntity || e instanceof ItemEntity)tagged=e;
         else return;
         expires=age+EyeStats.MARK_TICKS;
-        Client.play("scan");
+        Client.play("mark");
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){
         var mc=Minecraft.getInstance();
@@ -190,7 +190,9 @@ public final class EyeClient {
     @SubscribeEvent public static void scroll(InputEvent.MouseScrollingEvent event){
         if(!canZoom(Minecraft.getInstance()) || event.getScrollDeltaY()==0)return;
         int limit=stats().zoom();
+        int before=zoom;
         preset=zoom=Mth.clamp(Math.min(preset,limit)+(int)Math.signum(event.getScrollDeltaY()),1,limit);
+        if(before!=zoom)Client.play("zoom");
         event.setCanceled(true);
     }
     @SubscribeEvent public static void fov(ViewportEvent.ComputeFov event){

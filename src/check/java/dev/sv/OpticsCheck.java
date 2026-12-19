@@ -33,6 +33,60 @@ public class OpticsCheck {
     }
     static final net.minecraft.core.BlockPos pos=new net.minecraft.core.BlockPos(0,120,2);
     static int timeout,t,last;
+    static final boolean audioTest=Boolean.getBoolean("sv.audio");
+    static net.minecraft.client.resources.sounds.SoundInstance hum;
+    static final java.util.Set<String> heard=new java.util.TreeSet<>();
+    static final java.util.List<String> audition=new java.util.ArrayList<>();
+    static final net.minecraft.client.sounds.SoundEventListener listener=(sound,definition,range)->{
+        if(sound.getLocation().getNamespace().equals("sandevistan")){
+            heard.add(sound.getLocation().getPath());
+            if(sound.isLooping()){
+                check(sound.getLocation().equals(Sv.id("hum")),"only hum loops");
+                hum=sound;
+            }
+        }
+    };
+    static void audio(Minecraft mc){
+        var manager=mc.getSoundManager();
+        if(t==2){
+            manager.addListener(listener);
+            double volume=Settings.volume.get();
+            try{
+                Settings.volume.set(0.0);
+                check(Client.play("zoom")==null,"local mute");
+                var p=mc.player;
+                manager.play(new net.minecraft.client.resources.sounds.SimpleSoundInstance(Sv.sounds.get("cut").get(),
+                    net.minecraft.sounds.SoundSource.PLAYERS,.2f,1,p.getRandom(),p.getX(),p.getEyeY(),p.getZ()));
+                check(!heard.contains("cut"),"spatial mute");
+            }finally{Settings.volume.set(volume);}
+            audition.addAll(Sv.sounds.keySet());
+            audition.add("install");
+            for(String key:audition){
+                var event=manager.getSoundEvent(Sv.id(key));
+                check(event!=null && event.getWeight()>0,"registered sound "+key);
+            }
+        }
+        if(t==1992){
+            check(hum!=null && !manager.isActive(hum),"no Sandevistan loop after shutdown");
+            System.out.println("SV audio from gameplay "+heard);
+            audition.removeAll(heard);
+            System.out.println("SV isolated audio "+audition);
+        }
+        if(t<2000 || t%12!=8)return;
+        int n=(t-2000)/12;
+        if(n<audition.size()){
+            String key=audition.get(n);
+            var p=mc.player;
+            var sound=key.equals("install")?Clinic.INSTALL.get():Sv.sounds.get(key).get();
+            manager.play(new net.minecraft.client.resources.sounds.SimpleSoundInstance(sound,
+                net.minecraft.sounds.SoundSource.PLAYERS,.11f,1,p.getRandom(),p.getX(),p.getEyeY(),p.getZ()));
+        }else{
+            check(heard.containsAll(Sv.sounds.keySet()) && heard.contains("install"),"all events heard by sound engine "+heard.size());
+            manager.removeListener(listener);
+            System.out.println("SV INTEGRATED PASS");
+            mc.stop();
+        }
+    }
     static int scanA,scanB,drop;
     static final net.minecraft.core.BlockPos shutter=new net.minecraft.core.BlockPos(4,121,2);
     static void click(CyberScreen s,int x,int y){
@@ -110,7 +164,7 @@ public class OpticsCheck {
     @SubscribeEvent public static void onFrame(ClientTickEvent.Post e) {
         Minecraft mc=Minecraft.getInstance();
         if(started){
-            if(++timeout>2250){System.out.println("SV TIMEOUT");mc.stop();return;}
+            if(++timeout>(audioTest?3000:2250)){System.out.println("SV TIMEOUT");mc.stop();return;}
             if(mc.player==null || mc.level==null || mc.getSingleplayerServer()==null)return;
             if(t==0 && mc.screen!=null)return;
             var server=mc.getSingleplayerServer();
@@ -119,6 +173,7 @@ public class OpticsCheck {
             if(t==6 && (mc.player.totalExperience!=1987 || mc.screen!=null ||
                 mc.level.getBlockState(pos).getBlock()!=Clinic.COUCH.get()))return;
             t++;
+            if(audioTest)audio(mc);
             record(mc);
             if(t==5){
                 server.execute(()->{
@@ -724,6 +779,7 @@ public class OpticsCheck {
                 case 1992 -> {
                     check(p.inventory().get("severity")==3,"critical state synced");
                     grab(mc,"crisis");
+                    if(audioTest)return;
                     System.out.println("SV INTEGRATED PASS");
                     mc.stop();
                 }

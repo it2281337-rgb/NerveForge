@@ -14,8 +14,9 @@ final class HackScreen extends Screen {
     private HackScreen(){super(Component.translatable("net.title"));}
     static void open(){
         Minecraft.getInstance().setScreen(new HackScreen());
-        Client.play("link_open");
+        Client.play("deck_open");
     }
+    @Override public void onClose(){Client.play("deck_close");super.onClose();}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float delta){}
     @Override public void tick(){
@@ -133,7 +134,7 @@ final class HackScreen extends Screen {
         int row=box.row(mx,my,list.size());
         if(button!=0 || row<0)return false;
         PacketDistributor.sendToServer(new Deck.Request(32+list.get(row)));
-        Client.play("select");
+        if(DeckClient.status!=null && DeckClient.status.left()>0)Client.play("select");
         return true;
     }
     @Override public boolean keyPressed(int key,int scan,int mods){

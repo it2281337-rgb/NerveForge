@@ -144,12 +144,9 @@ final class Physiology {
             default->ParticleTypes.ELECTRIC_SPARK;
         };
         level.sendParticles(particles,p.getX(),p.getY()+1,p.getZ(),10,.35,.55,.35,.06);
-        var sound=switch(ability){
-            case BIO,HEART->SoundEvents.BEACON_ACTIVATE;
-            case CAMO->SoundEvents.BEACON_DEACTIVATE;
-            default->SoundEvents.BEACON_POWER_SELECT;
-        };
-        level.playSound(null,p.blockPosition(),sound,SoundSource.PLAYERS,.55f,ability==Timer.HEART?.75f:1.55f);
+        String cue=ability.name().toLowerCase(java.util.Locale.ROOT);
+        if(ability==Timer.CAMO)p.playNotifySound(Sv.sounds.get(cue).get(),SoundSource.PLAYERS,.75f,1);
+        else Arms.sound(p,cue);
     }
 
     // Vanilla consumes a held totem before calling ServerPlayer.die.
@@ -224,6 +221,13 @@ final class Physiology {
         for(var timer:timers){
             int left=data.getInt(timer.key);
             if(left>0)data.putInt(timer.key,left-1);
+            if(left==1 && viable(p) && switch(timer){
+                case BIO -> BodySlot.BLOOD.kind(p)==1;
+                case HEART -> BodySlot.BLOOD.kind(p)==2;
+                case ICE -> BodySlot.NERVES.kind(p)==1;
+                case KER -> BodySlot.NERVES.kind(p)==2;
+                case CAMO -> BodySlot.SKIN.kind(p)==2;
+            })Arms.readyTone(p);
         }
         boolean live=viable(p) && p.isAlive();
         int blood=live?BodySlot.BLOOD.kind(p):0,skin=live?BodySlot.SKIN.kind(p):0,nerves=live?BodySlot.NERVES.kind(p):0;
@@ -276,6 +280,8 @@ final class Physiology {
         int b=blood==1?Timer.BIO.get(p):blood==2?Timer.HEART.get(p):0;
         int s=skin==2?Timer.CAMO.get(p):0;
         int n=nerves==1?Timer.ICE.get(p):nerves==2?Timer.KER.get(p):0;
+        if(sent!=null && live && sent.veil()>0 && veil==0)
+            p.playNotifySound(Sv.sounds.get("camo_off").get(),SoundSource.PLAYERS,.75f,1);
         if(sent==null || (sent.veil()>0)!=(veil>0) || (sent.pulse()>0)!=(pulse>0) ||
             (sent.blood()>0)!=(b>0) || (sent.skin()>0)!=(s>0) || (sent.nerves()>0)!=(n>0) ||
             p.tickCount%10==0 && (b+s+n>0 || veil>0 || pulse>0)){

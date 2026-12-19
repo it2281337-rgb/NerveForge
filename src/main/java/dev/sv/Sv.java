@@ -58,7 +58,8 @@ public final class Sv {
     static final DeferredRegister<SoundEvent> AUDIO=DeferredRegister.create(Registries.SOUND_EVENT,"sandevistan");
     static final Map<String,DeferredHolder<SoundEvent,SoundEvent>> sounds=new HashMap<>();
     public Sv(IEventBus bus,ModContainer container){
-        for(String name:List.of("start","stop","hum","warn","overload","ready","eyes_on","eyes_off","scan","extend","retract","slash","wire","dash","spring","land","shockwave","link_open","link_close","select","unlock","denied","berserk","knuckle","quake"))
+        for(String name:List.of("start","stop","hum","warn","overload","ready","eyes_on","eyes_off","scan","extend","retract","slash","wire","dash","spring","land","shockwave","link_open","link_close","select","unlock","denied","berserk","knuckle","quake",
+                "wire_on","wire_off","grip_on","grip_off","hack","cut","rage_end","boost","bio","heart","ice","ker","camo","camo_off","lure","night","mark","zoom","rearmed","charge","hack_done","hack_fail","deck_open","deck_close"))
             sounds.put(name,AUDIO.register(name,()->SoundEvent.createVariableRangeEvent(id(name))));
         Physiology.register(container);
         Clinic.register(bus);

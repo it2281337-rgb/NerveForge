@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 final class Legs {
     private static final ResourceLocation MOTOR=Sv.id("locomotion");
     private static final String JUMP="leg_jump_recovery";
-    private int charge=-1,impact,runTicks,shockTicks;
+    private int charge=-1,impact,runTicks,shockTicks,boostDelay;
     private static final ResourceLocation STEP=Sv.id("step_assist"),BRACE=Sv.id("brace"),DRIVE=Sv.id("drive");
     private static void modifier(net.minecraft.world.entity.ai.attributes.AttributeInstance attr,
                                  ResourceLocation id,boolean enabled,double amount){
@@ -76,12 +76,18 @@ final class Legs {
         boolean running=kind==2 && !p.getAbilities().flying && !p.isPassenger() && !p.isInWaterOrBubble()
             && p.isSprinting() && p.onGround();
         runTicks=running?Math.min(40,runTicks+1):0;
+        if(boostDelay>0)boostDelay--;
+        if(runTicks==6 && boostDelay==0){
+            p.playNotifySound(Sv.sounds.get("boost").get(),SoundSource.PLAYERS,.65f,1);
+            boostDelay=50;
+        }
         modifier(p.getAttribute(Attributes.STEP_HEIGHT),STEP,running && Skill.PARKOUR.owned(skills),.5);
         modifier(p.getAttribute(Attributes.KNOCKBACK_RESISTANCE),BRACE,runTicks>=20 && Skill.SLIPSTREAM.owned(skills),.6);
         modifier(p.getAttribute(Attributes.ATTACK_DAMAGE),DRIVE,runTicks>=40 && Skill.MOMENTUM.owned(skills),2);
         if(runTicks==40 && Skill.MOMENTUM.owned(skills) && p.tickCount%5==0)
             p.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,p.getX(),p.getY()+.1,p.getZ(),2,.12,.02,.12,.02);
         int cooldown=Sv.data(p).getInt(JUMP);
+        if(cooldown==1 && kind==1)Arms.readyTone(p);
         if(cooldown>0)Sv.data(p).putInt(JUMP,cooldown-1);
         if(impact>0)impact--;
         if(charge>=0){

@@ -44,11 +44,14 @@ public final class Berserk {
         if(left>0){
             if(left==1 || !equipped(p)){
                 recover(p);
-                Arms.sound(p,"retract");
+                Arms.sound(p,"rage_end");
                 return true;
             }
             tag.putInt(ACTIVE,left-1);
-        }else if(cd>0)tag.putInt(REST,cd-1);
+        }else if(cd>0){
+            tag.putInt(REST,cd-1);
+            if(cd==1 && equipped(p))Arms.readyTone(p);
+        }
         return (left>0 || cd>0) && (left+cd-1)%10==0;
     }
     static boolean meleeHit(DamageSource s){

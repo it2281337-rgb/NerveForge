@@ -177,7 +177,7 @@ final class Network extends SavedData {
         var level=p.serverLevel();
         if(pr==Program.PING || pr==Program.TRACE){trace(p,pos,pr==Program.PING);return true;}
         if(pr==Program.LURE){
-            level.playSound(null,pos,net.minecraft.sounds.SoundEvents.BELL_BLOCK,net.minecraft.sounds.SoundSource.BLOCKS,1,.6f);
+            level.playSound(null,pos,Sv.sounds.get("lure").get(),net.minecraft.sounds.SoundSource.BLOCKS,1,1);
             level.getEntitiesOfClass(Mob.class,new net.minecraft.world.phys.AABB(pos).inflate(10),
                 m->m instanceof Enemy && Deck.resistance(m)<100 && m.getTarget()==null && !m.isNoAi())
                 .stream().limit(8).forEach(m->m.getNavigation().moveTo(pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,1.1));
