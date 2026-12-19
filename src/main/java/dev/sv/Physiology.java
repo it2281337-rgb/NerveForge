@@ -70,7 +70,28 @@ final class Physiology {
             b.writeVarInt(blood); b.writeVarInt(skin); b.writeVarInt(nerves);
         }
     }
+    record Cloak() implements CustomPacketPayload {
+        static final Type<Cloak> ID=new Type<>(Sv.id("cloak"));
+        public Type<Cloak> type(){return ID;}
+    }
+    private void toggle(ServerPlayer p){
+        if(!viable(p) || !p.isAlive() || BodySlot.SKIN.kind(p)!=2)return;
+        if(veil>0){veil=still=0;return;}
+        if(Timer.CAMO.get(p)>0 || Neural.offline(p,BodySlot.SKIN) || Sv.blocked(p) ||
+            p.isSleeping() || p.isSprinting() || p.swinging || p.isUsingItem())return;
+        cloak(p,Progress.mask(p));
+    }
+    private void cloak(ServerPlayer p,java.util.Set<String> skills){
+        still=0;
+        veil=stealth.get()+(Skill.MIRAGE.owned(skills)?40:0);
+        Timer.CAMO.start(p,Skill.REFRACTION.owned(skills)?75:100,veil);
+        feedback(p,Timer.CAMO);
+    }
     static void network(PayloadRegistrar r){
+        r.playToServer(Cloak.ID,StreamCodec.unit(new Cloak()),(v,c)->{
+            var p=(ServerPlayer)c.player();
+            Sv.user(p).phys.toggle(p);
+        });
         r.playToClient(Signal.ID,StreamCodec.ofMember(Signal::write,Signal::new),(v,c)->PhysiologyClient.receive(v));
     }
     private int veil,still,sprint,window;
@@ -221,7 +242,7 @@ final class Physiology {
         }
 
         boolean sneak=p.isShiftKeyDown();
-        if(skin!=2){veil=still=0;}
+        if(skin!=2 || Neural.offline(p,BodySlot.SKIN)){veil=still=0;}
         else if(veil>0){
             if(p.isSprinting() || p.swinging || p.isUsingItem())veil=0;
             else if(--veil>0 && p.tickCount%5==0){
@@ -229,12 +250,7 @@ final class Physiology {
                     if(hidden(p,mob)){mob.setTarget(null);mob.getNavigation().stop();}
             }
         }else if(!sneak || !p.onGround() || moving(p) || p.swinging || p.isUsingItem() || Timer.CAMO.get(p)>0)still=0;
-        else if(++still>=20){
-            still=0;
-            veil=stealth.get()+(Skill.MIRAGE.owned(skills)?40:0);
-            Timer.CAMO.start(p,Skill.REFRACTION.owned(skills)?75:100,veil);
-            feedback(p,Timer.CAMO);
-        }
+        else if(++still>=20)cloak(p,skills);
 
         var c=Sv.user(p).cycle;
         if(nerves!=2 || Neural.offline(p,BodySlot.NERVES) || c.running || c.recovery>0 || c.left>0 || c.lock>0 || c.shock>0 || p.isPassenger() || p.getAbilities().flying){

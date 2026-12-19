@@ -18,7 +18,7 @@ import org.lwjgl.glfw.GLFW;
 @EventBusSubscriber(modid="sandevistan",value=Dist.CLIENT)
 public final class ArmsClient {
     static final KeyMapping toggle=new KeyMapping("key.sandevistan.arms",GLFW.GLFW_KEY_R,"key.categories.sandevistan");
-    static final KeyMapping dash=new KeyMapping("key.sandevistan.dash",GLFW.GLFW_KEY_X,"key.categories.sandevistan");
+    static final KeyMapping dash=new KeyMapping("key.sandevistan.dash",GLFW.GLFW_KEY_UNKNOWN,"key.categories.sandevistan");
     @EventBusSubscriber(modid="sandevistan",value=Dist.CLIENT)
     public static final class Keys {
         @SubscribeEvent public static void register(RegisterKeyMappingsEvent event){
@@ -149,20 +149,23 @@ public final class ArmsClient {
                 charging=false;
             }
         }
-        while(toggle.consumeClick()){
-            if(mc.screen!=null || Client.profile==null || Client.profile.arms()==0)continue;
-            if(!mc.player.getMainHandItem().isEmpty())mc.player.displayClientMessage(Component.translatable("sv.arms.free"),true);
-            else send(Arms.TOGGLE);
-        }
-        while(dash.consumeClick())if(mc.screen==null && a!=null && a.deployed && a.kind!=2){
-            if(a.dashUntil>clock)mc.player.displayClientMessage(Component.translatable("sv.arms.wait",(a.dashUntil-clock+19)/20),true);
-            else send(Arms.DASH);
-        }
+        while(dash.consumeClick())if(!Wheel.conflict(dash))Wheel.run("dash");
     }
+    static boolean raging(){return rageUntil>clock;}
+    static int dashLeft(){var a=local();return a==null?0:Math.max(0,a.dashUntil-clock);}
+    static void activate(boolean special){send(special?Arms.DASH:Arms.TOGGLE);}
     @SubscribeEvent public static void click(InputEvent.InteractionKeyMappingTriggered event){
-        if(!event.isAttack())return;
+
         var a=local();
         if(a==null || !a.deployed || !Minecraft.getInstance().player.getMainHandItem().isEmpty())return;
+        if(event.isUseItem() && a.kind!=2){
+            if(event.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND)return;
+            event.setSwingHand(false);
+            event.setCanceled(true);
+            Wheel.run("dash");
+            return;
+        }
+        if(!event.isAttack())return;
         if(a.kind==3){
             var hit=Minecraft.getInstance().hitResult;
             if(!charging && hit!=null && hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK)return;
@@ -177,8 +180,8 @@ public final class ArmsClient {
     }
 
     private static Component hint(int kind){
-        if(kind==3)return Component.translatable("sv.arms.gorilla",dash.getTranslatedKeyMessage());
-        return kind==1?Component.translatable("sv.arms.blade",dash.getTranslatedKeyMessage()):
+        if(kind==3)return Component.translatable("sv.arms.gorilla",Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage());
+        return kind==1?Component.translatable("sv.arms.blade",Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage()):
                       Component.translatable("sv.arms.wire");
     }
 
@@ -218,7 +221,7 @@ public final class ArmsClient {
             int x=g.guiWidth()-57,y=g.guiHeight()-25;
             if(x>g.guiWidth()/2+92){
                 Hud.panel(g,x,y,51,20,coral,true);
-                Hud.text(g,mc.font,dash.getTranslatedKeyMessage().getString(),x+5,y+3,18,coral,false);
+                Hud.text(g,mc.font,Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage().getString(),x+5,y+3,18,coral,false);
                 Hud.text(g,mc.font,CyberScreen.seconds(left),x+45,y+3,21,accent,true);
                 Hud.gauge(g,x+5,y+13,40,8,Math.max(0,1-left/(float)(a.kind==3?CombatConfig.slamDelay.get():Tuning.arm(Client.profile.mask(),false).dashDelay())),accent);
             }

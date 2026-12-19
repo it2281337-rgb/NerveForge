@@ -46,6 +46,9 @@ public final class Sv {
         TITANIUM_BONES=part("titanium_bones"),
         SELF_ICE=part("self_ice"),
         KERENZIKOV=part("kerenzikov");
+    static final List<DeferredItem<Item>> CHIPS=Arrays.stream(Deck.ALL).map(pr->part(pr.chip.substring(12))).toList();
+    static final DeferredItem<Item> RAVEN=part("deck_raven"), TETRA=part("deck_tetratronic"),
+        WATCH=part("deck_netwatch"), ARASAKA=part("deck_arasaka");
     static final DeferredItem<Item> DECK=part("deck"), BLADES=part("blades"), WIRE=part("wire"),
         SPRINGS=part("springs"), RUNNERS=part("runners"), DAMPERS=part("dampers"),
         SERVO=ITEMS.registerSimpleItem("servo");

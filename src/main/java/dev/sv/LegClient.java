@@ -12,7 +12,9 @@ import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid="sandevistan",value=Dist.CLIENT)
 public final class LegClient {
-    static final KeyMapping key=new KeyMapping("key.sandevistan.spring",GLFW.GLFW_KEY_Z,"key.categories.sandevistan");
+    static final KeyMapping key=new KeyMapping("key.sandevistan.spring",GLFW.GLFW_KEY_UNKNOWN,"key.categories.sandevistan");
+    private static boolean automatic;
+    static void spring(){automatic=!automatic;}
     static int held,cooldown;
     private static boolean waitRelease;
     @EventBusSubscriber(modid="sandevistan",value=Dist.CLIENT)
@@ -22,17 +24,19 @@ public final class LegClient {
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){
         var mc=Minecraft.getInstance();
         var p=mc.player;
-        if(p==null || Client.profile==null){held=cooldown=0; waitRelease=false;return;}
+        if(p==null || Client.profile==null){automatic=false;held=cooldown=0; waitRelease=false;return;}
         if(mc.isPaused())return;
         if(cooldown>0)cooldown--;
         while(key.consumeClick()){} // Hold time, not key repeat events, drives the charge.
-        if(!key.isDown())waitRelease=false;
+        if(automatic && held>=LegStats.of(Client.profile.mask()).charge()+1)automatic=false;
+        boolean down=automatic || key.isDown() && !Wheel.conflict(key);
+        if(!down)waitRelease=false;
         if(mc.screen!=null || Client.profile.legs()!=1 || Client.profile.jam()>0 || !p.isAlive()
                 || !p.onGround() || p.getAbilities().flying || p.isPassenger() || p.isInWaterOrBubble()){
             if(held>0)PacketDistributor.sendToServer(new Legs.Input(2));
-            held=0; waitRelease=key.isDown();return;
+            automatic=false;held=0; waitRelease=key.isDown();return;
         }
-        if(key.isDown() && !waitRelease && cooldown==0){
+        if(down && !waitRelease && cooldown==0){
             if(held++==0)PacketDistributor.sendToServer(new Legs.Input(1));
             if(held>=95){held=0;waitRelease=true;PacketDistributor.sendToServer(new Legs.Input(2));}
         }else if(held>0){

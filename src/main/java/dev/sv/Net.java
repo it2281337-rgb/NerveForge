@@ -85,7 +85,7 @@ final class Net {
         public Type<Profile> type(){return ID;}
     }
     static void register(RegisterPayloadHandlersEvent event){
-        var r=event.registrar("9");
+        var r=event.registrar("10");
         Arms.register(r); Deck.register(r); Legs.register(r);
         Scan.register(r); Physiology.network(r);
         r.playToServer(Action.ID,StreamCodec.ofMember(Action::write,Action::new),(p,c)->Surgery.handle((ServerPlayer)c.player(),p));

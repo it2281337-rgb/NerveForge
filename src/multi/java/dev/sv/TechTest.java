@@ -261,6 +261,38 @@ final class TechTest {
                 expect(has("remoteCharge"),"remote deck, blades and leg charge");
                 expect(has("remoteSwap"),"remote wire and runners after swap");
                 expect(has("techHighSkills"),"client receives all high bits without aliasing");
+                expect(Rig.program(a,0)==0 && Rig.program(a,6)==6,"legacy programs");
+                for(int i=1;i<=5;i++)expect(Rig.of(i).ordinal()==i-1,"hardware "+i);
+                expect(!Rig.edit(a,18+Rig.WIRE),"no block program on wire");
+                expect(Rig.edit(a,32+18+Rig.WIRE) && Rig.program(a,Rig.WIRE)==1 && Rig.program(a,1)==-1,"wire move");
+                expect(Rig.edit(a,Rig.WIRE*32+19) && Rig.program(a,1)==1,"wire swap back");
+                for(int i=7;i<17;i++){
+                    a.getInventory().setItem(8,Sv.CHIPS.get(i).get().getDefaultInstance());
+                    expect(Rig.edit(a,32+i) && Rig.program(a,1)==i && !Rig.edit(a,32+i),"replace "+i);
+                }
+                a.getInventory().setItem(8,Sv.CHIPS.get(11).get().getDefaultInstance());
+                expect(Rig.edit(a,64+11),"install ping");
+                level.setBlock(gate.south(),Blocks.DISPENSER.defaultBlockState(),3);
+                deck.refund(a,20);
+                deck.enqueue(a,11);
+                deck.enqueue(a,16);
+                deck.enqueue(a,16);
+                expect(deck.reserved()==4 && !Rig.edit(a,49),"reservation, duplicate and hot swap "+deck.reserved());
+                deck.cancel();
+                expect(deck.reserved()==0,"cancel releases RAM");
+            }
+            case 505 -> {
+                initial=deck.ram(a);
+                deck.enqueue(a,11);
+                deck.enqueue(a,16);
+            }
+            case 540 -> {
+                expect(!deck.busy() && deck.ram(a)<initial-20,"both programs completed");
+                expect(Network.execute(a,gate.below(),Deck.Program.DISABLE),"disable");
+                expect(!level.getBlockState(gate.below()).getValue(BlockStateProperties.OPEN),"disabled door");
+            }
+            case 605 -> {
+                expect(level.getBlockState(gate.below()).getValue(BlockStateProperties.OPEN),"restored door");
                 System.out.println("SV TECH PASS");
                 send("finish");
             }

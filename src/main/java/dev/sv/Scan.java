@@ -25,16 +25,20 @@ final class Scan {
         static final Type<Toggle> ID=new Type<>(Sv.id("scanner"));
         public Type<Toggle> type(){return ID;}
     }
-    record Result(int entity,BlockPos pos,float health,float maxHealth,int armor,List<String> effects,int implants)
+    record Result(int entity,BlockPos pos,float health,float maxHealth,int armor,List<String> effects,int implants,int resist,int upload,List<String> modules)
             implements CustomPacketPayload {
+        Result(int entity,BlockPos pos,float hp,float max,int armor,List<String> effects,int implants){
+            this(entity,pos,hp,max,armor,effects,implants,0,-1,List.of());
+        }
         static final Type<Result> ID=new Type<>(Sv.id("analysis"));
         public Type<Result> type(){return ID;}
         Result(FriendlyByteBuf b){
-            this(b.readInt(),b.readBlockPos(),b.readFloat(),b.readFloat(),b.readVarInt(),b.readList(buf->buf.readUtf()),b.readVarInt());
+            this(b.readInt(),b.readBlockPos(),b.readFloat(),b.readFloat(),b.readVarInt(),b.readList(buf->buf.readUtf()),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readList(buf->buf.readUtf()));
         }
         void write(FriendlyByteBuf b){
             b.writeInt(entity); b.writeBlockPos(pos); b.writeFloat(health); b.writeFloat(maxHealth);
             b.writeVarInt(armor); b.writeCollection(effects,(buf,s)->buf.writeUtf(s)); b.writeVarInt(implants);
+            b.writeVarInt(resist);b.writeVarInt(upload);b.writeCollection(modules,(buf,id)->buf.writeUtf(id));
         }
     }
 
@@ -142,7 +146,9 @@ final class Scan {
 
     // Redstone remains strictly ray-targeted. Scanning loot never steals a block activation.
     static Result trace(ServerPlayer p){
-        int range=EyeStats.of(Progress.mask(p)).range();
+        return trace(p,EyeStats.of(Progress.mask(p)).range());
+    }
+    static Result trace(ServerPlayer p,int range){
         var from=p.getEyePosition();
         var end=from.add(p.getViewVector(1).scale(range));
         var world=p.serverLevel();
@@ -156,8 +162,13 @@ final class Scan {
     }
 
     private static Result describe(LivingEntity living){
+            var modules=new java.util.ArrayList<String>();
             int implants=0;
             if(living instanceof Player other){
+                for(var slot:BodySlot.values()){
+                    int kind=slot.kind(other);
+                    if(kind>0)modules.add(slot.item(kind).getDescriptionId());
+                }
                 if(BodySlot.SPINE.occupied(other))implants|=1;
                 if(BodySlot.EYES.occupied(other))implants|=2;
                 if(BodySlot.DECK.occupied(other))implants|=4;
@@ -171,6 +182,7 @@ final class Scan {
             }
             return new Result(living.getId(),living.blockPosition(),living.getHealth(),living.getMaxHealth(),
                 living.getArmorValue(),living.getActiveEffects().stream().map(e->e.getEffect().value().getDescriptionId())
-                    .sorted().limit(32).toList(),implants);
+                    .sorted().limit(32).toList(),implants,Deck.resistance(living),
+                living instanceof ServerPlayer player?Sv.user(player).deck.uploading():-1,List.copyOf(modules));
     }
 }

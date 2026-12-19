@@ -14,8 +14,8 @@ import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid="sandevistan", value=Dist.CLIENT)
 public final class DeckClient {
-    static final KeyMapping next=new KeyMapping("key.deck.next",GLFW.GLFW_KEY_H,"key.categories.sandevistan");
-    static final KeyMapping upload=new KeyMapping("key.deck.start",GLFW.GLFW_KEY_J,"key.categories.sandevistan");
+    static final KeyMapping next=new KeyMapping("key.deck.next",GLFW.GLFW_KEY_UNKNOWN,"key.categories.sandevistan");
+    static final KeyMapping upload=new KeyMapping("key.deck.start",GLFW.GLFW_KEY_UNKNOWN,"key.categories.sandevistan");
     @EventBusSubscriber(modid="sandevistan", value=Dist.CLIENT)
     public static final class Keys {
         @SubscribeEvent public static void register(RegisterKeyMappingsEvent event){
@@ -24,7 +24,8 @@ public final class DeckClient {
     }
     static Deck.Status status;
     static final int PANEL_HEIGHT=129;
-    private static int selected,show,reason,timeout;
+    private static int selected,show;
+    static int reason,timeout;
     private static final int CYAN=0xff51f4f4,GOLD=0xffffcd57,WHITE=0xffffe7de,PINK=0xffff625c;
     private static long lastFrame,lastUpdate;
     static final PanelMotion motion=new PanelMotion(247);
@@ -36,7 +37,7 @@ public final class DeckClient {
         {28,34,1,73,69,34,120}
     };
     private static void icon(GuiGraphics g,int x,int y,int index,int color){
-        int[] rows=GLYPHS[index];
+        int[] rows=GLYPHS[index%GLYPHS.length];
         for(int j=0;j<7;j++){
             for(int i=0;i<7;i++){
                 if((rows[j]&(64>>i))==0)continue;
@@ -70,11 +71,13 @@ public final class DeckClient {
         if(mc.player==null || mc.isPaused())return;
         if(show>0)show--;
         if(timeout>0)timeout--;
-        while(next.consumeClick())if(mc.screen==null && (status==null || status.left()==0)){
-            selected=Math.floorMod(selected+(Screen.hasShiftDown()?-1:1),Deck.ALL.length);
+        while(next.consumeClick())if(!Wheel.conflict(next) && mc.screen==null && (status==null || status.left()==0)){
+            var chips=HackScreen.chips();
+            if(chips.isEmpty())continue;
+            selected=chips.get(Math.floorMod(chips.indexOf(selected)+(Screen.hasShiftDown()?-1:1),chips.size()));
             send(selected);
         }
-        while(upload.consumeClick())if(mc.screen==null)send(-1);
+        while(upload.consumeClick())if(!Wheel.conflict(upload) && mc.screen==null)send(-1);
     }
     private static String time(int ticks){
         return Integer.toString(ticks/20)+"."+(ticks%20)/2+(ticks%2==0?"":"5");
@@ -102,7 +105,8 @@ public final class DeckClient {
         }
         var g=event.getGuiGraphics();
         var prog=Deck.ALL[selected];
-        int cap=Deck.capacity(profile.mask()), w=Math.min(139,g.guiWidth()*34/100);
+        var rig=Rig.of(profile.kind(BodySlot.DECK));
+        int cap=rig.capacity(profile.mask()), w=Math.min(139,g.guiWidth()*34/100);
         int x=6,y=EyeHud.panelTop(g.guiHeight(),PANEL_HEIGHT);
         long now=net.minecraft.Util.getMillis();
         boolean visible=show>0 || EyeClient.active || s.left()>0;
@@ -111,7 +115,10 @@ public final class DeckClient {
         if(elapsed==0)return;
         float f=opening || now-lastFrame>300 || Visual.strength<=0?1:1-(float)Math.exp(-(now-lastFrame)/49.);
         lastFrame=now;
-        focus+=(selected-focus)*f;
+        var chips=HackScreen.chips();
+        int slot=Math.max(0,chips.indexOf(selected));
+        int offset=Math.max(0,slot-6);
+        focus+=(slot-offset-focus)*f;
         ram+=(s.charge()-ram)*f;
         int c=s.charge()<prog.cost*10?PINK:s.waiting()>0?GOLD:CYAN;
         int base=x;
@@ -134,10 +141,11 @@ public final class DeckClient {
         int slide=y+21+Math.round(focus*11);
         int rail=base-entranceOffset(elapsed,18+Math.round(focus*12),w);
         g.fill(rail-3,slide,rail-1,slide+10,c);
-        for(int i=0;i<Deck.ALL.length;i++){
-            int row=y+22+i*11;
+        for(int j=0;j<7 && j+offset<chips.size();j++){
+            int i=chips.get(j+offset);
+            int row=y+22+j*11;
             boolean low=s.charge()<10*Deck.ALL[i].cost,chosen=i==selected;
-            int start=base-entranceOffset(elapsed,18+i*12,w)+Math.round(5*Math.max(0,1-Math.abs(focus-i)));
+            int start=base-entranceOffset(elapsed,18+j*12,w)+Math.round(5*Math.max(0,1-Math.abs(focus-j)));
             int end=start+w,ink=0xff230d1b;
             int bg=chosen?PINK:0xe51e101e;
             g.fill(start,row-1,end-2,row+9,bg);
@@ -151,8 +159,8 @@ public final class DeckClient {
         }
         x=base-entranceOffset(elapsed,102,w);
         EyeHud.glass(g,x,y+99,w,30,PINK);
-        int range=EyeClient.active?Math.min(prog.range,EyeClient.stats().range()):Tuning.LOCAL_RANGE;
-        line(g,I18n.get("deck.range",range,time(prog.delay(profile.mask())),time(s.waiting()>0?s.waiting():prog.cool)),x+6,y+102,w-12,s.waiting()>0?GOLD:WHITE);
+        int range=rig.range(prog,EyeClient.active,profile.mask());
+        line(g,I18n.get("deck.range",range,time(rig.ticks(prog,profile.mask())),time(s.waiting()>0?s.waiting():prog.cool)),x+6,y+102,w-12,s.waiting()>0?GOLD:WHITE);
         g.fill(x+5,y+111,x+w-5,y+113,0xff743543);
         if(s.left()>0 || s.waiting()>0){
             // Animate between server updates but never report completion before confirmation.
@@ -165,7 +173,7 @@ public final class DeckClient {
         }
         boolean feedback=timeout>0 || s.left()>0;
         String text=feedback?I18n.get("deck.msg"+(s.left()>0?1:reason)):
-            I18n.get("deck.keys",next.getTranslatedKeyMessage().getString(),upload.getTranslatedKeyMessage().getString());
+            I18n.get("net.open",Client.toggle.getTranslatedKeyMessage().getString());
         if(s.left()>0 && s.lockedId()>=0 && mc.level!=null){
             var host=mc.level.getEntity(s.lockedId());
             if(host!=null && host.isAlive() && !host.isInvisibleTo(mc.player)){

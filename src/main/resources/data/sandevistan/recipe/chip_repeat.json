@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "CAC",
+    " B "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": {
+      "item": "minecraft:repeater"
+    },
+    "B": {
+      "item": "sandevistan:circuit"
+    }
+  },
+  "result": {
+    "id": "sandevistan:chip_repeat",
+    "count": 1
+  }
+}

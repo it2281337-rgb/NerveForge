@@ -142,7 +142,6 @@ public final class Client {
         current=frame.fields().isEmpty()?List.of():frame.fields().stream().map(f->
             new Net.Field(f.owner(),f.point(),f.radius(),pulses.contains(f.owner()),f.active())).toList();
         pulses.clear();
-        while(toggle.consumeClick())if(mc.screen==null && (Sv.equipped(mc.player) || profile!=null && profile.kind(BodySlot.BERSERK)>0))PacketDistributor.sendToServer(new Net.Toggle());
     }
     @SubscribeEvent public static void post(ClientTickEvent.Post e){
         if(Minecraft.getInstance().isPaused())return;

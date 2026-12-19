@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GAG",
+    "XDX",
+    "BKB"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:diamond"
+    },
+    "A": {
+      "item": "minecraft:blaze_rod"
+    },
+    "X": {
+      "item": "sandevistan:processor"
+    },
+    "D": {
+      "item": "sandevistan:deck"
+    },
+    "B": {
+      "item": "sandevistan:circuit"
+    },
+    "K": {
+      "item": "sandevistan:coolant"
+    }
+  },
+  "result": {
+    "id": "sandevistan:deck_tetratronic",
+    "count": 1
+  }
+}

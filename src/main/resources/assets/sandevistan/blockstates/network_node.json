@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sandevistan:block/network_node"
+    }
+  }
+}

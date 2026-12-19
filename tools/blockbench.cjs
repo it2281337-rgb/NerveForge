@@ -5,6 +5,13 @@ async function run(){
  if(!page)throw Error('Blockbench 5.2 not found');
  const ws=new WebSocket(page.webSocketDebuggerUrl);
  let code=process.argv[2]==='export'?fs.readFileSync('tools/export.bb.js','utf8'):'[Blockbench.version, Object.keys(Codecs), typeof newProject,typeof Cube,typeof Group,typeof Texture,typeof Formats.java_block, ModelProject.all.length]';
+ if(process.argv[3]==='network'){
+   const specs=require('./network.cjs');
+   code=code.replace(/for\(const name of \[.*?\]\)/,'for(const [name,spec] of Object.entries('+JSON.stringify(specs)+'))')
+     .replace(' for(let i=0;i<16;i++){',' colors[5]=spec[0]; for(let i=0;i<16;i++){')
+     .replace("folder:'item'","folder:name==='network_node'?'block':'item'")
+     .replace(/ if\(name==='implant'\)[\s\S]*? await new Promise/,fs.readFileSync('tools/network.bb.js','utf8')+' await new Promise');
+ }
  if(process.argv[3]==='edgerunner'){
    const lights={dynalar:'#42f7a8',zetatech:'#39dbff',qiant:'#ff3279',falcon:'#ff7314',apogee:'#ffd851',capacity_shard:'#bf72ff'};
    code=code.replace(/for\(const name of \[.*?\]\)/,'for(const name of '+JSON.stringify(Object.keys(lights))+')')
@@ -28,8 +35,15 @@ async function run(){
  for(let {name,project,model,png} of data){
   let base='src/main/resources/assets/sandevistan/';
   fs.writeFileSync("blockbench/"+name+".bbmodel",project);
-  fs.writeFileSync(base+'models/item/'+name+'.json',JSON.stringify(model,null,2));
-  fs.writeFileSync(base+'textures/item/'+name+'.png',Buffer.from(png.split(',')[1],'base64'));
+  const folder=name==='network_node'?'block/':'item/';
+  if(folder==='block/'){
+   delete model.format_version;
+   model.parent='minecraft:block/block';
+   model.textures.particle='#0';
+   for(const e of model.elements)if(e.rotation?.angle===0)delete e.rotation;
+  }
+  fs.writeFileSync(base+'models/'+folder+name+'.json',JSON.stringify(model,null,2));
+  fs.writeFileSync(base+'textures/'+folder+name+'.png',Buffer.from(png.split(',')[1],'base64'));
   console.log(name,model.elements.length,model.textures);
  }
  };

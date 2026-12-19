@@ -16,6 +16,11 @@ public final class PhysiologyClient {
     private static Physiology.Signal status;
     private static long received;
     private static Object world;
+    static int skinLeft(boolean active){
+        var level=Minecraft.getInstance().level;
+        if(status==null || level==null || level!=world)return 0;
+        return Math.max(0,(active?status.veil():status.skin())-(int)(level.getGameTime()-received));
+    }
     static void receive(Physiology.Signal s){
         var mc=Minecraft.getInstance();
         if(mc.level==null || mc.player==null)return;

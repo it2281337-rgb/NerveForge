@@ -182,6 +182,7 @@ public final class EyeHud {
             }
         }
         if(!mc.player.isAlive() || !Client.profile.eyes() || Client.profile.jam()>0){resetPanel();return;}
+        if(active && stats().track())trajectories(g,mc);
         long position=motion.advance(now,active);
         if(active){
             displayed=EyeClient.target;
@@ -306,13 +307,37 @@ public final class EyeHud {
             int idx=effects.isEmpty()?0:(lockTicks/38)%effects.size();
             String fx=effects.isEmpty()?"—":I18n.get(effects.get(idx))+(effects.size()>1?" "+(idx+1)+"/"+effects.size():"");
             label(g,x,y+60,width,tr("effects",fx),WHITE);
-            if(mob instanceof Player){
-                label(g,x,y+71,width,tr("gear",gear(target.implants())),SKY);
-            }else label(g,x,y+71,width,tr(mob instanceof Enemy?"hostile":"neutral"),SKY);
-            label(g,x,y+82,width,tr(tagged==mob?"clear":"mark",mark.getTranslatedKeyMessage().getString()),tone);
+            String category=target.resist()==100?"protected":mob instanceof Player?"cyber":
+                target.resist()==40?"machine":"organic";
+            String classification=I18n.get("net."+category)+" / "+I18n.get("net.resist",target.resist());
+            label(g,x,y+71,width,classification,SKY);
+            String detail=target.upload()>=0?I18n.get("deck.msg1")+" "+I18n.get("deck.name"+target.upload()):
+                target.modules().isEmpty()?tr(mob instanceof Enemy?"hostile":"neutral"):
+                I18n.get(target.modules().get((lockTicks/25)%target.modules().size()));
+            label(g,x,y+82,width,detail,tone);
         }
     }
 
+    private static void trajectories(GuiGraphics g,net.minecraft.client.Minecraft mc){
+        int count=0;
+        for(var arrow:mc.level.getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class,
+            mc.player.getBoundingBox().inflate(14),a->a.getDeltaMovement().lengthSqr()>.05 && a.getOwner()!=mc.player)){
+            if(++count>5)break;
+            if(!mc.player.hasLineOfSight(arrow))continue;
+            var at=arrow.getPosition(partial);
+            var v=arrow.getDeltaMovement();
+            if(v.dot(mc.player.getEyePosition().subtract(at))<=0)continue;
+            for(int i=0;i<9;i++){
+                if(project(at.x,at.y,at.z)){
+                    int x=(int)point.x,y=(int)point.y;
+                    g.fill(x-1,y-1,x+1,y+1,0xc0ff6944);
+                }
+                at=at.add(v);
+                if(!mc.level.getBlockState(net.minecraft.core.BlockPos.containing(at)).isAir())break;
+                v=v.scale(.99).add(0,arrow.isNoGravity()?0:-.05,0);
+            }
+        }
+    }
     private static String gear(int mask){
         if(mask<4)return tr("implants"+mask);
         java.util.List<String> names=new java.util.ArrayList<>();

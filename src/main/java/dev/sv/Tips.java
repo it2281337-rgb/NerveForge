@@ -20,7 +20,14 @@ public final class Tips {
     private static final int MINT=0x52fad6, CORAL=0xff6072, TEXT=0xc6deec, DIM=0x89a1bc, GOLD=0xffca74;
     private static final String PREFIX="tip.sandevistan.";
     private static String tr(String id,Object... args){return I18n.get(PREFIX+id,args);}
-    private static String key(KeyMapping k){return k.getTranslatedKeyMessage().getString();}
+    private static String key(KeyMapping k){
+        if(k.isUnbound() || Wheel.conflict(k)){
+            if(k==EyeClient.mark || k==EyeClient.night)return EyeClient.toggle.getTranslatedKeyMessage().getString()+"…";
+            if(k==ArmsClient.dash)return ArmsClient.toggle.getTranslatedKeyMessage().getString()+"…";
+            if(k==LegClient.key)return Wheel.other.getTranslatedKeyMessage().getString();
+        }
+        return k.getTranslatedKeyMessage().getString();
+    }
     private static String num(double value){
         return BigDecimal.valueOf(value).setScale(3,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
@@ -32,7 +39,7 @@ public final class Tips {
     private static String type(Item i){
         for(int k=1;k<=BodySlot.SPINE.size();k++)if(i==BodySlot.SPINE.item(k))return "spine";
         if(i==Sv.EYES.get())return "eyes";
-        if(i==Sv.DECK.get())return "deck";
+        for(int k=1;k<=BodySlot.DECK.size();k++)if(i==BodySlot.DECK.item(k))return "deck";
         if(i==Sv.BLADES.get())return "blades";
         if(i==Sv.WIRE.get())return "wire";
         if(i==Sv.SPRINGS.get() || i==Sv.DAMPERS.get())return "springs";
@@ -56,7 +63,11 @@ public final class Tips {
                 var e=EyeStats.of(m);
                 yield tr("optics",e.tier(),e.range(),time(e.delay()),e.zoom());
             }
-            case "deck" -> tr("ram",Deck.capacity(m),num(Tuning.regen(m)*20.0/Tuning.UNITS_PER_RAM),Deck.ALL.length,Tuning.LOCAL_RANGE);
+            case "deck" -> {
+                var rig=Rig.RELAY;
+                for(int k=1;k<=BodySlot.DECK.size();k++)if(item==BodySlot.DECK.item(k))rig=Rig.of(k);
+                yield I18n.get("net.rig",rig.capacity(m),num(Tuning.regen(m)*rig.regen*.2/Tuning.UNITS_PER_RAM),rig.slots,rig.delay);
+            }
             case "wire","blades" -> {
                 boolean wire=item==Sv.WIRE.get();
                 var a=Tuning.arm(m,wire);
@@ -135,11 +146,8 @@ public final class Tips {
                 if(e.ore())line(out,MINT,tr("ore"));
             }
             case "deck" -> {
-                line(out,DIM,tr("columns"));
-                int range=EyeStats.of(m).range();
-                for(var p:Deck.ALL)line(out,TEXT,I18n.get("deck.name"+p.ordinal())+"   "+p.cost+"  /  "+
-                    Math.min(p.range,range)+"  /  "+time(p.delay(m))+"  /  "+time(p.cool));
-                line(out,GOLD,I18n.get("deck.keys",key(DeckClient.next),key(DeckClient.upload)));
+                line(out,TEXT,I18n.get(name+".desc"));
+                line(out,GOLD,I18n.get("net.open",key(Client.toggle)));
                 line(out,CORAL,tr("mutex"));
             }
             case "wire","blades" -> {

@@ -32,6 +32,11 @@ final class Settings {
     static final BooleanValue reduceFlash=c.define("reduceFlashing",false);
     static final DoubleValue noise=c.defineInRange("neuralInterference",0.75,0.0,1.0),
         distortion=c.defineInRange("neuralAudio",0.5,0.0,1.0);
+    static final BooleanValue hostileHacks=s.define("allowPlayerHacks",true);
+    static final IntValue queueSize=s.defineInRange("queueSize",3,1,4),
+        traceLimit=s.defineInRange("traceBlocks",48,4,96),
+        hackGuard=s.defineInRange("hackGuardTicks",40,20,600);
+    static final IntValue wheelHold=c.defineInRange("wheelHoldMillis",250,120,800);
     static final boolean combat=CombatConfig.configure(s);
     static final ModConfigSpec SERVER=s.build(), CLIENT=c.build();
 }

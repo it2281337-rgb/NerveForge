@@ -112,7 +112,7 @@ final class Neural {
             }
         }
     }
-    private static final String[] TIMERS={WINDOW,FAULT,COOLDOWN,BURST,REST};
+    private static final String[] TIMERS={WINDOW,FAULT,COOLDOWN,BURST,REST,"net_silence","net_guard"};
     private static final BodySlot[] ACTIVE={BodySlot.SPINE,BodySlot.DECK,BodySlot.ARMS,BodySlot.LEGS,BodySlot.BERSERK,BodySlot.EYES,BodySlot.NERVES};
     static void snapshot(ServerPlayer p,Map<String,Integer> out){
         var d=Sv.data(p);

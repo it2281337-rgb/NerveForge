@@ -30,8 +30,8 @@ import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid="sandevistan", value=Dist.CLIENT)
 public final class EyeClient {
-    static final KeyMapping toggle=key("toggle",GLFW.GLFW_KEY_V), night=key("night",GLFW.GLFW_KEY_N),
-        mark=key("mark",GLFW.GLFW_KEY_B), zoomKey=key("zoom",GLFW.GLFW_KEY_C);
+    static final KeyMapping toggle=key("toggle",GLFW.GLFW_KEY_V), night=key("night",GLFW.GLFW_KEY_UNKNOWN),
+        mark=key("mark",GLFW.GLFW_KEY_UNKNOWN), zoomKey=key("zoom",GLFW.GLFW_KEY_C);
     private static KeyMapping key(String id,int code){
         return new KeyMapping("key.sandevistan.optic."+id,code,"key.categories.sandevistan");
     }
@@ -51,7 +51,7 @@ public final class EyeClient {
     static float factor(){return magnification;}
     private static boolean canZoom(Minecraft mc){
         return mc.screen==null && mc.player!=null && mc.player.isAlive() && !mc.player.isSpectator()
-            && Client.profile!=null && Client.profile.eyes() && !Client.profile.inventory().containsKey("offline.eyes") && Client.profile.jam()==0 && zoomKey.isDown();
+            && Client.profile!=null && Client.profile.eyes() && !Client.profile.inventory().containsKey("offline.eyes") && Client.profile.jam()==0 && zoomKey.isDown() && !Wheel.conflict(zoomKey);
     }
     private static ClientLevel scene;
     private static Player viewer;
@@ -91,7 +91,9 @@ public final class EyeClient {
     private static void hint(String id){
         Minecraft.getInstance().player.displayClientMessage(Component.translatable("optic.sv."+id),true);
     }
-    private static void tag(){
+    static void scan(){switchTo(!active);}
+    static void nightVision(){if(stats().night())nightOn=!nightOn;else hint("locked");}
+    static void tag(){
         if(!locked()){
             if(pin!=null || tagged!=null)clearMark();else hint("wait");
             return;
@@ -122,13 +124,8 @@ public final class EyeClient {
         }
         boolean equipped=Client.profile!=null && Client.profile.eyes() && !Client.profile.inventory().containsKey("offline.eyes") && Client.profile.jam()==0;
         if(active && !equipped)switchTo(false);
-        while(toggle.consumeClick())if(mc.screen==null){
-            if(equipped)switchTo(!active);else hint("missing");
-        }
-        while(night.consumeClick())if(mc.screen==null && active){
-            if(stats().night())nightOn=!nightOn;else hint("locked");
-        }
-        while(mark.consumeClick())if(mc.screen==null && active)tag();
+        while(night.consumeClick())if(!Wheel.conflict(night))Wheel.run("night");
+        while(mark.consumeClick())if(!Wheel.conflict(mark))Wheel.run("mark");
         if(active){
             age++;
             EyeStats s=stats();

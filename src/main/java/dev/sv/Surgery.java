@@ -70,9 +70,10 @@ final class Surgery {
         }
         if(Sv.jammed(p) || u.cycle.running || u.cycle.lock>0)return;
         boolean changed=false;
-        if(op>=0 && op<Skill.values().length){
+        if(op>=Rig.BASE)changed=Rig.edit(p,op-Rig.BASE);
+        else if(op>=0 && op<Skill.values().length){
             Skill skill=Skill.values()[op];
-            changed=(skill.slot()==BodySlot.SPINE?BodySlot.SPINE.kind(p)>0:skill.slot().kind(p)==skill.kind()) && Progress.buy(p,skill);
+            changed=(skill.slot()==BodySlot.SPINE || skill.slot()==BodySlot.DECK?skill.slot().kind(p)>0:skill.slot().kind(p)==skill.kind()) && Progress.buy(p,skill);
         } else if(op==EYE_INSTALL || op==EYE_REMOVE || op==EYE_SWAP){
             changed=BodySlot.EYES.change(p,op==EYE_INSTALL?INSTALL:op==EYE_REMOVE?REMOVE:SWAP);
             if(changed && op==EYE_REMOVE)u.scanning=false;
@@ -85,6 +86,7 @@ final class Surgery {
             if(slot==BodySlot.EYES || slot==BodySlot.EDGE)return;
             int k=(code%256)/4;
             op=-(code%4);
+            if(slot==BodySlot.DECK && u.deck.busy())return;
             changed=slot.change(p,op,k);
         }
         if(!changed){

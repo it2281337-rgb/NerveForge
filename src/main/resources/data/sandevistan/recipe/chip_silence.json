@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "CAC",
+    " B "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "A": {
+      "item": "minecraft:white_wool"
+    },
+    "B": {
+      "item": "sandevistan:circuit"
+    }
+  },
+  "result": {
+    "id": "sandevistan:chip_silence",
+    "count": 1
+  }
+}

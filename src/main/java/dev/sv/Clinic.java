@@ -27,6 +27,9 @@ public final class Clinic {
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "sandevistan");
 
+    static final DeferredBlock<net.minecraft.world.level.block.Block> NODE=BLOCKS.registerSimpleBlock("network_node",
+        BlockBehaviour.Properties.of().strength(3).sound(SoundType.COPPER).lightLevel(state->5));
+    static final DeferredItem<net.minecraft.world.item.BlockItem> NODE_ITEM=Sv.ITEMS.registerSimpleBlockItem(NODE);
     public static final DeferredBlock<Couch> COUCH = BLOCKS.registerBlock("medical_couch", Couch::new,
             BlockBehaviour.Properties.of().strength(2.5F, 5F).sound(SoundType.COPPER)
                     .pushReaction(PushReaction.BLOCK).noOcclusion().lightLevel(s -> 6));
@@ -53,6 +56,9 @@ public final class Clinic {
                     out.accept(Sv.LENS.get());
                     for(var item:java.util.List.of(Sv.DECK,Sv.BLADES,Sv.WIRE,Sv.SPRINGS,Sv.RUNNERS,Sv.GORILLA_ARMS,Sv.BERSERK,Sv.BIOMONITOR,Sv.SECOND_HEART,Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO,Sv.TITANIUM_BONES,Sv.SELF_ICE,Sv.KERENZIKOV,Sv.SERVO))out.accept(item.get());
                     out.accept(COUCH_ITEM.get());
+                    out.accept(NODE_ITEM.get());
+                    for(int i=2;i<=5;i++)out.accept(BodySlot.DECK.item(i));
+                    Sv.CHIPS.forEach(chip->out.accept(chip.get()));
                     out.accept(CIRCUIT.get());
                     out.accept(COOLANT.get());
                     out.accept(PROCESSOR.get());

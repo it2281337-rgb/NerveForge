@@ -19,7 +19,7 @@ import static dev.sv.CyberScreenCanvas.*;
 public final class CyberScreen extends Screen {
     private static long closedAt;
     private final long openedAt=Util.getMillis();
-    private final float[] hover=new float[10],buttons=new float[16];
+    private final float[] hover=new float[10],buttons=new float[13+Rig.values().length];
     private long selectionAt;
     private int previous=-1,previousKind;
     private boolean previousSkills;
@@ -58,7 +58,50 @@ public final class CyberScreen extends Screen {
     static int current(BodySlot slot){
         return Client.profile.kind(slot);
     }
-    private boolean skills, rotating, moved;
+    private boolean skills, rotating, moved, sockets;
+    private int socket;
+    private void chipPanel(CyberScreenCanvas c){
+        var profile=Client.profile;
+        var bag=profile.inventory();
+        int powered=Rig.of(profile.kind(BodySlot.DECK)).slots;
+        c.box(10,52,400,156,0xff180f19);
+        c.text(I18n.get("net.rack"),17,57,310,AQUA);
+        c.right("< "+tr("deck"),403,57,70,RED);
+        for(int i=0;i<=Rig.WIRE;i++){
+            int x=16+i*35;
+            int id=bag.getOrDefault(Rig.key(i),-1);
+            boolean live=i<powered || i==Rig.WIRE;
+            int color=i==socket?AMBER:live?AQUA:MUTED;
+            c.frame(x,71,32,33,4,color);
+            if(id>=0)c.g.renderItem(Sv.CHIPS.get(id).get().getDefaultInstance(),x+8,73);
+            c.center(i==Rig.WIRE?tr("arms"):live?Integer.toString(i+1):"X",x+16,92,29,color);
+            if(c.hit(x,71,32,33))c.tooltip(id<0?tr("empty"):I18n.get("deck.name"+id),
+                I18n.get(i==Rig.WIRE?"net.wire":"net.move"));
+        }
+        for(var pr:Deck.ALL){
+            int id=pr.ordinal(),x=16+(id%6)*65,y=110+(id/6)*24;
+            boolean have=bag.containsKey(pr.chip);
+            c.box(x,y,62,21,alpha(have?AQUA:RED,c.hit(x,y,62,21)?87:27));
+            c.g.renderItem(Sv.CHIPS.get(id).get().getDefaultInstance(),x+1,y+2);
+            c.text(I18n.get("deck.name"+id).split(" •")[0],x+19,y+6,41,have?AQUA:MUTED);
+            if(c.hit(x,y,62,21))c.tooltip(I18n.get("deck.name"+id),I18n.get(Sv.CHIPS.get(id).get().getDescriptionId()+".about"),
+                have?tr("install"):tr("moduleBag"));
+        }
+        c.action(tr("remove"),342,160,60,profile.clinic(),RED,false);
+        c.text(profile.clinic()?I18n.get("net.move"):tr("lock"),16,190,383,AMBER);
+    }
+    private boolean socketClick(double x,double y){
+        if(inside(x,y,324,52,85,17)){sockets=false;return true;}
+        if(inside(x,y,16,71,385,33)){
+            int next=(int)((x-16)/35);
+            if(Screen.hasShiftDown() && Client.profile.clinic())Client.action(Rig.BASE+32*socket+18+next);
+            else socket=next;
+        }else if(Client.profile.clinic() && inside(x,y,16,110,390,72)){
+            int id=(int)((x-16)/65)+6*(int)((y-110)/24);
+            if(id<17 || inside(x,y,342,160,60,17))Client.action(Rig.BASE+socket*32+id);
+        }
+        return true;
+    }
     private int startX=Integer.MIN_VALUE,startY;
     private float yaw=-18, target=-18, progress;
     private long last, lastOperation;
@@ -137,7 +180,8 @@ public final class CyberScreen extends Screen {
                 for(int j=0;j<20;j++)c.box(x,48+j*8,1,j%4==0?5:2,alpha(RED,j%4==0?120:48));
             }
             header(c,pulse);
-            if(skills){
+            if(sockets)chipPanel(c);
+            else if(skills){
                 tree.draw(c,now,pulse,dt);
                 for(int i=page();i<page()+5;i++)branchTab(c,i);
             }
@@ -423,6 +467,9 @@ public final class CyberScreen extends Screen {
         c.text(I18n.get(model.key()).toUpperCase(Locale.ROOT)+" / "+model.load,263,52,79,model.color());
         c.right(tr("stress",metric("stress")),408,52,60,metric("severity")>0?RED:AQUA);
         if(c.hit(12,28,140,19)||c.hit(263,50,145,11))c.tooltip(tr("limit",metric("limit")),tr("stressHint"));
+        if(selected==2 && installed()){
+            c.center(I18n.get("net.rack")+" >",335,64,140,c.hit(263,62,145,12)?AMBER:AQUA);
+        }
         if(selected!=0)return;
         for(int i=1;i<=variants();i++){
             int x=264+(i-1)*24;
@@ -605,6 +652,8 @@ public final class CyberScreen extends Screen {
         if(button!=0 || Client.profile==null)return false;
         double x=(mx-ox())/scale(),y=(my-oy())/scale();
         if(inside(x,y,390,4,20,21)){onClose();return true;}
+        if(sockets)return socketClick(x,y);
+        if(!skills && selected==2 && installed() && inside(x,y,263,62,145,12)){sockets=true;return true;}
         if(inside(x,y,111,4,96,22)){skills=false;tree=trees[selected];return true;}
         if(inside(x,y,212,4,96,22)){skills=true;return true;}
         if(skills && inside(x,y,12,29,92,17)){
@@ -627,7 +676,7 @@ public final class CyberScreen extends Screen {
         if(inside(x,y,96,55,74,150)){rotating=true;return true;}
         x=(x-DETAIL_X)/DETAIL_SCALE;y=(y-DETAIL_Y)/DETAIL_SCALE;
         if(selected>=2 && inside(x,y,205,119,204,46)){
-            kind=1+(int)((x-205)/(204/variants()));
+            kind=Math.min(variants(),1+(int)((x-205)/(204/variants())));
             tree.focus(kind);
             return true;
         }

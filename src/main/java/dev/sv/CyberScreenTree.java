@@ -105,7 +105,7 @@ final class CyberScreenTree {
     private static boolean owned(Skill node){return node.owned(Client.profile.mask());}
     private boolean fits(Skill node){
         int kind=CyberScreen.current(slot);
-        return slot==BodySlot.EDGE || kind>0 && (slot==BodySlot.SPINE || node.kind()==0 || kind==node.kind());
+        return slot==BodySlot.EDGE || kind>0 && (slot==BodySlot.SPINE || slot==BodySlot.DECK || node.kind()==0 || kind==node.kind());
     }
     private boolean ready(Skill node){
         var p=Client.profile;

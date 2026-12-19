@@ -9,7 +9,7 @@ import net.minecraft.world.item.*;
 
 /** Persistent keys are independent of protocol ordering. Kind zero always means empty. */
 enum BodySlot {
-    SPINE("spine",Sv.IMPLANT,Sv.DYNALAR,Sv.ZETATECH,Sv.QIANT,Sv.FALCON,Sv.APOGEE), EYES("eyes",Sv.EYES), DECK("deck",Sv.DECK),
+    SPINE("spine",Sv.IMPLANT,Sv.DYNALAR,Sv.ZETATECH,Sv.QIANT,Sv.FALCON,Sv.APOGEE), EYES("eyes",Sv.EYES), DECK("deck",Sv.DECK,Sv.RAVEN,Sv.TETRA,Sv.WATCH,Sv.ARASAKA),
     ARMS("arms",Sv.BLADES,Sv.WIRE,Sv.GORILLA_ARMS), LEGS("legs",Sv.SPRINGS,Sv.RUNNERS),
     BERSERK("berserk",Sv.BERSERK), BLOOD("blood",Sv.BIOMONITOR,Sv.SECOND_HEART),
     SKIN("skin",Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO), SKELETON("skeleton",Sv.TITANIUM_BONES),
@@ -53,6 +53,7 @@ enum BodySlot {
                 if(count>0)result.put(slot.variant(i),count);
             }
         }
+        Rig.snapshot(p,result,viewing);
         Neural.snapshot(p,result);
         return java.util.Map.copyOf(result);
     }

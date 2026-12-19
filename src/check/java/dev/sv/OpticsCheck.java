@@ -166,6 +166,22 @@ public class OpticsCheck {
             var f=Client.frame;
             if(f.state()!=last){last=f.state();System.out.println("SV STATE "+last+" HEAT "+f.heat()+" tick "+t);}
             switch(t){
+                case 2 -> {
+                    check(!Wheel.longPress(249,250) && Wheel.longPress(250,250),"wheel threshold");
+                    check(Wheel.sector(0,0,2)==-1 && Wheel.sector(0,-40,2)==0 && Wheel.sector(0,40,2)==1,"wheel cancel and sectors");
+                    check(EyeClient.mark.getDefaultKey().getValue()==-1 && Wheel.one.getDefaultKey().getValue()==-1 &&
+                        Wheel.two.getDefaultKey().getValue()==-1,"optional keys unassigned");
+                    EyeClient.mark.setKey(Wheel.other.getKey());
+                    check(Wheel.conflict(EyeClient.mark) && !Wheel.conflict(Wheel.other),"legacy B conflict");
+                    var input=com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM;
+                    EyeClient.mark.setKey(input.getOrCreate(77));
+                    EyeClient.night.setKey(input.getOrCreate(78));
+                    LegClient.key.setKey(input.getOrCreate(90));
+                    DeckClient.next.setKey(input.getOrCreate(72));
+                    DeckClient.upload.setKey(input.getOrCreate(74));
+                    KeyMapping.resetMapping();
+                    check(!Wheel.conflict(EyeClient.mark) && EyeClient.mark.getKey().getValue()==77,"custom mark binding");
+                }
                 case 33 -> {grab(mc,"couch");KeyMapping.click(Client.menu.getKey());}
                 case 44 -> {
                     check(mc.screen instanceof CyberScreen && !p.clinic() && p.level()==10 && p.points()==10 && mc.player.totalExperience==1987,"K and cyber XP");
@@ -275,8 +291,12 @@ public class OpticsCheck {
                         world.setBlock(new net.minecraft.core.BlockPos(-2,121,4),net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState(),3);
                     });
                 }
+                case 875 -> KeyMapping.click(Wheel.other.getKey());
+                case 878 -> check(!EyeClient.active && EyeClient.tagged==null,"B does not enable scanner");
                 case 880 -> KeyMapping.click(EyeClient.toggle.getKey());
+                case 901 -> KeyMapping.click(Wheel.other.getKey());
                 case 906 -> {
+                    check(EyeClient.active && EyeClient.tagged==null,"B does not mark while scanning");
                     check(EyeClient.locked()&&EyeClient.target.entity()>=0&&!EyeClient.target.effects().isEmpty(),"mob scan");
                     check(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(Sv.SMOKE_SHADES.get())
                         && mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(Sv.SIGNAL_JACKET.get()),"scanner with shades and jacket");
@@ -345,6 +365,12 @@ public class OpticsCheck {
                 }
                 case 1055 -> {
                     check(p.deck(),"deck installation");
+                    check(p.inventory().getOrDefault(Rig.key(6),-1)==6,"starter chips synced");
+                    click((CyberScreen)mc.screen,335,66);
+                }
+                case 1060 -> {
+                    grab(mc,"rack");
+                    click((CyberScreen)mc.screen,380,57);
                     click((CyberScreen)mc.screen,77,131);click((CyberScreen)mc.screen,304,175);
                 }
                 case 1070 -> {
@@ -549,6 +575,8 @@ public class OpticsCheck {
                     check(EyeHud.motion.position()==0 && DeckClient.motion.position()==0,"panels hidden");
                     KeyMapping.click(DeckClient.next.getKey());
                 }
+                case 1694 -> key();
+                case 1702 -> {check(mc.screen instanceof HackScreen,"G opens deck");grab(mc,"scripts");mc.screen.onClose();}
                 case 1690 -> check(!EyeClient.active && DeckClient.motion.position()==247,"deck standalone");
                 case 1755 -> {
                     check(DeckClient.motion.position()==0,"deck timeout");
