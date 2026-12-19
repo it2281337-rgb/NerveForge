@@ -65,7 +65,6 @@ public final class Wheel {
                 case "rage" -> ArmsClient.raging();
                 case "deck" -> DeckClient.status!=null && DeckClient.status.left()>0;
                 case "camo" -> PhysiologyClient.skinLeft(true)>0;
-                case "spring" -> LegClient.held>0;
                 default -> false;
             };
         }
@@ -73,7 +72,6 @@ public final class Wheel {
             return switch(id){
                 case "dash" -> ArmsClient.dashLeft();
                 case "camo" -> PhysiologyClient.skinLeft(false);
-                case "spring" -> LegClient.cooldown;
                 case "rage" -> ArmsClient.berserkRemaining();
                 case "spine" -> Client.frame.lock();
                 default -> 0;
@@ -86,7 +84,6 @@ public final class Wheel {
             if(id.equals("mark") && !EyeClient.locked() && !active())return Component.translatable("optic.sv.wait");
             if(active())return null;
             if(waitTicks()>0)return tr("wait",(waitTicks()+19)/20);
-            if(id.equals("spring") && (!p.onGround() || p.getAbilities().flying || p.isPassenger() || p.isInWaterOrBubble()))return tr("ground");
             if(id.equals("camo") && (p.isSprinting() || p.swinging || p.isUsingItem()))return tr("still");
             return null;
         }
@@ -95,7 +92,6 @@ public final class Wheel {
             var text=Component.empty().append(r==null?tr(active()?"on":"ready"):r);
             if(id.equals("deck") && DeckClient.status!=null)text.append("  RAM "+DeckClient.status.charge());
             if(id.equals("spine"))text.append("  "+Math.round(Client.frame.heat()*100)+"%");
-            if(id.equals("spring"))text.append("  "+Math.min(100,100*LegClient.held/LegStats.of(Client.profile.mask()).charge())+"%");
             if(id.equals("camo") && active())text.append("  "+(PhysiologyClient.skinLeft(true)+19)/20);
             return text;
         }
@@ -109,8 +105,7 @@ public final class Wheel {
         new Action("spine",2,SPINE,0,Wheel::os),
         new Action("rage",2,BERSERK,0,Wheel::os),
         new Action("deck",2,DECK,0,()->HackScreen.open()),
-        new Action("camo",3,SKIN,2,()->PacketDistributor.sendToServer(new Physiology.Cloak())),
-        new Action("spring",3,LEGS,1,LegClient::spring));
+        new Action("camo",3,SKIN,2,()->PacketDistributor.sendToServer(new Physiology.Cloak())));
     static void run(String id){
         if(!live() || mc().screen!=null)return;
         for(var a:actions)if(a.id.equals(id) && a.installed()){

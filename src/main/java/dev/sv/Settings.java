@@ -19,6 +19,7 @@ final class Settings {
     static final IntValue slow = s.defineInRange("slowness",2,0,5);
     static final IntValue x = c.comment("Negative offsets anchor to right / bottom").defineInRange("hudX",10,-8192,8192);
     static final IntValue y = c.defineInRange("hudY",10,-8192,8192);
+    static final BooleanValue intro=c.comment("Show the short flashing spinal sequence on Sandevistan activation.").define("sandevistanIntro",true);
     static final DoubleValue fx = c.defineInRange("visualStrength",0.8,0.0,1.0);
     static final DoubleValue volume = c.defineInRange("volume",0.75,0.0,1.0);
     static final IntValue baseLoad=s.defineInRange("baseCapacity",32,1,1000);

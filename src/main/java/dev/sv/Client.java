@@ -111,6 +111,7 @@ public final class Client {
         loop=null; previousCue.clear();
     }
     static void reset(){
+        ActivationClip.stop();
         frame=EMPTY; current=List.of(); pulses.clear(); stop();
         profile=null; equipment.clear(); impacts.clear();
         scene=Minecraft.getInstance().level;
@@ -118,7 +119,8 @@ public final class Client {
     static void receive(Net.Frame next){
         if(scene!=Minecraft.getInstance().level)reset();
         if(next.state()!=frame.state()){
-            if(next.state()==1)play("start");
+            if(next.state()==1){play("start");ActivationClip.start();}
+            else ActivationClip.stop();
             if(frame.state()==1)play(next.state()==2?"overload":"stop");
             if((next.state()==0 && frame.state()>=2) || (next.state()==3 && frame.state()==2))play("ready");
         }
@@ -136,7 +138,8 @@ public final class Client {
             impacts.values().removeIf(until->until<=now);
             equipment.keySet().removeIf(id->mc.level.getPlayerByUUID(id)==null);
         }
-        if(++age>40 && frame!=EMPTY){frame=EMPTY;current=List.of();pulses.clear();stop();}
+        if(++age>40 && frame!=EMPTY){ActivationClip.stop();frame=EMPTY;current=List.of();pulses.clear();stop();}
+        if(!mc.player.isAlive() || mc.screen!=null)ActivationClip.stop();
         if(!mc.player.isAlive() && mc.screen instanceof CyberScreen)mc.setScreen(null);
         while(menu.consumeClick())if(mc.screen==null && mc.player.isAlive())action(Surgery.VIEW);
         current=frame.fields().isEmpty()?List.of():frame.fields().stream().map(f->
@@ -158,6 +161,7 @@ public final class Client {
         Visual.tick(frame.state()==1 || frame.shock()>0?Visual.strength:0,frame.heat(),frame.shock()>0 && frame.state()!=1);
     }
     @SubscribeEvent public static void render(RenderGuiEvent.Post e){
+        ActivationClip.draw(e.getGuiGraphics());
         NeuralHud.render(e.getGuiGraphics());
         var p=Minecraft.getInstance().player;
         if(p!=null && Sv.equipped(p) && !(Minecraft.getInstance().screen instanceof CyberScreen))Hud.render(e.getGuiGraphics(),frame.state(),frame.heat(),frame.remaining(),

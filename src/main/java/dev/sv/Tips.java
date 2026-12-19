@@ -24,7 +24,6 @@ public final class Tips {
         if(k.isUnbound() || Wheel.conflict(k)){
             if(k==EyeClient.mark || k==EyeClient.night)return EyeClient.toggle.getTranslatedKeyMessage().getString()+"…";
             if(k==ArmsClient.dash)return ArmsClient.toggle.getTranslatedKeyMessage().getString()+"…";
-            if(k==LegClient.key)return Wheel.other.getTranslatedKeyMessage().getString();
         }
         return k.getTranslatedKeyMessage().getString();
     }

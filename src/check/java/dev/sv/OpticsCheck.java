@@ -178,6 +178,7 @@ public class OpticsCheck {
                     var input=com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM;
                     EyeClient.mark.setKey(input.getOrCreate(77));
                     EyeClient.night.setKey(input.getOrCreate(78));
+                    check(LegClient.key.getDefaultKey().getValue()==90,"dedicated Z for legs");
                     LegClient.key.setKey(input.getOrCreate(90));
                     DeckClient.next.setKey(input.getOrCreate(72));
                     DeckClient.upload.setKey(input.getOrCreate(74));
@@ -229,12 +230,13 @@ public class OpticsCheck {
                     screen.onClose();
                 }
                 case 195 -> key();
+                case 209 -> {check(ActivationClip.playing(),"activation sequence");grab(mc,"activation");}
                 case 203 -> {mc.options.fov().set(30);mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);}
                 case 216 -> grab(mc,"spine");
                 case 221 -> {mc.options.fov().set(70);mc.options.setCameraType(CameraType.FIRST_PERSON);}
-                case 242 -> {check(f.state()==1 && f.heat()>.1,"active");key();}
+                case 242 -> {check(!ActivationClip.playing(),"activation ends");Settings.intro.set(false);check(f.state()==1 && f.heat()>.1,"active");key();}
                 case 255 -> {check(f.state()==3 && f.heat()>0,"warm");key();}
-                case 268 -> {check(f.state()==1 && f.heat()>.15 && f.remaining()<220,"restart");}
+                case 268 -> {check(!ActivationClip.playing(),"activation disabled");Settings.intro.set(true);check(f.state()==1 && f.heat()>.15 && f.remaining()<220,"restart");}
                 case 290 -> EchoCheck.run(mc);
                 case 291 -> {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -460,7 +462,8 @@ public class OpticsCheck {
                     click((CyberScreen)mc.screen,186,144);
                 }
                 case 1394 -> {grab(mc,"deckTree");mc.screen.onClose();}
-                case 1396 -> LegClient.key.setDown(true);
+                case 1395 -> KeyMapping.click(Wheel.other.getKey());
+                case 1396 -> {check(LegClient.held==0,"B independent from legs");LegClient.key.setDown(true);}
                 case 1418 -> {grab(mc,"charge");LegClient.key.setDown(false);}
                 case 1426 -> {
                     check(capturedTip,"expanded tooltip rendered");
