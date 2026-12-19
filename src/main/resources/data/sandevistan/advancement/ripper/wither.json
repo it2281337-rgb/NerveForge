@@ -1,0 +1,20 @@
+{
+  "parent": "sandevistan:ripper/build",
+  "display": {
+    "icon": {
+      "id": "sandevistan:berserk"
+    },
+    "title": {
+      "translate": "rp.adv.wither"
+    },
+    "description": {
+      "translate": "rp.adv.wither.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

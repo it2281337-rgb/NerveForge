@@ -30,7 +30,7 @@ final class Neural {
         double ratio=Chrome.load(p)/(double)Chrome.capacity(p);
         var item=Chrome.installed(p,slot);
         // Higher factory grades use better signal filtering, balanced by greater load.
-        double gain=amount*(.6+.55*ratio)*(d.getInt(WINDOW)>0?1.55:1)
+        double gain=Practice.stimulus(p,slot)*amount*(.6+.55*ratio)*(d.getInt(WINDOW)>0?1.55:1)
             *(Skill.COMPOSURE.owned(Progress.mask(p))?.78:1)*(item==null?1:1-.04*item.grade);
         d.putDouble(STRESS,Math.min(100,stress(p)+gain*Settings.stressGain.get()));
         d.putInt(WINDOW,60);
@@ -83,11 +83,11 @@ final class Neural {
         double excess=Math.max(0,ratio-1)*(Skill.OVERCLOCK.owned(skills)?.6:1);
         boolean busy=cycle.running || Berserk.active(p);
         double value=stress(p);
-        if(busy)value+=Settings.stressGain.get()*(.65+ratio)*(Skill.COMPOSURE.owned(skills)?.78:1);
+        if(busy)value+=Practice.stimulus(p,cycle.running?BodySlot.SPINE:BodySlot.BERSERK)*Settings.stressGain.get()*(.65+ratio)*(Skill.COMPOSURE.owned(skills)?.78:1);
         // Extreme builds can reach crisis even at rest.
         double floor=stressFloor(excess);
         if(value<floor)value=Math.min(floor,value+Math.min(6,3*excess)*Settings.stressGain.get());
-        else if(!busy && d.getInt(WINDOW)==0)value=Math.max(floor,value-Settings.relief.get()*(Skill.DETOX.owned(skills)?1.5:1));
+        else if(!busy && d.getInt(WINDOW)==0)value=Math.max(floor,value-Settings.relief.get()*Practice.recovery(p)*(Skill.DETOX.owned(skills)?1.5:1));
         value=Math.clamp(value,0,100);
         if(value!=stress(p))d.putDouble(STRESS,value);
         int severity=stage(ratio,value);

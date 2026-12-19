@@ -88,6 +88,7 @@ public final class Tips {
         if(spec!=null && !lines.isEmpty() && !event.getItemStack().has(net.minecraft.core.component.DataComponents.CUSTOM_NAME))
             lines.set(0,lines.getFirst().copy().withColor(spec.color()&0xffffff));
         append(event.getItemStack().getItem(),lines,Screen.hasShiftDown());
+        PracticeScreen.details(event.getItemStack(),lines);
     }
 
     static void append(Item item,List<Component> out,boolean expanded){

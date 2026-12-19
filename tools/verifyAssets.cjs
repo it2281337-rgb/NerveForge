@@ -6,8 +6,8 @@ assert.deepEqual(Object.keys(ru).sort(),Object.keys(en).sort());
 console.log('Language keys RU/EN',Object.keys(ru).length);
 let total=0;
 const network=Object.keys(require('./network.cjs'));
-for(const name of ['signal_jacket','riot_jacket','smoke_shades','eyes','implant','blades','springs','runners','wire','deck',...Object.keys(require('./implantRecipes.cjs')),...network]){
- const loc=(name==='network_node'?'block/':'item/')+name;
+for(const name of ['medical_terminal','upgrade_station','blueprint','alloy','signal_jacket','riot_jacket','smoke_shades','eyes','implant','blades','springs','runners','wire','deck',...Object.keys(require('./implantRecipes.cjs')),...network]){
+ const loc=(['network_node','upgrade_station','medical_terminal'].includes(name)?'block/':'item/')+name;
  let m=json(path+'models/'+loc+'.json'),bb=json('blockbench/'+(['signal_jacket','riot_jacket','smoke_shades'].includes(name)?'street/':'')+name+'.bbmodel');
  assert.equal(bb.elements.length,m.elements.length);
  assert.equal(bb.meta.model_format,'java_block');

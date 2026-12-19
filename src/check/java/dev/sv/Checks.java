@@ -10,6 +10,39 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public class Checks {
     @GameTest(template="room")
+    public static void ripper(GameTestHelper h){
+        var level=h.getLevel();
+        var pools=level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL);
+        for(String style:new String[]{"plains","desert","savanna","taiga","snowy"}){
+            String path="village/"+style+"/";
+            var houses=pools.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(path+"houses"));
+            var clinics=pools.get(Sv.id(path+"clinics"));
+            h.assertTrue(clinics.size()>0 && ((dev.sv.mixin.VillagePoolAccess)houses).sv$weights()
+                .containsAll(((dev.sv.mixin.VillagePoolAccess)clinics).sv$weights()),"pool "+style);
+            h.assertTrue(level.getStructureManager().get(Sv.id(path+"clinic")).isPresent(),"template "+style);
+        }
+        var state=Ripper.TERMINAL.get().defaultBlockState();
+        h.assertTrue(net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state).orElseThrow().is(Ripper.POI.getKey()),"terminal POI");
+        var doc=h.spawn(EntityType.VILLAGER,1,1,1);
+        doc.setVillagerData(doc.getVillagerData().setProfession(Ripper.JOB.get()));
+        h.assertTrue(Ripper.doctor(doc) && doc.getOffers().size()==2,"ripper offers");
+        var sample=doc.getOffers().getFirst();
+        sample.setToOutOfStock();
+        doc.restock();
+        h.assertTrue(!sample.isOutOfStock(),"vanilla restock");
+        for(int rank=2;rank<=5;rank++){
+            var vendor=h.spawn(EntityType.VILLAGER,2,1,1);
+            vendor.setVillagerData(vendor.getVillagerData().setProfession(Ripper.JOB.get()).setLevel(rank));
+            h.assertTrue(vendor.getOffers().size()==2,"career "+rank);
+            for(var offer:vendor.getOffers()){
+                var spec=Chrome.of(offer.getResult().getItem());
+                h.assertTrue(spec==null || spec.grade<4,"no direct legendary sale");
+                h.assertTrue(!offer.getCostB().isEmpty(),"protected secondary cost");
+            }
+        }
+        h.succeed();
+    }
+    @GameTest(template="room")
     public static void field(GameTestHelper h) {
         Cycle c=new Cycle();
         Stats base=Stats.of(java.util.Set.of());

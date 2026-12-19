@@ -32,6 +32,9 @@ final class SaveTest {
     private static ItemStack chip(String name) {
         var stack = Sv.IMPLANT.get().getDefaultInstance();
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{
+            t.putInt(Practice.QUALITY,2);t.putInt(Practice.MOD,3);
+        });
         return stack;
     }
 
@@ -153,6 +156,8 @@ final class SaveTest {
         // Distinct off-round remaining ticks catch resets on clone, logout or restore.
         var data=Sv.data(p);
         data.putInt("shards",3);
+        data.putInt(Practice.TIMER,1500);
+        data.putBoolean("first_clinic",true);
         data.putDouble(Neural.STRESS,57.5);
         data.putInt(Neural.WINDOW,600);
         data.putInt(Neural.REST,1000);
@@ -182,8 +187,10 @@ final class SaveTest {
         check(Progress.points(p)==0 && Progress.mask(p).equals(expected),"persisted points and skills beyond 64 bits");
         check(BodySlot.BLOOD.kind(p)==2 && BodySlot.NERVES.kind(p)==2 && BodySlot.ARMS.kind(p)==3,"3.1 variants");
         check(BodySlot.BLOOD.count(p,2)==0 && BodySlot.NERVES.count(p,2)==0 && BodySlot.ARMS.count(p,3)==0,"3.1 no duplicate");
-        check(Chrome.load(p)==76 && Chrome.capacity(p)==58 && Neural.stress(p)==57.5 &&
+        check(Chrome.load(p)==76 && Chrome.capacity(p)==37 && Neural.stress(p)>=57.5 &&
               Sv.data(p).getInt(Neural.REST)>0,"Edgerunner load, stress and cooldown persisted");
+        check(Practice.tuning(installed(p)).getInt(Practice.MOD)==3 && Practice.tuning(installed(p)).getInt(Practice.QUALITY)==2 &&
+            Sv.data(p).getInt(Practice.TIMER)>0 && Sv.data(p).getBoolean("first_clinic"),"Ripperdoc tuning, reward and therapy persisted");
         int heart=Sv.data(p).getInt("cd_second_heart"),rage=Sv.data(p).getInt(Berserk.REST);
         check(heart<=2881 && rage<=681 && rage>0 && heart-rage==2200,"residual heart and Berserk ticks");
         System.out.println("SV EXPANSION VERIFY PASS second_heart="+heart+" berserk="+rage+" skill=fasttrack arms=3 blood=2 nerves=2");

@@ -344,5 +344,26 @@
       "sandevistan:air_dash_1",
       "sandevistan:air_dash_2"
     ]
+  },
+  "ripper_work": {
+    "subtitle": "subtitles.sandevistan.ripper_work",
+    "sounds": [
+      "sandevistan:ripper_work",
+      "sandevistan:ripper_work_1"
+    ]
+  },
+  "ripper_scan": {
+    "subtitle": "subtitles.sandevistan.ripper_scan",
+    "sounds": [
+      "sandevistan:ripper_scan",
+      "sandevistan:ripper_scan_1"
+    ]
+  },
+  "ripper_forge": {
+    "subtitle": "subtitles.sandevistan.ripper_forge",
+    "sounds": [
+      "sandevistan:ripper_forge",
+      "sandevistan:ripper_forge_1"
+    ]
   }
 }

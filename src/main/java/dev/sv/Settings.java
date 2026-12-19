@@ -42,5 +42,9 @@ final class Settings {
     static final DoubleValue legDashSpeed=s.defineInRange("legDashSpeed",1.65,.5,2.4),
         secondJump=s.defineInRange("secondJumpVelocity",.48,.3,.85);
     static final boolean combat=CombatConfig.configure(s);
+    static final IntValue serviceCooldown=s.defineInRange("therapyCooldownTicks",2400,200,72000);
+    static final DoubleValue discovery=s.defineInRange("discoveryXpMultiplier",1.0,0.0,10.0);
+    static final IntValue serviceFee=s.defineInRange("medicalFee",6,1,16);
+    static final BooleanValue operationAnimation=c.define("surgeryAnimation",true);
     static final ModConfigSpec SERVER=s.build(), CLIENT=c.build();
 }

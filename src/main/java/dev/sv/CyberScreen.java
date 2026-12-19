@@ -325,7 +325,7 @@ public final class CyberScreen extends Screen {
                 c.box(90+(int)(Math.cos(angle)*39),182+(int)(Math.sin(angle)*5),4,1,alpha(AQUA,i%4==0?200:72));
             }
             // The local preview reclines on the two actual block models. No world teleport.
-            float t=lastOperation==0 ? 1f : Mth.clamp((now-lastOperation)/1350f,0f,1f);
+            float t=!Settings.operationAnimation.get() || lastOperation==0 ? 1f : Mth.clamp((now-lastOperation)/1350f,0f,1f);
             float bed=Mth.clamp(Math.min(t,1-t)*4,0f,1f);
             bed=bed*bed*(3-2*bed);
             if(bed>.01f){
@@ -345,9 +345,23 @@ public final class CyberScreen extends Screen {
             renderSkin(c.g);
             pose.popPose();
             c.g.pose().pushPose(); c.g.pose().translate(0,0,145);
+            if(bed>.01f){
+                int dx=(int)(14*Math.sin(t*12));
+                for(int sign:new int[]{-1,1}){
+                    int mount=102+sign*56;
+                    int tool=102+sign*27+dx;
+                    int tip=88+(int)(bed*(24+5*Math.sin(t*21+sign)));
+                    c.box(mount-3,88,7,18,0xff556576);
+                    c.box(Math.min(tool,mount),91,Math.abs(mount-tool)+2,5,0xff9aaabd);
+                    c.box(tool-2,91,5,tip-89,0xff535865);
+                    c.box(tool-3,tip,7,3,AQUA);
+                    c.box(tool,tip+3,1,8,0x9935fff5);
+                }
+                c.text("SYS  "+metric("load")+" / "+metric("capacity")+"    "+metric("stress")+"%",46,164,113,AQUA);
+            }
             // Fade the sweep at both edges instead of flashing across the preview on wrap.
             long elapsed=now-lastOperation;
-            boolean surgery=lastOperation!=0 && elapsed>=0 && elapsed<1350;
+            boolean surgery=Settings.operationAnimation.get() && lastOperation!=0 && elapsed>=0 && elapsed<1350;
             int y=60+(int)(surgery?123*elapsed/1350:now%4300*123/4300);
             c.g.fillGradient(40,y-19,142,y,0x0038ece8,surgery?0x8856ffe9:0x1838ece8);
             int edge=Mth.clamp(Math.min(y-60,183-y),0,12);

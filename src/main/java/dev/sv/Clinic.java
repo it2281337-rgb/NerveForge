@@ -23,7 +23,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.*;
 
 public final class Clinic {
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("sandevistan");
+    static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("sandevistan");
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "sandevistan");
 
@@ -57,6 +57,7 @@ public final class Clinic {
                     for(var item:java.util.List.of(Sv.DECK,Sv.BLADES,Sv.WIRE,Sv.SPRINGS,Sv.RUNNERS,Sv.GORILLA_ARMS,Sv.BERSERK,Sv.BIOMONITOR,Sv.SECOND_HEART,Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO,Sv.TITANIUM_BONES,Sv.SELF_ICE,Sv.KERENZIKOV,Sv.SERVO))out.accept(item.get());
                     out.accept(COUCH_ITEM.get());
                     out.accept(NODE_ITEM.get());
+                    Ripper.catalog(out);
                     for(int i=2;i<=5;i++)out.accept(BodySlot.DECK.item(i));
                     Sv.CHIPS.forEach(chip->out.accept(chip.get()));
                     out.accept(CIRCUIT.get());

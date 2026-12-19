@@ -1,0 +1,20 @@
+{
+  "parent": "sandevistan:ripper/start",
+  "display": {
+    "icon": {
+      "id": "sandevistan:capacity_shard"
+    },
+    "title": {
+      "translate": "rp.adv.memorial"
+    },
+    "description": {
+      "translate": "rp.adv.memorial.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

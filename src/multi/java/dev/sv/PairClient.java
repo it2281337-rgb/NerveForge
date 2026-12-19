@@ -65,6 +65,11 @@ public class PairClient {
         }
         if("tech".equals(System.getProperty("pair.mode")) && Client.profile!=null){
             var p=Client.profile;
+            if(host && mc.screen instanceof PracticeScreen lab && !has("labClick")){
+                float scale=Math.min(lab.width/424f,lab.height/236f);
+                if(lab.mouseClicked(lab.width/2+160*scale,lab.height/2+94*scale,0))send("labClick");
+            }
+            if(host && mc.player!=null && Practice.tuning(mc.player.getMainHandItem()).getInt(Practice.QUALITY)==1 && !has("upgradeSynced"))send("upgradeSynced");
             if(host && p.deck() && p.arms()==1 && p.legs()==1 && !has("techProfile"))send("techProfile");
             if(host && p.deck() && p.arms()==2 && p.legs()==2 && !has("techWire"))send("techWire");
             if(host && Skill.MOMENTUM.owned(p.mask()) && Skill.SIPHON.owned(p.mask())

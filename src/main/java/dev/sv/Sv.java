@@ -59,9 +59,10 @@ public final class Sv {
     static final Map<String,DeferredHolder<SoundEvent,SoundEvent>> sounds=new HashMap<>();
     public Sv(IEventBus bus,ModContainer container){
         for(String name:List.of("start","stop","hum","warn","overload","ready","eyes_on","eyes_off","scan","extend","retract","slash","wire","dash","spring","land","shockwave","link_open","link_close","select","unlock","denied","berserk","knuckle","quake",
-                "wire_on","wire_off","grip_on","grip_off","hack","cut","rage_end","boost","bio","heart","ice","ker","camo","camo_off","lure","night","mark","zoom","rearmed","charge","hack_done","hack_fail","deck_open","deck_close","air_dash","double_jump"))
+                "wire_on","wire_off","grip_on","grip_off","hack","cut","rage_end","boost","bio","heart","ice","ker","camo","camo_off","lure","night","mark","zoom","rearmed","charge","hack_done","hack_fail","deck_open","deck_close","air_dash","double_jump","ripper_work","ripper_scan","ripper_forge"))
             sounds.put(name,AUDIO.register(name,()->SoundEvent.createVariableRangeEvent(id(name))));
         Physiology.register(container);
+        Ripper.register(bus);
         Clinic.register(bus);
         Memorial.register(bus);
         ITEMS.register(bus); AUDIO.register(bus);
@@ -104,6 +105,7 @@ public final class Sv {
         final Legs legs=new Legs();
         Net.Appearance lastGear;
         final Surgery menu=new Surgery();
+        final Practice practice=new Practice();
         long last=-100;
         final Scan.Focus focus=new Scan.Focus();
         boolean scanning;
@@ -186,6 +188,7 @@ public final class Sv {
                 if(jam==1 || jam%5==0)u.menu.sync(p,false,false);
             }
 
+            Practice.tick(p);
             Neural.tick(p,c);
             u.phys.tick(p);
             if(!c.running && c.left==0 && c.lock==0 && c.shock==0 && c.recovery==0)continue;

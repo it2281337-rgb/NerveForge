@@ -1,0 +1,15 @@
+{
+  "name": "sandevistan:village/desert/clinics",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "sandevistan:village/desert/clinic",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

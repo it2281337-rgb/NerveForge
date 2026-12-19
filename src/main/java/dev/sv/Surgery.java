@@ -34,6 +34,7 @@ final class Surgery {
         u.menu.begin(p,pos.immutable());
     }
     private void begin(ServerPlayer p,BlockPos pos) {
+        Sv.user(p).practice.close();
         viewing=true;
         couch=pos;
         revision=openedAt=ids.incrementAndGet();
@@ -63,7 +64,7 @@ final class Surgery {
             return;
         }
         if(request.revision()!=menu.revision)return;
-        if(!canReach(p,menu.couch)){
+        if(!canReach(p,menu.couch) || p.isSleeping() || p.isPassenger()){
             menu.couch=null;
             menu.sync(p,false,false);
             return;
@@ -96,6 +97,7 @@ final class Surgery {
         // A successful operation consumes its revision, including identical swaps.
         menu.revision=ids.incrementAndGet();
         menu.sync(p,false,true);
+        Ripper.awardBuild(p);
         var pos=menu.couch;
         var level=p.serverLevel();
         level.playSound(null,pos,op>=0?Sv.sounds.get("unlock").get():Clinic.INSTALL.get(),SoundSource.BLOCKS,.84f,1f);

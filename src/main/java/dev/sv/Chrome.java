@@ -54,7 +54,7 @@ enum Chrome {
         var ids=Progress.mask(p);
         // Keep existing servers' baseCapacity tuning, including pre-update TOMLs.
         int base=Math.max(1,Settings.baseLoad.get()*3/4);
-        return base+Math.min(60,Progress.level(p))*2/5+shards(p)
+        return base+Practice.reserve(p)+Math.min(60,Progress.level(p))*2/5+shards(p)
             +(Skill.HEADROOM.owned(ids)?12:0)+(Skill.CONDITIONING.owned(ids)?16:0)
             +(Skill.INTEGRATION.owned(ids)?20:0)+(Skill.SYMBIOSIS.owned(ids)?24:0);
     }

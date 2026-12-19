@@ -1,0 +1,20 @@
+{
+  "parent": "sandevistan:ripper/start",
+  "display": {
+    "icon": {
+      "id": "sandevistan:implant"
+    },
+    "title": {
+      "translate": "rp.adv.craft"
+    },
+    "description": {
+      "translate": "rp.adv.craft.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

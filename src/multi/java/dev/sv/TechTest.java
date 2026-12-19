@@ -229,7 +229,7 @@ final class TechTest {
                 deck.request(a);
             }
             case 347 -> {
-                expect(deck.locked()==one,"soft deck acquisition");
+                expect(deck.locked()==one,"soft deck acquisition, load="+Chrome.load(a)+" stress="+Neural.stress(a)+" offline="+Neural.offline(a,BodySlot.DECK)+" ram="+deck.ram(a)+" position="+a.position());
                 one.teleportTo(1.18,80,4.5);
                 two.teleportTo(.5,80,3);
                 decoyHealth=two.getHealth();
@@ -324,6 +324,24 @@ final class TechTest {
             }
             case 637 -> {
                 expect(a.getY()>83,"client responded to second jump");
+                a.teleportTo(level,.5,80,.5,0,0);
+            }
+            case 648 -> {
+                BlockPos bench=new BlockPos(-1,80,2);
+                level.setBlock(bench,Ripper.STATION.get().defaultBlockState(),3);
+                a.getInventory().clearContent();
+                a.getInventory().setItem(a.getInventory().selected,Sv.BLADES.get().getDefaultInstance());
+                a.getInventory().setItem(12,new net.minecraft.world.item.ItemStack(Ripper.ALLOY.get(),4));
+                a.getInventory().setItem(13,new net.minecraft.world.item.ItemStack(Clinic.PROCESSOR.get(),2));
+                a.inventoryMenu.broadcastChanges();
+                u.practice.open(a,bench,null);
+                var stolen=new Practice.Order(u.practice.revision(),0);
+                Sv.user(b).practice.order(b,stolen);
+                expect(Practice.tuning(a.getMainHandItem()).getInt(Practice.QUALITY)==0,"other player cannot use session");
+            }
+            case 696 -> {
+                expect(Practice.tuning(a.getMainHandItem()).getInt(Practice.QUALITY)==1 && a.getInventory().countItem(Ripper.ALLOY.get())==2,"remote upgrade exact payment");
+                expect(has("upgradeSynced"),"upgraded item synced");
                 System.out.println("SV TECH PASS");
                 send("finish");
             }

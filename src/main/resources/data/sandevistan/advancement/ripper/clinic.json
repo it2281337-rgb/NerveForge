@@ -1,0 +1,20 @@
+{
+  "parent": "sandevistan:ripper/start",
+  "display": {
+    "icon": {
+      "id": "sandevistan:medical_terminal"
+    },
+    "title": {
+      "translate": "rp.adv.clinic"
+    },
+    "description": {
+      "translate": "rp.adv.clinic.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

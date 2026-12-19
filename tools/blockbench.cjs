@@ -5,6 +5,11 @@ async function run(){
  if(!page)throw Error('Blockbench 5.2 not found');
  const ws=new WebSocket(page.webSocketDebuggerUrl);
  let code=process.argv[2]==='export'?fs.readFileSync('tools/export.bb.js','utf8'):'[Blockbench.version, Object.keys(Codecs), typeof newProject,typeof Cube,typeof Group,typeof Texture,typeof Formats.java_block, ModelProject.all.length]';
+ if(process.argv[3]==='ripper'){
+   code=code.replace(/for\(const name of \[.*?\]\)/,"for(const name of ['medical_terminal','upgrade_station','blueprint','alloy'])")
+     .replace("folder:'item'","folder:['blueprint','alloy'].includes(name)?'item':'block'")
+     .replace(/ if\(name==='implant'\)[\s\S]*? await new Promise/,fs.readFileSync('tools/ripper.bb.js','utf8')+' await new Promise');
+ }
  if(process.argv[3]==='network'){
    const specs=require('./network.cjs');
    code=code.replace(/for\(const name of \[.*?\]\)/,'for(const [name,spec] of Object.entries('+JSON.stringify(specs)+'))')
@@ -35,7 +40,7 @@ async function run(){
  for(let {name,project,model,png} of data){
   let base='src/main/resources/assets/sandevistan/';
   fs.writeFileSync("blockbench/"+name+".bbmodel",project);
-  const folder=name==='network_node'?'block/':'item/';
+  const folder=['network_node','medical_terminal','upgrade_station'].includes(name)?'block/':'item/';
   if(folder==='block/'){
    delete model.format_version;
    model.parent='minecraft:block/block';

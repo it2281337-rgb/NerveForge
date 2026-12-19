@@ -66,14 +66,14 @@ public class OpticsCheck {
                 check(event!=null && event.getWeight()>0,"registered sound "+key);
             }
         }
-        if(t==2132){
+        if(t==2264){
             check(hum!=null && !manager.isActive(hum),"no Sandevistan loop after shutdown");
             System.out.println("SV audio from gameplay "+heard);
             audition.removeAll(heard);
             System.out.println("SV isolated audio "+audition);
         }
-        if(t<2132 || t%12!=8)return;
-        int n=(t-2132)/12;
+        if(t<2264 || t%12!=8)return;
+        int n=(t-2264)/12;
         if(n<audition.size()){
             String key=audition.get(n);
             var p=mc.player;
@@ -164,7 +164,7 @@ public class OpticsCheck {
     @SubscribeEvent public static void onFrame(ClientTickEvent.Post e) {
         Minecraft mc=Minecraft.getInstance();
         if(started){
-            if(++timeout>(audioTest?3000:2250)){System.out.println("SV TIMEOUT");mc.stop();return;}
+            if(++timeout>(audioTest?3000:2600)){System.out.println("SV TIMEOUT");mc.stop();return;}
             if(mc.player==null || mc.level==null || mc.getSingleplayerServer()==null)return;
             if(t==0 && mc.screen!=null)return;
             var server=mc.getSingleplayerServer();
@@ -172,6 +172,23 @@ public class OpticsCheck {
             // Wait for the initial teleport, XP award and terrain before timing GUI input.
             if(t==6 && (mc.player.totalExperience!=1987 || mc.screen!=null ||
                 mc.level.getBlockState(pos).getBlock()!=Clinic.COUCH.get()))return;
+            if(t==6 && Boolean.getBoolean("sv.ripperOnly") && !audioTest){
+                server.submit(()->{
+                    var who=server.getPlayerList().getPlayer(id);
+                    var l=who.serverLevel();
+                    for(int x=20;x<=30;x++)for(int z=-12;z<=12;z++)
+                        l.setBlock(new net.minecraft.core.BlockPos(x,119,z),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),2);
+                    who.teleportTo(l,25.5,120,.5,0,0);
+                    var d=Sv.data(who);
+                    for(var item:new net.minecraft.world.item.Item[]{Sv.EYES.get(),Sv.SPRINGS.get(),Sv.BIOMONITOR.get()}){
+                        for(var slot:BodySlot.values())for(int k=1;k<=slot.size();k++)
+                            if(slot.item(k)==item)d.put("slot_"+slot.id(),item.getDefaultInstance().save(who.registryAccess()));
+                    }
+                    Progress.buy(who,Skill.HEADROOM);
+                    Sv.user(who).menu.sync(who,false,false);
+                }).join();
+                t=2112;
+            }
             t++;
             if(audioTest)audio(mc);
             record(mc);
@@ -858,7 +875,29 @@ public class OpticsCheck {
                         check(Sv.user(who).legs.move(who,Legs.DASH_BASE+4),"ground dash after recovery");
                     }).join();
                 }
-                case 2132 -> {
+                case 2128 -> {
+                    mc.player.getInventory().selected=0;
+                    server.submit(()->RipperCheck.station(server.getPlayerList().getPlayer(id))).join();
+                }
+                case 2145 -> {
+                    check(mc.screen instanceof PracticeScreen,"upgrade panel");
+                    grab(mc,"lab");mc.screen.onClose();
+                }
+                case 2151 -> server.submit(()->RipperCheck.doctor(server.getPlayerList().getPlayer(id))).join();
+                case 2171 -> {
+                    check(mc.screen instanceof PracticeScreen,"doctor panel");
+                    grab(mc,"ripper");mc.screen.onClose();
+                }
+                case 2184 -> grab(mc,"terminal");
+                case 2194 -> server.submit(()->RipperCheck.recycle(server.getPlayerList().getPlayer(id))).join();
+                case 2205 -> {if(mc.screen!=null)mc.screen.onClose();}
+                case 2210 -> {
+                    mc.options.hideGui=true;
+                    server.submit(()->RipperCheck.visit(server.getPlayerList().getPlayer(id))).join();
+                }
+                case 2240 -> grab(mc,"clinic34");
+                case 2252 -> mc.options.hideGui=false;
+                case 2264 -> {
                     if(audioTest)return;
                     System.out.println("SV INTEGRATED PASS");
                     mc.stop();

@@ -1,0 +1,20 @@
+{
+  "parent": "sandevistan:ripper/craft",
+  "display": {
+    "icon": {
+      "id": "sandevistan:upgrade_station"
+    },
+    "title": {
+      "translate": "rp.adv.upgrade"
+    },
+    "description": {
+      "translate": "rp.adv.upgrade.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

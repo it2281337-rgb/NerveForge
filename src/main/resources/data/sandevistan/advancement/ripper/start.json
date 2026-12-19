@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "sandevistan:circuit"
+    },
+    "title": {
+      "translate": "rp.adv.start"
+    },
+    "description": {
+      "translate": "rp.adv.start.desc"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/block/deepslate_tiles.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

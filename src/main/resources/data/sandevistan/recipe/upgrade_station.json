@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "APA",
+    "SCS",
+    "IBI"
+  ],
+  "key": {
+    "P": {
+      "item": "sandevistan:processor"
+    },
+    "A": {
+      "item": "sandevistan:alloy"
+    },
+    "S": {
+      "item": "sandevistan:servo"
+    },
+    "C": {
+      "item": "minecraft:crafting_table"
+    },
+    "B": {
+      "item": "minecraft:blast_furnace"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "sandevistan:upgrade_station",
+    "count": 1
+  }
+}
