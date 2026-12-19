@@ -295,6 +295,14 @@ final class TechTest {
                 expect(level.getBlockState(gate.below()).getValue(BlockStateProperties.OPEN),"restored door");
                 Surgery.open(a,bed);
                 Progress.addPoints(a,10);
+                Progress.addPoints(a,30);
+                int budget=Progress.points(a);
+                expect(Chrome.capacity(a)==48,"untrained late game tolerance");
+                act(a,Skill.SYMBIOSIS.ordinal());
+                expect(Progress.points(a)==budget,"missing adaptation prerequisites");
+                for(var skill:Skill.values())if(skill.slot()==BodySlot.EDGE)act(a,skill.ordinal());
+                act(a,Skill.SYMBIOSIS.ordinal());
+                expect(Chrome.capacity(a)==120 && Progress.points(a)==budget-30,"clinic adaptation and duplicate protection");
                 act(a,Skill.AIR_DASH.ordinal());
                 expect(Skill.AIR_DASH.owned(Progress.mask(a)),"dash learned at clinic");
                 expect(!u.legs.move(a,Legs.DASH_BASE+8),"bad direction rejected");

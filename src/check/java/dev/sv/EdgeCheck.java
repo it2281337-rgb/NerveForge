@@ -15,11 +15,11 @@ final class EdgeCheck {
             p.getPersistentData().put(Sv.DATA,d);
             for(var slot:BodySlot.values())for(int k=1;k<=slot.size();k++)
                 test(Chrome.cost(slot,k)>0,"capacity cost "+slot.id()+" "+k);
-            test(Chrome.capacity(p)==32 && Chrome.limit(p)==48,"base capacity");
+            test(Chrome.capacity(p)==24 && Chrome.limit(p)==48,"base capacity");
             d.putInt("level",60);
-            test(Chrome.capacity(p)==152,"level 60");
+            test(Chrome.capacity(p)==48,"level 60");
             d.putInt("level",125);
-            test(Chrome.capacity(p)==152,"level 125");
+            test(Chrome.capacity(p)==48,"level 125");
             d.putInt("level",0);
             d.put("slot_blood",Sv.SECOND_HEART.get().getDefaultInstance().save(p.registryAccess()));
             test(!Chrome.accepts(p,BodySlot.SPINE,6) && Chrome.accepts(p,BodySlot.SPINE,3),"capacity refusal");
@@ -43,19 +43,38 @@ final class EdgeCheck {
             d.putInt(Neural.WINDOW,0);
             d.putDouble(Neural.STRESS,67);
             d.remove("slot_blood");
+            d.putInt("level",60);
             int ticks=p.tickCount;
             try{p.tickCount=100;Neural.tick(p,cycle);}finally{p.tickCount=ticks;}
             test(Neural.stress(p)<67,"idle recovery");
             Progress.write(d,java.util.Set.of("headroom","endurance"));
-            test(Chrome.capacity(p)==44 && Chrome.stats(p).duration()>stats.duration(),"shared spine skills and capacity");
-            d.putInt("level",15);
-            d.putInt("points",19);
+            test(Chrome.capacity(p)==60 && Chrome.stats(p).duration()>stats.duration(),"shared spine skills and capacity");
+            d.putInt("level",60);
+            d.putInt("points",30);
             Progress.write(d,java.util.Set.of());
-            for(var skill:new Skill[]{Skill.HEADROOM,Skill.OVERCLOCK,Skill.SHIELDING,Skill.COMPOSURE,Skill.DETOX,Skill.EDGERUNNER}){
+            for(var skill:new Skill[]{Skill.HEADROOM,Skill.OVERCLOCK,Skill.SHIELDING,Skill.COMPOSURE,Skill.DETOX,Skill.EDGERUNNER,Skill.CONDITIONING,Skill.INTEGRATION,Skill.SYMBIOSIS}){
                 test(Progress.buy(p,skill) && !Progress.buy(p,skill),"unique purchase "+skill.id());
             }
-            test(Progress.points(p)==0,"branch point budget");
-            test(Neural.stressFloor(.25)==45 && Neural.stressFloor(.5)==90,"progressive overload floor");
+            test(Progress.points(p)==0 && Chrome.capacity(p)==120,"branch point budget");
+            d.putInt("shards",10);
+            for(var slot:new BodySlot[]{BodySlot.SPINE,BodySlot.EYES,BodySlot.ARMS,BodySlot.LEGS,
+                    BodySlot.BLOOD,BodySlot.SKIN,BodySlot.SKELETON,BodySlot.NERVES}){
+                int best=1;
+                for(int k=2;k<=slot.size();k++)if(Chrome.cost(slot,k)>Chrome.cost(slot,best))best=k;
+                d.put("slot_"+slot.id(),slot.item(best).getDefaultInstance().save(p.registryAccess()));
+            }
+            test(Chrome.load(p)==135 && Chrome.capacity(p)==140,"fully trained maximum build");
+            Progress.write(d,java.util.Set.of());
+            d.putInt("level",999);
+            test(Chrome.capacity(p)==68 && Chrome.limit(p)>=135,"level and shards cannot bypass training");
+            test(!Skill.SYMBIOSIS.canBuy(java.util.Set.of("integration","detox"),19,100) &&
+                !Skill.SYMBIOSIS.canBuy(java.util.Set.of("integration","detox"),20,4),"symbiosis gates");
+            d.putDouble(Neural.STRESS,0);
+            try{
+                for(int i=1;i<=32;i++){p.tickCount=i*10;Neural.tick(p,cycle);}
+                test(Neural.stage(Chrome.load(p)/(double)Chrome.capacity(p),Neural.stress(p))==3,"idle overload forces psychosis");
+            }finally{p.tickCount=ticks;}
+            test(Neural.stressFloor(.25)==60 && Neural.stressFloor(.5)==95,"progressive overload floor");
             test(Neural.overloadTier(1)==0 && Neural.overloadTier(1.3)==3 && Neural.overloadTier(1.5)==5,"damage tiers");
         }finally{p.getPersistentData().put(Sv.DATA,old);}
     }

@@ -44,7 +44,7 @@ final class Neural {
         return Math.clamp((int)Math.floor((ratio-1)*10+1e-6),0,5);
     }
     static double stressFloor(double excess){
-        return Math.min(95,excess*180);
+        return Math.min(95,excess*240);
     }
     static void consequences(ServerPlayer p,int severity,int tier){
         var data=Sv.data(p);
@@ -86,7 +86,7 @@ final class Neural {
         if(busy)value+=Settings.stressGain.get()*(.65+ratio)*(Skill.COMPOSURE.owned(skills)?.78:1);
         // Extreme builds can reach crisis even at rest.
         double floor=stressFloor(excess);
-        if(value<floor)value=Math.min(floor,value+2*excess*Settings.stressGain.get());
+        if(value<floor)value=Math.min(floor,value+Math.min(6,3*excess)*Settings.stressGain.get());
         else if(!busy && d.getInt(WINDOW)==0)value=Math.max(floor,value-Settings.relief.get()*(Skill.DETOX.owned(skills)?1.5:1));
         value=Math.clamp(value,0,100);
         if(value!=stress(p))d.putDouble(STRESS,value);

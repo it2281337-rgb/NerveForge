@@ -47,12 +47,23 @@ enum Chrome {
         }
         return sum;
     }
+    private static int shards(Player p){
+        return Math.clamp(Sv.data(p).getInt("shards"),0,10)*2;
+    }
     static int capacity(Player p){
         var ids=Progress.mask(p);
-        return Settings.baseLoad.get()+Math.min(60,Progress.level(p))*2+
-            Math.clamp(Sv.data(p).getInt("shards"),0,10)*2+(Skill.HEADROOM.owned(ids)?12:0);
+        // Keep existing servers' baseCapacity tuning, including pre-update TOMLs.
+        int base=Math.max(1,Settings.baseLoad.get()*3/4);
+        return base+Math.min(60,Progress.level(p))*2/5+shards(p)
+            +(Skill.HEADROOM.owned(ids)?12:0)+(Skill.CONDITIONING.owned(ids)?16:0)
+            +(Skill.INTEGRATION.owned(ids)?20:0)+(Skill.SYMBIOSIS.owned(ids)?24:0);
     }
-    static int limit(Player p){return (int)Math.floor(capacity(p)*Settings.maxLoad.get());}
+    static int limit(Player p){
+        // Keep the old surgery budget independent of physiological tolerance.
+        int budget=Settings.baseLoad.get()+Math.min(60,Progress.level(p))*2+shards(p)
+            +(Skill.HEADROOM.owned(Progress.mask(p))?12:0);
+        return (int)Math.floor(Math.max(budget,capacity(p))*Settings.maxLoad.get());
+    }
     static boolean accepts(ServerPlayer p,BodySlot slot,int kind){
         int before=load(p);
         int after=before-cost(slot,slot.kind(p))+cost(slot,kind);

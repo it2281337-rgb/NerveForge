@@ -79,13 +79,16 @@ enum Skill {
     PERIMETER("perimeter", BodySlot.NERVES, 2, 2, 5, "footwork"),
     FASTTRACK("fasttrack", BodySlot.NERVES, 2, 3, 9, "perimeter"),
     HEADROOM("headroom",BodySlot.EDGE,0,2,3),
-    OVERCLOCK("overclock",BodySlot.EDGE,0,3,7,"headroom"),
-    SHIELDING("shielding",BodySlot.EDGE,0,4,12,"overclock"),
+    OVERCLOCK("overclock",BodySlot.EDGE,0,3,8,"headroom"),
+    SHIELDING("shielding",BodySlot.EDGE,0,4,14,"overclock"),
     COMPOSURE("composure",BodySlot.EDGE,0,2,3),
-    DETOX("detox",BodySlot.EDGE,0,3,7,"composure"),
-    EDGERUNNER("edgerunner",BodySlot.EDGE,0,5,15,"detox","overclock"),
+    DETOX("detox",BodySlot.EDGE,0,3,8,"composure"),
+    EDGERUNNER("edgerunner",BodySlot.EDGE,0,5,18,"detox","overclock"),
     DOUBLE_JUMP("double_jump",BodySlot.LEGS,1,3,8,"spring"),
-    AIR_DASH("air_dash",BodySlot.LEGS,2,3,8,"parkour");
+    AIR_DASH("air_dash",BodySlot.LEGS,2,3,8,"parkour"),
+    CONDITIONING("conditioning",BodySlot.EDGE,0,3,6,"composure"),
+    INTEGRATION("integration",BodySlot.EDGE,0,3,12,"conditioning"),
+    SYMBIOSIS("symbiosis",BodySlot.EDGE,0,5,20,"integration","detox");
 
     private final String id;
     private final BodySlot slot;

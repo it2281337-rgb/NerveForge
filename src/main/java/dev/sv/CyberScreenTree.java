@@ -37,7 +37,7 @@ final class CyberScreenTree {
         width=232/columns();
         chosen=nodes[0];
     }
-    private int columns(){return slot==BodySlot.SPINE?4:slot==BodySlot.ARMS?3:slot==BodySlot.SKELETON?1:2;}
+    private int columns(){return slot==BodySlot.SPINE?4:(slot==BodySlot.ARMS || slot==BodySlot.EDGE)?3:slot==BodySlot.SKELETON?1:2;}
     private String title(int i){
         return switch(slot){
             case SPINE -> tr("branch"+i);
@@ -66,10 +66,16 @@ final class CyberScreenTree {
     private float scale=1;
     boolean dragging;
 
+    private static final int[] CONDITION_ICON={16,56,84,16,471,16,84,56,16};
+    private static final int[] LINK_ICON={0,198,297,297,124,297,297,198,0};
+    private static final int[] SYMBIOSIS_ICON={68,238,273,273,341,170,68,40,16};
     private static final int[] JUMP_ICON={16,56,108,198,16,56,108,198,0};
     private static final int[] DASH_ICON={0,136,68,34,273,34,68,136,0};
     private static int[] icon(Skill skill){
         return switch(skill){
+            case CONDITIONING -> CONDITION_ICON;
+            case INTEGRATION -> LINK_ICON;
+            case SYMBIOSIS -> SYMBIOSIS_ICON;
             case DOUBLE_JUMP -> JUMP_ICON;
             case AIR_DASH -> DASH_ICON;
             default -> ICONS[skill.ordinal()%ICONS.length];
@@ -78,6 +84,11 @@ final class CyberScreenTree {
     private int column(Skill node){
         return switch(slot){
             case BLOOD,SKIN,NERVES,SKELETON,LEGS,ARMS -> node.kind()-1;
+            case EDGE -> switch(node){
+                case HEADROOM,OVERCLOCK,SHIELDING -> 0;
+                case COMPOSURE,DETOX,EDGERUNNER -> 1;
+                default -> 2;
+            };
             case DECK -> node==Skill.SALVAGE || node==Skill.SHUNT || node==Skill.ECHO ? 1:0;
             default -> (node.ordinal()-nodes[0].ordinal())/3;
         };
@@ -102,6 +113,9 @@ final class CyberScreenTree {
     }
     private int y(Skill node){
         return switch(node){
+            case HEADROOM,COMPOSURE,CONDITIONING ->169;
+            case OVERCLOCK,DETOX,INTEGRATION ->130;
+            case SHIELDING,EDGERUNNER,SYMBIOSIS ->91;
             case RAM -> 174;
             case SALVAGE,BANDWIDTH ->144;
             case SHUNT,COMPILE ->115;
@@ -301,6 +315,19 @@ final class CyberScreenTree {
         int from=x(parent),to=x(child),base=y(parent),tip=y(child);
         int color=owned(child)?AMBER:owned(parent)?AQUA:RED;
         int intensity=owned(child)?218:child==chosen?172:112;
+        if(base==tip){
+            int length=Math.abs(to-from);
+            if(length==0)return;
+            int left=Math.min(from,to);
+            c.box(left,base-1,length,3,alpha(color,intensity/3));
+            c.box(left,base,length,1,alpha(color,intensity));
+            if(owned(parent)){
+                int xx=from+Integer.signum(to-from)*(int)((now/29+parent.ordinal()*7)%length);
+                c.box(xx-2,base-1,5,3,alpha(color,80));
+                c.box(xx-1,base,3,1,PAPER);
+            }
+            return;
+        }
         if(from==to){
             vertical(c,from,tip,base,color,intensity);
         }else if(slot==BodySlot.SPINE){

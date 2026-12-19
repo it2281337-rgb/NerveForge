@@ -399,6 +399,10 @@ public class OpticsCheck {
                     check(!EyeClient.active && !EyeClient.nightOn && EyeClient.tagged==null,"optics reset");
                     server.execute(()->{
                         var who=server.getPlayerList().getPlayer(id);
+                        // Keep the combat render fixture below the fault threshold. EdgeCheck covers untrained overload.
+                        Progress.addLevels(who,50);
+                        for(var skill:new Skill[]{Skill.HEADROOM,Skill.COMPOSURE,Skill.CONDITIONING,Skill.INTEGRATION})
+                            check(Progress.buy(who,skill),"combat fixture training "+skill.id());
                         int idx=9;
                         for(var item:java.util.List.of(Sv.DECK,Sv.BLADES,Sv.WIRE,Sv.SPRINGS,Sv.RUNNERS))
                             who.getInventory().setItem(idx++,item.get().getDefaultInstance());
@@ -662,7 +666,7 @@ public class OpticsCheck {
                         var all=new java.util.HashSet<String>();
                         for(int i=0;i<Skill.values().length;i++)for(var skill:Skill.values())if(skill.canBuy(all,100,100))all.add(skill.id());
                         Progress.write(legacy,all);
-                        check(all.size()==83 && all.equals(Progress.read(legacy)),"83 skills reachable and saved");
+                        check(all.size()==86 && all.equals(Progress.read(legacy)),"86 skills reachable and saved");
                         PhysiologyChecks.run(who);
                         CombatCheck.run(who);
                         EdgeCheck.run(who);
@@ -756,7 +760,7 @@ public class OpticsCheck {
                     KeyMapping.click(Client.menu.getKey());
                 }
                 case 1937 -> {
-                    check(p.inventory().get("capacity")==152,"level ceiling synced");
+                    check(p.inventory().get("capacity")==96,"level ceiling synced");
                     click((CyberScreen)mc.screen,396,67);
                 }
                 case 1950 -> {
