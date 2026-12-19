@@ -30,7 +30,7 @@ public final class Tips {
     }
     private static java.util.Set<String> mask(){return Client.profile==null?java.util.Set.of():Client.profile.mask();}
     private static String type(Item i){
-        if(i==Sv.IMPLANT.get())return "spine";
+        for(int k=1;k<=BodySlot.SPINE.size();k++)if(i==BodySlot.SPINE.item(k))return "spine";
         if(i==Sv.EYES.get())return "eyes";
         if(i==Sv.DECK.get())return "deck";
         if(i==Sv.BLADES.get())return "blades";
@@ -49,7 +49,7 @@ public final class Tips {
         return switch(type(item)){
             case "spine" -> {
                 if(Client.profile==null)yield tr("sync");
-                var s=Client.profile.baseStats();
+                var s=Chrome.of(item).tune(Client.profile.baseStats());
                 yield tr("field",s.radius(),num(100*s.speed()),time(new Cycle().remaining(s)),time(s.cooldown()),time(s.lock()));
             }
             case "eyes" -> {
@@ -84,25 +84,26 @@ public final class Tips {
         var chrome=Chrome.of(item);
         if(chrome!=null){
             line(out,chrome.color()&0xffffff,I18n.get(chrome.key())+(chrome.load>0?" / "+I18n.get("edge.cost",chrome.load):""));
-            if(chrome==Chrome.CAPACITY_SHARD || chrome.ordinal()>0 && chrome.ordinal()<=Chrome.APOGEE.ordinal()){
-                line(out,TEXT,I18n.get(item.getDescriptionId()+".desc"));
-                line(out,GOLD,I18n.get(item.getDescriptionId()+".use",key(Client.toggle)));
-                if(expanded && chrome.load>0 && Client.profile!=null){
-                    var stats=chrome.tune(Client.profile.baseStats());
-                    line(out,MINT,I18n.get("edge.stats",stats.duration()/20.0,stats.radius(),stats.cooldown()/20.0));
-                }
-                return;
-            }
         }
         String id=type(item);
-        if(extra(item)){
-            line(out,MINT,summary(item));
-            line(out,GOLD,I18n.get(item.getDescriptionId()+".use", key(Client.toggle),key(ArmsClient.toggle),key(ArmsClient.dash)));
+        String name=item.getDescriptionId();
+        if(id.isEmpty()){
+            if(!name.contains(".sandevistan.") || !I18n.exists(name+".category"))return;
+            line(out,CORAL,"// "+I18n.get(name+".category"));
+            line(out,TEXT,I18n.get(name+".about"));
+            line(out,MINT,I18n.get(name+".desc"));
+            if(!expanded){
+                line(out,DIM,tr("shift"));
+                return;
+            }
+            line(out,GOLD,I18n.get(name+".use",key(Client.toggle),key(ArmsClient.toggle),key(ArmsClient.dash)));
+            line(out,CORAL,I18n.get(name+".limit"));
+            if(chrome!=null && chrome.load>0)line(out,DIM,tr("clinic",key(Client.menu)));
             return;
         }
-        if(id.isEmpty())return;
         line(out,CORAL,"// "+tr(id));
         line(out,TEXT,tr(id+".about"));
+        if(id.equals("spine") && item!=Sv.IMPLANT.get())line(out,TEXT,I18n.get(name+".desc"));
         for(String row:summary(item).split("\n"))line(out,MINT,row);
         if(!expanded){
             line(out,DIM,tr("shift"));
@@ -112,7 +113,7 @@ public final class Tips {
         switch(id){
             case "spine" -> {
                 if(Client.profile!=null){
-                    var s=Client.profile.baseStats();
+                    var s=Chrome.of(item).tune(Client.profile.baseStats());
                     line(out,TEXT,tr("heat",num(s.gain()),time(s.fade())));
                     if(s.penalty()>0 && s.weak()+s.slow()+s.nausea()>0){
                         line(out,CORAL,tr("overload",time(s.penalty())));

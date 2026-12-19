@@ -15,14 +15,14 @@ final class EdgeCheck {
             p.getPersistentData().put(Sv.DATA,d);
             for(var slot:BodySlot.values())for(int k=1;k<=slot.size();k++)
                 test(Chrome.cost(slot,k)>0,"capacity cost "+slot.id()+" "+k);
-            test(Chrome.capacity(p)==40 && Chrome.limit(p)==60,"base capacity");
+            test(Chrome.capacity(p)==32 && Chrome.limit(p)==48,"base capacity");
             d.putInt("level",60);
-            test(Chrome.capacity(p)==160,"level 60");
+            test(Chrome.capacity(p)==152,"level 60");
             d.putInt("level",125);
-            test(Chrome.capacity(p)==160,"level 125");
+            test(Chrome.capacity(p)==152,"level 125");
             d.putInt("level",0);
             d.put("slot_blood",Sv.SECOND_HEART.get().getDefaultInstance().save(p.registryAccess()));
-            test(!Chrome.accepts(p,BodySlot.SPINE,6) && Chrome.accepts(p,BodySlot.SPINE,5),"capacity refusal");
+            test(!Chrome.accepts(p,BodySlot.SPINE,6) && Chrome.accepts(p,BodySlot.SPINE,3),"capacity refusal");
             d.put("slot_spine",Sv.APOGEE.get().getDefaultInstance().save(p.registryAccess()));
             test(Chrome.load(p)==63 && Chrome.accepts(p,BodySlot.SPINE,2) && !Chrome.accepts(p,BodySlot.EYES,1),"legacy overload kept");
             var cycle=new Cycle();
@@ -47,7 +47,7 @@ final class EdgeCheck {
             try{p.tickCount=100;Neural.tick(p,cycle);}finally{p.tickCount=ticks;}
             test(Neural.stress(p)<67,"idle recovery");
             Progress.write(d,java.util.Set.of("headroom","endurance"));
-            test(Chrome.capacity(p)==52 && Chrome.stats(p).duration()>stats.duration(),"shared spine skills and capacity");
+            test(Chrome.capacity(p)==44 && Chrome.stats(p).duration()>stats.duration(),"shared spine skills and capacity");
             d.putInt("level",15);
             d.putInt("points",19);
             Progress.write(d,java.util.Set.of());
@@ -55,6 +55,8 @@ final class EdgeCheck {
                 test(Progress.buy(p,skill) && !Progress.buy(p,skill),"unique purchase "+skill.id());
             }
             test(Progress.points(p)==0,"branch point budget");
+            test(Neural.stressFloor(.25)==45 && Neural.stressFloor(.5)==90,"progressive overload floor");
+            test(Neural.overloadTier(1)==0 && Neural.overloadTier(1.3)==3 && Neural.overloadTier(1.5)==5,"damage tiers");
         }finally{p.getPersistentData().put(Sv.DATA,old);}
     }
 }

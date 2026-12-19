@@ -567,7 +567,10 @@ public class OpticsCheck {
                     }).join();
                     for(var item:java.util.List.of(Sv.DYNALAR,Sv.ZETATECH,Sv.QIANT,Sv.FALCON,Sv.APOGEE,Sv.CAPACITY_SHARD,Sv.GORILLA_ARMS,Sv.BERSERK,Sv.BIOMONITOR,Sv.SECOND_HEART,Sv.SUBDERMAL_ARMOR,Sv.OPTICAL_CAMO,Sv.TITANIUM_BONES,Sv.SELF_ICE,Sv.KERENZIKOV)){
                         var lines=new ArrayList<Component>();
+                        var shortLines=new ArrayList<Component>();
+                        Tips.append(item.get(),shortLines,false);
                         Tips.append(item.get(),lines,true);
+                        check(shortLines.size()>=4 && lines.size()>shortLines.size(),"expanded implant "+item.get().getDescriptionId());
                         check(lines.size()>=2 && lines.stream().noneMatch(c->c.getString().contains("Format error") ||
                             c.getString().startsWith("item.sandevistan.")) &&
                             mc.getItemRenderer().getModel(item.get().getDefaultInstance(),null,null,0)!=mc.getModelManager().getMissingModel(),
@@ -651,7 +654,7 @@ public class OpticsCheck {
                     KeyMapping.click(Client.menu.getKey());
                 }
                 case 1937 -> {
-                    check(p.inventory().get("capacity")==160,"level ceiling synced");
+                    check(p.inventory().get("capacity")==152,"level ceiling synced");
                     click((CyberScreen)mc.screen,396,67);
                 }
                 case 1950 -> {

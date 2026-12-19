@@ -26,7 +26,8 @@ final class NeuralHud {
         if(stress==0 && !data.containsKey("burst"))return;
         int w=g.guiWidth(),h=g.guiHeight(),y=h-82;
         int color=stage>=2?0xffff484f:stage==1?0xffffbb45:0xff58e4e6;
-        String label=I18n.get("edge.stage."+stage)+" "+stress+"%";
+        String label=I18n.get("edge.stage."+stage);
+        if(stage<3)label+=" "+stress+"%";
         g.fill(5,y-3,13+mc.font.width(label),y+11,0xc1110b18);
         g.fill(6,y+9,6+stress*mc.font.width(label)/100,y+10,color);
         g.drawString(mc.font,label,8,y,color);
@@ -35,6 +36,11 @@ final class NeuralHud {
             g.drawString(mc.font,"ERR / "+slot.item(Math.max(1,Client.profile.kind(slot))).getDescription().getString(),8,y+13,0xffff484f);
         double intensity=Settings.noise.get()*Settings.fx.get();
         if(stage==0 || intensity==0)return;
+        if(stage==3){
+            int shade=((int)(intensity*175)<<24)|0x570013;
+            g.fillGradient(0,0,w,h/4,shade,0);
+            g.fillGradient(0,h*3/4,w,h,0,shade);
+        }
         boolean calm=Settings.reduceFlash.get();
         long t=Util.getMillis(),step=calm?0:t/150;
         for(int i=0;i<stage*4;i++){

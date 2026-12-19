@@ -12,7 +12,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 @EventBusSubscriber(modid="sandevistan")
 final class Neural {
     static final String STRESS="neural_stress", WINDOW="neural_window", FAULT="neural_fault",
-        COOLDOWN="neural_guard", BURST="edge_burst", REST="edge_rest";
+        CRISIS="crisis_ticks", COOLDOWN="neural_guard", BURST="edge_burst", REST="edge_rest";
     static double stress(ServerPlayer p){
         double v=Sv.data(p).getDouble(STRESS);
         return Double.isFinite(v)?Math.clamp(v,0,100):0;
@@ -39,6 +39,42 @@ final class Neural {
         var d=Sv.data(p);
         if(d.getInt(key)>0)d.putInt(key,d.getInt(key)-1);
     }
+    // Each full 10% above capacity raises the danger by one step.
+    static int overloadTier(double ratio){
+        return Math.clamp((int)Math.floor((ratio-1)*10+1e-6),0,5);
+    }
+    static double stressFloor(double excess){
+        return Math.min(95,excess*180);
+    }
+    static float damage(float health,int tier){
+        // Persistent overload must leave a route back to the clinic after respawn.
+        float amount=Settings.crisisDamage.get().floatValue()*(1+tier*.25f);
+        return Math.clamp(amount,0f,Math.max(0f,health-1f));
+    }
+    static void consequences(ServerPlayer p,int severity,int tier){
+        var data=Sv.data(p);
+        if(severity<3){
+            if(data.contains(CRISIS))data.remove(CRISIS);
+            if(severity==2 && tier>=2)Sv.effect(p,MobEffects.DIG_SLOWDOWN,1,25);
+            return;
+        }
+        int elapsed=data.getInt(CRISIS)+10;
+        int interval=Math.max(20,Settings.crisisInterval.get()-tier*5);
+        if(!data.contains(CRISIS)){
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("edge.stage.3")
+                .withColor(0xff4146),true);
+            Sv.user(p).menu.sync(p,false,false);
+        }
+        Sv.effect(p,MobEffects.WEAKNESS,1+tier/3,25);
+        Sv.effect(p,MobEffects.MOVEMENT_SLOWDOWN,1+tier/3,25);
+        if(elapsed>=interval && data.contains(CRISIS)){
+            elapsed=0;
+            float amount=damage(p.getHealth(),tier);
+            if(amount>0 && !p.isCreative())p.hurt(p.damageSources().magic(),amount);
+            if(tier>=2 && p.isAlive())Sv.effect(p,MobEffects.BLINDNESS,1,16+tier*2);
+        }
+        data.putInt(CRISIS,elapsed);
+    }
     static void tick(ServerPlayer p,Cycle cycle){
         if(!p.isAlive() || p.isSpectator())return;
         var d=Sv.data(p);
@@ -55,26 +91,28 @@ final class Neural {
         boolean busy=cycle.running || Berserk.active(p);
         double value=stress(p);
         if(busy)value+=Settings.stressGain.get()*(.65+ratio)*(Skill.COMPOSURE.owned(skills)?.78:1);
-        // Idle overload converges to a floor instead of driving a resting player into crisis.
-        double floor=Math.min(65,excess*100);
-        if(value<floor)value=Math.min(floor,value+excess*Settings.stressGain.get());
+        // Extreme builds can reach crisis even at rest.
+        double floor=stressFloor(excess);
+        if(value<floor)value=Math.min(floor,value+2*excess*Settings.stressGain.get());
         else if(!busy && d.getInt(WINDOW)==0)value=Math.max(floor,value-Settings.relief.get()*(Skill.DETOX.owned(skills)?1.5:1));
         value=Math.clamp(value,0,100);
         if(value!=stress(p))d.putDouble(STRESS,value);
         int severity=stage(ratio,value);
-        if(severity<2)return;
+        int tier=overloadTier(ratio);
+        consequences(p,severity,tier);
+        if(severity<2 || !p.isAlive())return;
         if(severity==3 && Skill.EDGERUNNER.owned(skills) && d.getInt(REST)==0){
             d.putInt(BURST,100);d.putInt(REST,1200);
             Sv.effect(p,MobEffects.MOVEMENT_SPEED,1,100);
             Sv.effect(p,MobEffects.DAMAGE_BOOST,1,100);
         }
-        double chance=Settings.failureChance.get()*(severity==3?1:.4)*(1+excess)*(Skill.SHIELDING.owned(skills)?.45:1);
+        double chance=Settings.failureChance.get()*(severity==3?1:.4)*(1+excess+tier*.15)*(Skill.SHIELDING.owned(skills)?.45:1);
         if(d.getInt(COOLDOWN)==0 && p.getRandom().nextDouble()<chance){
             var choices=new java.util.ArrayList<BodySlot>();
-            for(var slot:ACTIVE)if(slot.occupied(p))choices.add(slot);
+            for(var slot:ACTIVE)if(slot.occupied(p) && (slot!=BodySlot.NERVES || slot.kind(p)==2))choices.add(slot);
             if(!choices.isEmpty()){
                 var slot=choices.get(p.getRandom().nextInt(choices.size()));
-                d.putString("fault_slot",slot.id());d.putInt(FAULT,30);d.putInt(COOLDOWN,160);
+                d.putString("fault_slot",slot.id());d.putInt(FAULT,30+6*tier);d.putInt(COOLDOWN,160-14*tier);
                 Sv.user(p).menu.sync(p,false,false);
                 if(slot==BodySlot.SPINE && cycle.running)cycle.stop(Chrome.stats(p));
                 if(slot==BodySlot.BERSERK && Berserk.active(p))d.putInt(Berserk.ACTIVE,1);
@@ -82,7 +120,7 @@ final class Neural {
         }
     }
     private static final String[] TIMERS={WINDOW,FAULT,COOLDOWN,BURST,REST};
-    private static final BodySlot[] ACTIVE={BodySlot.SPINE,BodySlot.DECK,BodySlot.ARMS,BodySlot.LEGS,BodySlot.BERSERK,BodySlot.EYES};
+    private static final BodySlot[] ACTIVE={BodySlot.SPINE,BodySlot.DECK,BodySlot.ARMS,BodySlot.LEGS,BodySlot.BERSERK,BodySlot.EYES,BodySlot.NERVES};
     static void snapshot(ServerPlayer p,Map<String,Integer> out){
         var d=Sv.data(p);
         int load=Chrome.load(p),capacity=Chrome.capacity(p);

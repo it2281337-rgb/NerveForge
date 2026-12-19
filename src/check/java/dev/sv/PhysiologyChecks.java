@@ -2,6 +2,8 @@ package dev.sv;
 
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +20,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class PhysiologyChecks {
     private static void slot(ServerPlayer p,BodySlot slot,int kind){
         Sv.data(p).put("slot_"+slot.id(),slot.item(kind).getDefaultInstance().save(p.registryAccess()));
+    }
+    private static LivingIncomingDamageEvent hit(ServerPlayer p,DamageSource source){
+        return NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(p,new DamageContainer(source,8)));
     }
     private static boolean lethal(ServerPlayer p,DamageSource source){
         p.setHealth(0);
@@ -68,6 +73,27 @@ public class PhysiologyChecks {
             for(int i=0;i<5;i++)phys.tick(p);
             p.setShiftKeyDown(true);phys.tick(p);
             verify(phys.pulse>0 && Sv.data(p).getInt("cd_kerenzikov")>0,"slide pulse");
+            verify(!hit(p,p.damageSources().magic()).isCanceled(),"no magic dodge");
+            verify(hit(p,p.damageSources().playerAttack(q)).isCanceled(),"manual parry");
+            verify(!hit(p,p.damageSources().playerAttack(q)).isCanceled(),"single dodge");
+            verify(hit(q,p.damageSources().playerAttack(p)).getAmount()==12,"counterattack");
+            verify(hit(q,p.damageSources().playerAttack(p)).getAmount()==8,"no second counter");
+            phys.pulse=0;
+            p.setShiftKeyDown(false);
+            p.setSprinting(true);
+            for(int i=0;i<5;i++)phys.tick(p);
+            var shot=p.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(
+                net.minecraft.world.entity.EntityType.ARROW,level),q);
+            verify(!hit(p,shot).isCanceled(),"cooldown enforced");
+            Sv.data(p).remove("cd_kerenzikov");
+            verify(hit(p,shot).isCanceled() && phys.pulse>0,"automatic sprint dodge");
+            verify(!hit(p,shot).isCanceled(),"no sustained projectile immunity");
+            verify(Neural.damage(20,0)==2 && Neural.damage(20,5)==4.5f,"damage scales with overload");
+            verify(Neural.damage(2,5)==1 && Neural.damage(1,5)==0,"critical health safeguard");
+            Neural.consequences(p,3,5);
+            verify(Sv.data(p).getInt(Neural.CRISIS)==10 && p.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS),"crisis warning");
+            Neural.consequences(p,2,2);
+            verify(!Sv.data(p).contains(Neural.CRISIS),"crisis clears");
 
         }finally{
             Sv.remove(p);Sv.remove(q);

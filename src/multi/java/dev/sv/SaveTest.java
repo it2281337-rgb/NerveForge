@@ -182,7 +182,7 @@ final class SaveTest {
         check(Progress.points(p)==0 && Progress.mask(p).equals(expected),"persisted points and skills beyond 64 bits");
         check(BodySlot.BLOOD.kind(p)==2 && BodySlot.NERVES.kind(p)==2 && BodySlot.ARMS.kind(p)==3,"3.1 variants");
         check(BodySlot.BLOOD.count(p,2)==0 && BodySlot.NERVES.count(p,2)==0 && BodySlot.ARMS.count(p,3)==0,"3.1 no duplicate");
-        check(Chrome.load(p)==76 && Chrome.capacity(p)==66 && Neural.stress(p)==57.5 &&
+        check(Chrome.load(p)==76 && Chrome.capacity(p)==58 && Neural.stress(p)==57.5 &&
               Sv.data(p).getInt(Neural.REST)>0,"Edgerunner load, stress and cooldown persisted");
         int heart=Sv.data(p).getInt("cd_second_heart"),rage=Sv.data(p).getInt(Berserk.REST);
         check(heart<=2881 && rage<=681 && rage>0 && heart-rage==2200,"residual heart and Berserk ticks");

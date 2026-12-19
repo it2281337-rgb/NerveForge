@@ -1,0 +1,370 @@
+Nerveforge 3.2.1 / NeoForge 21.1.230 / Minecraft 1.21.1 / Java 21
+Integrated and two-client tests preceded the final half-heart damage limit. Final GameTest suite covers this limit.
+SV OPTICS PASS
+SV PASS deny non-op
+SV PASS sv status
+SV PASS sv level 10
+SV PASS sv xp 30 @s
+SV PASS sv points 7
+SV PASS sv heat 95
+SV PASS sv kit
+SV PASS command results
+SV PASS cool
+SV PASS legacy leg slot migration preserves components
+SV FPS gear 115
+SV FPS legsGear 116
+SV FPS legsGear 116
+SV FPS legsGear 116
+SV FPS legsGear 116
+SV FPS legsGear 116
+SV FPS couch 116
+SV PASS K and cyber XP
+SV PASS readonly
+SV PASS right-click
+SV PASS install once
+SV PASS replace
+SV PASS remove
+SV FPS operation 104
+SV FPS implant 116
+SV PASS skill once
+SV FPS skills 102
+SV PASS tree zoom
+SV FPS spine 118
+SV PASS active
+SV PASS warm
+SV PASS restart
+SV PASS echo SLIM adult, skin rig, head pose and scale
+SV PASS echo WIDE adult, skin rig, head pose and scale
+SV PASS rear camera
+SV FPS echo 119
+SV PASS clear first person
+SV FPS first 117
+SV PASS front camera
+SV FPS front 119
+SV FPS heat 119
+SV PASS overload
+SV PASS lock
+SV PASS lock ends
+SV PASS post-overheat restart
+SV PASS lens inventory
+SV PASS dual implants
+SV PASS eye swap
+SV PASS eye extraction
+SV FPS eyes 116
+SV PASS eye skill
+SV PASS all eye skills
+SV FPS eyeTree 119
+SV PASS mob scan
+SV PASS scanner with shades and jacket
+SV PASS night
+SV PASS target mark
+SV PASS hostiles
+SV PASS exposed ore
+SV FPS mob 118
+SV PASS hotbar wheel when not holding C
+SV PASS smooth optical entry
+SV PASS zoom wheel consumed with C
+SV PASS 3x with shades
+SV FPS zoom 119
+SV PASS smooth release, wheel restored
+SV PASS full FOV restored
+SV PASS block scan
+SV FPS block 118
+SV PASS optics reset
+SV FPS organics 119
+SV FPS conflict 116
+SV PASS mutual exclusion
+SV PASS OS extraction
+SV PASS deck installation
+SV PASS blades installed
+SV PASS runners installed
+SV PASS leg swap
+SV FPS legs 118
+SV FPS arms 117
+SV FPS armTree 117
+SV PASS translated tooltip item.sandevistan.implant
+SV PASS baked model item.sandevistan.implant
+SV PASS translated tooltip item.sandevistan.eyes
+SV PASS baked model item.sandevistan.eyes
+SV PASS translated tooltip item.sandevistan.deck
+SV PASS baked model item.sandevistan.deck
+SV PASS translated tooltip item.sandevistan.blades
+SV PASS baked model item.sandevistan.blades
+SV PASS translated tooltip item.sandevistan.wire
+SV PASS baked model item.sandevistan.wire
+SV PASS translated tooltip item.sandevistan.springs
+SV PASS baked model item.sandevistan.springs
+SV PASS translated tooltip item.sandevistan.runners
+SV PASS baked model item.sandevistan.runners
+SV PASS translated tooltip item.sandevistan.dampers
+SV PASS baked model item.sandevistan.dampers
+SV PASS fall reduction tooltip tracks skill
+SV PASS spring fall allowance
+SV PASS upgraded fall damping
+SV FPS deploy 117
+SV PASS render blades
+SV FPS blades 119
+SV FPS strike 119
+SV FPS blades3 119
+SV FPS signalBack 118
+SV FPS tooltip 118
+SV PASS wire swap
+SV FPS wireIdle 119
+SV PASS render wire
+SV FPS wire 118
+SV FPS wireReturn 118
+SV PASS feedback jacket and wire
+SV FPS wire3 117
+SV FPS deck 118
+SV PASS mob program cooldown
+SV PASS retained springs
+SV PASS wide skill purchase from UI
+SV FPS legsTree 117
+SV FPS deckTree 109
+SV FPS charge 116
+SV PASS expanded tooltip rendered
+SV PASS client Z jump
+SV PASS soft lock does not grant combat hit
+SV PASS soft acquisition off crosshair
+SV PASS grace on loss
+SV PASS client soft acquisition
+SV PASS wider retention for moving mob
+SV PASS direct target wins
+SV PASS wall cancels soft lock
+SV PASS reacquired after wall
+SV PASS target expires after grace
+SV PASS dropped item stack and rarity
+SV FPS item 118
+SV PASS mark dropped item
+SV FPS riotBack 117
+SV PASS baked item.sandevistan.signal_jacket
+SV PASS baked item.sandevistan.riot_jacket
+SV PASS baked item.sandevistan.smoke_shades
+SV FPS street 117
+SV FPS angle 117
+SV PASS panels open
+SV FPS retract 119
+SV PASS retract while scan is off
+SV PASS reverse retraction
+SV PASS panels hidden
+SV PASS deck standalone
+SV PASS deck timeout
+SV PASS 42 skills migrate once
+SV PASS 81 skills reachable and saved
+SV PASS physiology monitor
+SV PASS physiology monitor cooldown
+SV PASS physiology stacked protection
+SV PASS physiology admin kill
+SV PASS physiology void
+SV PASS physiology revive
+SV PASS physiology cooldown survives data copy
+SV PASS physiology one-shot ICE
+SV PASS physiology camo replaces plating
+SV PASS physiology slide pulse
+SV PASS physiology no magic dodge
+SV PASS physiology manual parry
+SV PASS physiology single dodge
+SV PASS physiology counterattack
+SV PASS physiology no second counter
+SV PASS physiology cooldown enforced
+SV PASS physiology automatic sprint dodge
+SV PASS physiology no sustained projectile immunity
+SV PASS physiology crisis warning
+SV PASS physiology crisis clears
+SV PASS gorilla deployed
+SV PASS reject release without charging
+SV PASS charged punch damage and knockback
+SV PASS conflicting OS rejected
+SV PASS Berserk activated via G
+SV PASS Berserk recovery cannot be skipped
+SV PASS capacity cost spine 1
+SV PASS capacity cost spine 2
+SV PASS capacity cost spine 3
+SV PASS capacity cost spine 4
+SV PASS capacity cost spine 5
+SV PASS capacity cost spine 6
+SV PASS capacity cost eyes 1
+SV PASS capacity cost deck 1
+SV PASS capacity cost arms 1
+SV PASS capacity cost arms 2
+SV PASS capacity cost arms 3
+SV PASS capacity cost legs 1
+SV PASS capacity cost legs 2
+SV PASS capacity cost berserk 1
+SV PASS capacity cost blood 1
+SV PASS capacity cost blood 2
+SV PASS capacity cost skin 1
+SV PASS capacity cost skin 2
+SV PASS capacity cost skeleton 1
+SV PASS capacity cost nerves 1
+SV PASS capacity cost nerves 2
+SV PASS base capacity
+SV PASS level 60
+SV PASS level 125
+SV PASS capacity refusal
+SV PASS legacy overload kept
+SV PASS apogee speed
+SV PASS apogee hostile farm capped
+SV PASS burst penalty
+SV PASS three crisis stages
+SV PASS isolated fault
+SV PASS idle recovery
+SV PASS shared spine skills and capacity
+SV PASS unique purchase headroom
+SV PASS unique purchase overclock
+SV PASS unique purchase shielding
+SV PASS unique purchase composure
+SV PASS unique purchase detox
+SV PASS unique purchase edgerunner
+SV PASS branch point budget
+SV PASS progressive overload floor
+SV PASS damage tiers
+SV PASS expanded implant item.sandevistan.dynalar
+SV PASS model and tooltip item.sandevistan.dynalar
+SV PASS expanded implant item.sandevistan.zetatech
+SV PASS model and tooltip item.sandevistan.zetatech
+SV PASS expanded implant item.sandevistan.qiant
+SV PASS model and tooltip item.sandevistan.qiant
+SV PASS expanded implant item.sandevistan.falcon
+SV PASS model and tooltip item.sandevistan.falcon
+SV PASS expanded implant item.sandevistan.apogee
+SV PASS model and tooltip item.sandevistan.apogee
+SV PASS expanded implant item.sandevistan.capacity_shard
+SV PASS model and tooltip item.sandevistan.capacity_shard
+SV PASS expanded implant item.sandevistan.gorilla_arms
+SV PASS model and tooltip item.sandevistan.gorilla_arms
+SV PASS expanded implant item.sandevistan.berserk
+SV PASS model and tooltip item.sandevistan.berserk
+SV PASS expanded implant item.sandevistan.biomonitor
+SV PASS model and tooltip item.sandevistan.biomonitor
+SV PASS expanded implant item.sandevistan.second_heart
+SV PASS model and tooltip item.sandevistan.second_heart
+SV PASS expanded implant item.sandevistan.subdermal_armor
+SV PASS model and tooltip item.sandevistan.subdermal_armor
+SV PASS expanded implant item.sandevistan.optical_camo
+SV PASS model and tooltip item.sandevistan.optical_camo
+SV PASS expanded implant item.sandevistan.titanium_bones
+SV PASS model and tooltip item.sandevistan.titanium_bones
+SV PASS expanded implant item.sandevistan.self_ice
+SV PASS model and tooltip item.sandevistan.self_ice
+SV PASS expanded implant item.sandevistan.kerenzikov
+SV PASS model and tooltip item.sandevistan.kerenzikov
+SV PASS expanded inventory
+SV PASS gorilla swap UI
+SV PASS remove deck before berserk
+SV PASS second heart installed
+SV PASS berserk installed
+SV PASS berserk skill synced
+SV FPS expansion 115
+SV FPS berserkTree 115
+SV PASS totem saves first
+SV PASS heart saves next
+SV PASS empty hotbar slot after surgery
+SV PASS empty hand for gorilla deployment
+SV PASS gorilla render
+SV PASS berserk HUD with heart cooldown
+SV FPS gorilla 118
+SV FPS gorilla3 118
+SV PASS level ceiling synced
+SV FPS capacity 109
+SV FPS edgerunner 109
+SV PASS critical state synced
+SV FPS crisis 119
+SV INTEGRATED PASS
+tech321
+TECH PASS slot DECK variant 1
+TECH PASS deck prevents spine install
+TECH PASS spine prevents deck install
+TECH PASS slot ARMS variant 1
+TECH PASS slot LEGS variant 1
+TECH PASS wire skills denied without wire
+TECH PASS seven purchases
+TECH PASS echo blocked without prerequisites
+TECH PASS high skill bits independent
+TECH PASS duplicate high skill rejected
+TECH PASS player acquired
+TECH PASS loading before jam
+TECH PASS jam and RAM debit
+TECH PASS jammed activation denied
+TECH PASS regen and cooldown
+TECH PASS remote trapdoor
+TECH PASS no air jump on release
+TECH PASS blades deployed
+TECH PASS no air dash
+TECH PASS ground dash
+TECH PASS jam expires
+TECH PASS client dash displacement
+TECH PASS jump starts grounded
+TECH PASS charged jump
+TECH PASS client jump displacement
+TECH PASS shockwave slowness II
+TECH PASS shockwave single damage
+TECH PASS cushion grants resistance
+TECH PASS slot ARMS variant 2
+TECH PASS slot LEGS variant 2
+TECH PASS all secondary skill branches
+TECH PASS parkour increases step height
+TECH PASS parkour removed after sprint
+TECH PASS enhanced speed
+TECH PASS wire deployed
+TECH PASS wire damage
+TECH PASS wire program relay
+TECH PASS RAM restored from player NBT
+TECH PASS two client profiles and jam
+TECH PASS wire multi hit
+TECH PASS wire snare
+TECH PASS wire siphon refunds one RAM
+TECH PASS blind relayed
+TECH PASS deck echo affects secondary enemy
+TECH PASS deck shunt grants resistance
+TECH PASS disorientation
+TECH PASS direct host acquired
+TECH PASS wall cancels in-progress upload
+TECH PASS off-axis mob outside hard ray
+TECH PASS soft deck acquisition
+TECH PASS moving host retained over directly targeted decoy
+TECH PASS decoy untouched
+TECH PASS surge hits mob
+TECH PASS piston extended
+TECH PASS piston reverted
+TECH PASS dispenser fired
+TECH PASS iron door
+TECH PASS remote deck, blades and leg charge
+TECH PASS remote wire and runners after swap
+TECH PASS client receives all high bits without aliasing
+SV TECH PASS
+save321
+SV EXPANSION VERIFY PASS second_heart=2881 berserk=681 skill=fasttrack arms=3 blood=2 nerves=2
+SV SAVE VERIFY PASS level=10 xp=8.7 points=0 legacy=12303 stack=SV-beta eyes=SV-vision tier=2
+SV SAVE SETUP PASS
+SV EXPANSION VERIFY PASS second_heart=2796 berserk=596 skill=fasttrack arms=3 blood=2 nerves=2
+SV SAVE VERIFY PASS level=10 xp=8.7 points=0 legacy=12303 stack=SV-beta eyes=SV-vision tier=2
+SV save PASS
+reload321
+SV EXPANSION VERIFY PASS second_heart=2491 berserk=291 skill=fasttrack arms=3 blood=2 nerves=2
+SV SAVE VERIFY PASS level=10 xp=8.7 points=0 legacy=12303 stack=SV-beta eyes=SV-vision tier=2
+SV reload PASS
+SV PASS physiology monitor
+SV PASS physiology monitor cooldown
+SV PASS physiology stacked protection
+SV PASS physiology admin kill
+SV PASS physiology void
+SV PASS physiology revive
+SV PASS physiology cooldown survives data copy
+SV PASS physiology one-shot ICE
+SV PASS physiology camo replaces plating
+SV PASS physiology slide pulse
+SV PASS physiology no magic dodge
+SV PASS physiology manual parry
+SV PASS physiology single dodge
+SV PASS physiology counterattack
+SV PASS physiology no second counter
+SV PASS physiology cooldown enforced
+SV PASS physiology automatic sprint dodge
+SV PASS physiology no sustained projectile immunity
+SV PASS physiology damage scales with overload
+SV PASS physiology critical health safeguard
+SV PASS physiology crisis warning
+SV PASS physiology crisis clears
+[02:54:47] [Server thread/INFO] [minecraft/GameTestServer]: All 5 required tests passed :)
+Production JAR, resources matched 168, test classes excluded. RU/EN 607 keys. SHA256 55571E4E3D2103183202B323F3FA71CDC4751E542FAEC1AE4DBDA510A368ED82

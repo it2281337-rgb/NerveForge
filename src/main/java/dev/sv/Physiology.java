@@ -76,6 +76,39 @@ final class Physiology {
     private int veil,still,sprint,window;
     int pulse;
     private double phase;
+    private boolean dodged,counter;
+    private boolean canReact(ServerPlayer p){
+        var cycle=Sv.user(p).cycle;
+        return viable(p) && p.isAlive() && BodySlot.NERVES.kind(p)==2 &&
+            !Neural.offline(p,BodySlot.NERVES) && !cycle.running && cycle.recovery==0 &&
+            cycle.left==0 && cycle.lock==0 && cycle.shock==0 &&
+            !p.isPassenger() && !p.getAbilities().flying && !Sv.blocked(p);
+    }
+    private void react(ServerPlayer p){
+        var skills=Progress.mask(p);
+        pulse=length.get()+(Skill.FOOTWORK.owned(skills)?6:0);
+        dodged=counter=false;
+        window=0;
+        phase=0;
+        Timer.KER.start(p,Skill.FASTTRACK.owned(skills)?80:100,pulse);
+        feedback(p,Timer.KER);
+    }
+    private boolean evade(ServerPlayer p,LivingIncomingDamageEvent event){
+        var source=event.getSource();
+        if(source.getEntity()==p || !canReact(p) || event.getAmount()<=0 ||
+            source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return false;
+        boolean projectile=source.is(DamageTypeTags.IS_PROJECTILE);
+        if(pulse==0){
+            if(!projectile || !p.isSprinting() || !p.onGround() || sprint<4 || Timer.KER.get(p)>0)return false;
+            react(p);
+        }
+        if(dodged || !(projectile || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.PLAYER_ATTACK)))return false;
+        dodged=true;
+        counter=true;
+        event.setCanceled(true);
+        Arms.sound(p,"dash");
+        return true;
+    }
     private Signal sent;
     private boolean wasSneaking,moved;
     private double lastX=Double.NaN,lastZ;
@@ -127,6 +160,14 @@ final class Physiology {
     private static void damage(LivingIncomingDamageEvent e){
         var source=e.getSource();
         if(source.getEntity() instanceof ServerPlayer attacker)reveal(attacker);
+        if(e.getEntity() instanceof ServerPlayer defender && Sv.user(defender).phys.evade(defender,e))return;
+        if(source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity() instanceof ServerPlayer attacker){
+            var reflex=Sv.user(attacker).phys;
+            if(reflex.pulse>0 && reflex.counter && reflex.canReact(attacker)){
+                reflex.counter=false;
+                e.setAmount(e.getAmount()*1.5f);
+            }
+        }
         if(!(e.getEntity() instanceof ServerPlayer p) || !viable(p) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
         if(source.is(DamageTypeTags.IS_PROJECTILE) && BodySlot.SKIN.kind(p)==1 && Skill.REFRACT.owned(Progress.mask(p)))
             e.setAmount(e.getAmount()*.85f);
@@ -196,7 +237,7 @@ final class Physiology {
         }
 
         var c=Sv.user(p).cycle;
-        if(nerves!=2 || c.running || c.recovery>0 || c.left>0 || c.lock>0 || c.shock>0 || p.isPassenger() || p.getAbilities().flying){
+        if(nerves!=2 || Neural.offline(p,BodySlot.NERVES) || c.running || c.recovery>0 || c.left>0 || c.lock>0 || c.shock>0 || p.isPassenger() || p.getAbilities().flying){
             sprint=window=pulse=0;
         }else{
             if(window>0)window--;
@@ -204,10 +245,7 @@ final class Physiology {
                 if(++sprint>=4)window=4;
             }else sprint=0;
             if(window>0 && p.onGround() && sneak && !wasSneaking && Timer.KER.get(p)==0 && !Sv.blocked(p)){
-                pulse=length.get()+(Skill.FOOTWORK.owned(skills)?6:0);
-                window=0; phase=0;
-                Timer.KER.start(p,Skill.FASTTRACK.owned(skills)?80:100,pulse);
-                feedback(p,Timer.KER);
+                react(p);
             }
             if(pulse>0){
                 phase+=rate.get()*.01;
