@@ -254,7 +254,7 @@
   "deck.keys": "[%s] select   [%s] upload",
   "cyber.sandevistan.exclusive": "Remove the Sandevistan before installing a deck.",
   "cyber.sandevistan.noDeck": "Remove the deck before installing a Sandevistan.",
-  "key.sandevistan.spring": "Legs • charge jump (hold)",
+  "key.sandevistan.spring": "Legs • dash or charge jump",
   "sv.jammed": "LINK LOST  /  %s s",
   "sv.spring": "JUMP  %s%%",
   "sv.charge": "RECOVERY  %s%%",
@@ -796,5 +796,14 @@
   "subtitles.sandevistan.hack_done": "Quickhack complete",
   "subtitles.sandevistan.hack_fail": "Quickhack interrupted",
   "subtitles.sandevistan.deck_open": "Deck connects",
-  "subtitles.sandevistan.deck_close": "Deck disconnects"
+  "subtitles.sandevistan.deck_close": "Deck disconnects",
+  "skill.sandevistan.double_jump": "Double jump",
+  "skill.sandevistan.double_jump.desc": "Press jump again in midair. Once per landing. Resets fall distance.",
+  "skill.sandevistan.air_dash": "Air dash",
+  "skill.sandevistan.air_dash.desc": "Dash in your movement direction on the ground or in midair. Default cooldown 2.5 s.",
+  "sv.dash_recovery": "DASH  %s s",
+  "sv.do_jump": "[%s] again in midair • second jump",
+  "sv.do_dash": "[%s] dash • movement direction",
+  "subtitles.sandevistan.double_jump": "Tendons launch second jump",
+  "subtitles.sandevistan.air_dash": "Leg motors dash"
 }

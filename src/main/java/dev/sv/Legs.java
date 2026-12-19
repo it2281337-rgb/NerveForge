@@ -14,6 +14,9 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 final class Legs {
     private static final ResourceLocation MOTOR=Sv.id("locomotion");
     private static final String JUMP="leg_jump_recovery";
+    private static final String DASH="leg_dash_recovery", SPENT="leg_air_spent";
+    static final int SECOND=3, DASH_BASE=4;
+    private boolean initial=true;
     private int charge=-1,impact,runTicks,shockTicks,boostDelay;
     private static final ResourceLocation STEP=Sv.id("step_assist"),BRACE=Sv.id("brace"),DRIVE=Sv.id("drive");
     private static void modifier(net.minecraft.world.entity.ai.attributes.AttributeInstance attr,
@@ -32,11 +35,21 @@ final class Legs {
         static final Type<Input> ID=new Type<>(Sv.id("spring"));
         public Type<Input> type(){return ID;}
     }
+    record Recovery(int left,int total) implements CustomPacketPayload {
+        static final Type<Recovery> ID=new Type<>(Sv.id("leg_recovery"));
+        public Type<Recovery> type(){return ID;}
+    }
+    private static void syncDash(ServerPlayer p,int ticks){
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new Recovery(ticks,Settings.legDashTicks.get()));
+    }
     static void register(PayloadRegistrar r){
+        r.playToClient(Recovery.ID,StreamCodec.of((buf,v)->{buf.writeVarInt(v.left());buf.writeVarInt(v.total());},
+            b->new Recovery(b.readVarInt(),b.readVarInt())),(v,c)->LegClient.recover(v));
         r.playToServer(Input.ID,StreamCodec.of((buf,i)->buf.writeByte(i.event),b->new Input(b.readByte())),
             (m,c)->{var p=(ServerPlayer)c.player();var legs=Sv.user(p).legs;
                 if(m.event()==2)legs.charge=-1;
-                else if(m.event()==0 || m.event()==1)legs.handle(p,m.event()==1);});
+                else if(m.event()==0 || m.event()==1)legs.handle(p,m.event()==1);
+                else legs.move(p,m.event());});
     }
     private static int active(ServerPlayer p){
         return p.isAlive() && !p.isRemoved() && !p.isSpectator() && !Sv.jammed(p) && !Neural.offline(p,BodySlot.LEGS) ? BodySlot.LEGS.kind(p):0;
@@ -45,6 +58,43 @@ final class Legs {
         return p.onGround() && !p.getAbilities().flying && !p.isPassenger() && !p.isInWaterOrBubble() &&
             !p.isFallFlying() && !p.isSleeping() && !p.isInLava() && !p.onClimbable() &&
             !p.level().noCollision(p,p.getBoundingBox().move(0,-.055,0));
+    }
+    // Only the input sector crosses the network. The server owns speed, direction basis and recovery.
+    boolean move(ServerPlayer p,int action){
+        if(action<SECOND || action>=DASH_BASE+8 || p.getAbilities().flying || p.isPassenger() ||
+            p.isInWaterOrBubble() || p.isFallFlying() || p.isSleeping() || p.isInLava() ||
+            p.onClimbable() || Sv.blocked(p))return false;
+        int kind=active(p);
+        boolean jump=action==SECOND;
+        if(kind!=(jump?1:2) || !(jump?Skill.DOUBLE_JUMP:Skill.AIR_DASH).owned(Progress.mask(p)))return false;
+        var data=Sv.data(p);
+        var movement=p.getKnownMovement();
+        if(jump){
+            if(p.onGround() || data.getBoolean(SPENT) ||
+                !p.level().noCollision(p,p.getBoundingBox().move(0,-.055,0)))return false;
+            data.putBoolean(SPENT,true);
+            charge=-1;
+            var horizontal=new net.minecraft.world.phys.Vec3(movement.x,0,movement.z);
+            if(horizontal.lengthSqr()>1)horizontal=horizontal.normalize();
+            p.setDeltaMovement(horizontal.x,Settings.secondJump.get(),horizontal.z);
+            p.resetFallDistance();
+        }else{
+            if(data.getInt(DASH)>0)return false;
+            var dir=net.minecraft.world.phys.Vec3.directionFromRotation(0,p.getYRot()+45*(action-DASH_BASE));
+            boolean ground=grounded(p);
+            double speed=Settings.legDashSpeed.get()*(ground?1:.52);
+            p.setDeltaMovement(dir.x*speed,ground?0:Math.clamp(movement.y,-3.8,.85),dir.z*speed);
+            int delay=Settings.legDashTicks.get();
+            data.putInt(DASH,delay);
+            syncDash(p,delay);
+            for(int i=1;i<=5;i++)p.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                p.getX()-dir.x*i*.26,p.getY()+.34,p.getZ()-dir.z*i*.26,2,.15,.23,.15,.025);
+        }
+        p.hurtMarked=true;
+        p.causeFoodExhaustion(.25f);
+        Neural.use(p,BodySlot.LEGS,3);
+        fx(p,jump?"double_jump":"air_dash");
+        return true;
     }
     void handle(ServerPlayer p,boolean held){
         if(active(p)!=1 || !grounded(p) || Sv.data(p).getInt(JUMP)>0 || Sv.blocked(p)){charge=-1;return;}
@@ -76,6 +126,17 @@ final class Legs {
         boolean running=kind==2 && !p.getAbilities().flying && !p.isPassenger() && !p.isInWaterOrBubble()
             && p.isSprinting() && p.onGround();
         runTicks=running?Math.min(40,runTicks+1):0;
+        var data=Sv.data(p);
+        if(data.getBoolean(SPENT) && grounded(p))data.remove(SPENT);
+        int dash=data.getInt(DASH);
+        if(initial){initial=false;if(dash>0)syncDash(p,dash);}
+        if(dash>0){
+            if(dash==1){
+                data.remove(DASH);
+                syncDash(p,0);
+                if(kind==2)Arms.readyTone(p);
+            }else data.putInt(DASH,dash-1);
+        }
         if(boostDelay>0)boostDelay--;
         if(runTicks==6 && boostDelay==0){
             p.playNotifySound(Sv.sounds.get("boost").get(),SoundSource.PLAYERS,.65f,1);

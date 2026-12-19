@@ -328,5 +328,21 @@
     "sounds": [
       "sandevistan:deck_close"
     ]
+  },
+  "double_jump": {
+    "subtitle": "subtitles.sandevistan.double_jump",
+    "sounds": [
+      "sandevistan:double_jump",
+      "sandevistan:double_jump_1",
+      "sandevistan:double_jump_2"
+    ]
+  },
+  "air_dash": {
+    "subtitle": "subtitles.sandevistan.air_dash",
+    "sounds": [
+      "sandevistan:air_dash",
+      "sandevistan:air_dash_1",
+      "sandevistan:air_dash_2"
+    ]
   }
 }

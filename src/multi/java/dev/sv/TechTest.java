@@ -293,6 +293,29 @@ final class TechTest {
             }
             case 605 -> {
                 expect(level.getBlockState(gate.below()).getValue(BlockStateProperties.OPEN),"restored door");
+                Surgery.open(a,bed);
+                Progress.addPoints(a,10);
+                act(a,Skill.AIR_DASH.ordinal());
+                expect(Skill.AIR_DASH.owned(Progress.mask(a)),"dash learned at clinic");
+                expect(!u.legs.move(a,Legs.DASH_BASE+8),"bad direction rejected");
+                expect(u.legs.move(a,Legs.DASH_BASE+2) && !u.legs.move(a,Legs.DASH_BASE+2),"dash cooldown");
+            }
+            case 617 -> {
+                expect(a.getX()<-.5,"client responded to dash");
+                a.teleportTo(level,.5,80,.5,0,0);
+            }
+            case 628 -> {
+                Surgery.open(a,bed);
+                slot(a,BodySlot.LEGS,1);
+                act(a,Skill.DOUBLE_JUMP.ordinal());
+                expect(Skill.DOUBLE_JUMP.owned(Progress.mask(a)),"double jump learned at clinic");
+                a.teleportTo(level,.5,83,.5,0,0);
+            }
+            case 632 -> {
+                expect(u.legs.move(a,Legs.SECOND) && !u.legs.move(a,Legs.SECOND),"one jump in air");
+            }
+            case 637 -> {
+                expect(a.getY()>83,"client responded to second jump");
                 System.out.println("SV TECH PASS");
                 send("finish");
             }

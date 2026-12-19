@@ -38,6 +38,9 @@ final class Settings {
         traceLimit=s.defineInRange("traceBlocks",48,4,96),
         hackGuard=s.defineInRange("hackGuardTicks",40,20,600);
     static final IntValue wheelHold=c.defineInRange("wheelHoldMillis",250,120,800);
+    static final IntValue legDashTicks=s.defineInRange("legDashCooldownTicks",50,10,600);
+    static final DoubleValue legDashSpeed=s.defineInRange("legDashSpeed",1.65,.5,2.4),
+        secondJump=s.defineInRange("secondJumpVelocity",.48,.3,.85);
     static final boolean combat=CombatConfig.configure(s);
     static final ModConfigSpec SERVER=s.build(), CLIENT=c.build();
 }

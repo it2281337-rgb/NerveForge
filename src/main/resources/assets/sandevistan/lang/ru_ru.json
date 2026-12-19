@@ -254,7 +254,7 @@
   "deck.keys": "[%s] выбор   [%s] запуск",
   "cyber.sandevistan.exclusive": "Сначала снимите Сандевистан. Он несовместим с декой.",
   "cyber.sandevistan.noDeck": "Сначала снимите деку. Она несовместима с Сандевистаном.",
-  "key.sandevistan.spring": "Ноги • зарядить прыжок (удерживать)",
+  "key.sandevistan.spring": "Ноги • рывок или заряд прыжка",
   "sv.jammed": "ПОТЕРЯ СВЯЗИ  /  %s с",
   "sv.spring": "ПРЫЖОК  %s%%",
   "sv.charge": "ВОЗВРАТ  %s%%",
@@ -796,5 +796,14 @@
   "subtitles.sandevistan.hack_done": "Взлом завершён",
   "subtitles.sandevistan.hack_fail": "Загрузка прервана",
   "subtitles.sandevistan.deck_open": "Кибердека подключается",
-  "subtitles.sandevistan.deck_close": "Кибердека отключается"
+  "subtitles.sandevistan.deck_close": "Кибердека отключается",
+  "skill.sandevistan.double_jump": "Двойной прыжок",
+  "skill.sandevistan.double_jump.desc": "Снова нажмите прыжок в воздухе. Один раз до посадки. Новый отсчёт падения.",
+  "skill.sandevistan.air_dash": "Воздушный рывок",
+  "skill.sandevistan.air_dash.desc": "Рывок по направлению движения на земле или в воздухе. Откат по умолчанию 2,5 с.",
+  "sv.dash_recovery": "РЫВОК  %s с",
+  "sv.do_jump": "[%s] повторно в воздухе • второй прыжок",
+  "sv.do_dash": "[%s] рывок • направление движения",
+  "subtitles.sandevistan.double_jump": "Сухожилия дают второй толчок",
+  "subtitles.sandevistan.air_dash": "Ускорители совершают рывок"
 }

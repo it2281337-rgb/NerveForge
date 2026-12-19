@@ -83,7 +83,9 @@ enum Skill {
     SHIELDING("shielding",BodySlot.EDGE,0,4,12,"overclock"),
     COMPOSURE("composure",BodySlot.EDGE,0,2,3),
     DETOX("detox",BodySlot.EDGE,0,3,7,"composure"),
-    EDGERUNNER("edgerunner",BodySlot.EDGE,0,5,15,"detox","overclock");
+    EDGERUNNER("edgerunner",BodySlot.EDGE,0,5,15,"detox","overclock"),
+    DOUBLE_JUMP("double_jump",BodySlot.LEGS,1,3,8,"spring"),
+    AIR_DASH("air_dash",BodySlot.LEGS,2,3,8,"parkour");
 
     private final String id;
     private final BodySlot slot;

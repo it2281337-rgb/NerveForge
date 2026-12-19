@@ -14,7 +14,28 @@ import org.lwjgl.glfw.GLFW;
 public final class LegClient {
     static final KeyMapping key=new KeyMapping("key.sandevistan.spring",GLFW.GLFW_KEY_Z,"key.categories.sandevistan");
     static int held,cooldown;
-    private static boolean waitRelease;
+    private static boolean waitRelease, jumpDown;
+    private static int dashLeft,dashTotal=1;
+    static void recover(Legs.Recovery update){
+        dashLeft=update.left();
+        dashTotal=Math.max(1,update.total());
+    }
+    static int sector(int forward,int right){
+        return forward==0 && right==0?0:Math.floorMod((int)Math.round(Math.atan2(right,forward)*4/Math.PI),8);
+    }
+    @SubscribeEvent public static void jump(ClientTickEvent.Pre event){
+        var mc=Minecraft.getInstance();
+        var p=mc.player;
+        // Observe the vanilla binding without consuming clicks or repeating held jumps.
+        boolean down=mc.options.keyJump.isDown(), pressed=down && !jumpDown;
+        jumpDown=down;
+        if(!pressed || p==null || mc.screen!=null || mc.isPaused() || p.onGround() ||
+            p.isPassenger() || p.getAbilities().flying || p.isFallFlying() || p.onClimbable() ||
+            p.isInWaterOrBubble() || p.isInLava() || !p.isAlive() || p.isSpectator())return;
+        var profile=Client.profile;
+        if(profile!=null && profile.legs()==1 && profile.jam()==0 && Skill.DOUBLE_JUMP.owned(profile.mask()))
+            PacketDistributor.sendToServer(new Legs.Input(Legs.SECOND));
+    }
     @EventBusSubscriber(modid="sandevistan",value=Dist.CLIENT)
     public static final class Keys {
         @SubscribeEvent public static void register(RegisterKeyMappingsEvent event){event.register(key);}
@@ -22,10 +43,20 @@ public final class LegClient {
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){
         var mc=Minecraft.getInstance();
         var p=mc.player;
-        if(p==null || Client.profile==null){held=cooldown=0; waitRelease=false;return;}
+        if(p==null || Client.profile==null){held=cooldown=dashLeft=0; waitRelease=false;return;}
         if(mc.isPaused())return;
         if(cooldown>0)cooldown--;
-        while(key.consumeClick()){} // Hold time, not key repeat events, drives the charge.
+        if(dashLeft>0)dashLeft--;
+        boolean pressed=key.consumeClick();
+        while(key.consumeClick()){}
+        if(pressed && mc.screen==null && Client.profile.legs()==2 && !Wheel.conflict(key)
+                && Client.profile.jam()==0 && p.isAlive() && !p.isSpectator() && dashLeft==0
+                && Skill.AIR_DASH.owned(Client.profile.mask())){
+            var o=mc.options;
+            int forward=(o.keyUp.isDown()?1:0)-(o.keyDown.isDown()?1:0);
+            int right=(o.keyRight.isDown()?1:0)-(o.keyLeft.isDown()?1:0);
+            PacketDistributor.sendToServer(new Legs.Input(Legs.DASH_BASE+sector(forward,right)));
+        }
         boolean down=key.isDown() && !Wheel.conflict(key);
         if(!down)waitRelease=false;
         if(mc.screen!=null || Client.profile.legs()!=1 || Client.profile.jam()>0 || !p.isAlive()
@@ -57,16 +88,18 @@ public final class LegClient {
                 screen.fill(edge,y+i,edge+4,y+i+2,((int)(220*pulse)<<24)|0x55eff9);
             }
         }
-        if(jam==0 && held==0 && (cooldown==0 || Client.profile.legs()!=1))return;
+        boolean dash=Client.profile.legs()==2 && dashLeft>0 && Skill.AIR_DASH.owned(Client.profile.mask());
+        if(!dash && jam==0 && held==0 && (cooldown==0 || Client.profile.legs()!=1))return;
         var g=event.getGuiGraphics();
         int x=g.guiWidth()/2,y=g.guiHeight()-82;
         boolean primed=held>=stats.charge() && Skill.SHOCKWAVE.owned(Client.profile.mask());
         int color=jam>0?0xffff585b:primed?0xffffcf59:held>0?0xff55eff9:0xffff9189;
         Component text=jam>0?Component.translatable("sv.jammed",(jam+19)/20):
+            dash?Component.translatable("sv.dash_recovery",(dashLeft+19)/20):
             Component.translatable(held>0?"sv.spring":"sv.charge",held>0?Math.min(100,held*100/stats.charge()):100-cooldown*100/stats.cooldown());
         int half=Math.max(46,mc.font.width(text)/2+6);
         Hud.panel(g,x-half,y-4,half*2,21,color,false);
-        float ratio=jam>0?1:held>0?Math.min(1,held/(float)stats.charge()):1-cooldown/(float)stats.cooldown();
+        float ratio=jam>0?1:dash?1-dashLeft/(float)dashTotal:held>0?Math.min(1,held/(float)stats.charge()):1-cooldown/(float)stats.cooldown();
         Hud.gauge(g,x-half+5,y+10,half*2-11,16,ratio,color);
         for(int i=0;i<3;i++){
             int d=half+4+i*3;

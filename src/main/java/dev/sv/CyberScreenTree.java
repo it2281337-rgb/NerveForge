@@ -66,6 +66,15 @@ final class CyberScreenTree {
     private float scale=1;
     boolean dragging;
 
+    private static final int[] JUMP_ICON={16,56,108,198,16,56,108,198,0};
+    private static final int[] DASH_ICON={0,136,68,34,273,34,68,136,0};
+    private static int[] icon(Skill skill){
+        return switch(skill){
+            case DOUBLE_JUMP -> JUMP_ICON;
+            case AIR_DASH -> DASH_ICON;
+            default -> ICONS[skill.ordinal()%ICONS.length];
+        };
+    }
     private int column(Skill node){
         return switch(slot){
             case BLOOD,SKIN,NERVES,SKELETON,LEGS,ARMS -> node.kind()-1;
@@ -83,8 +92,11 @@ final class CyberScreenTree {
             };
         }
         return center+switch(node){
-            case SPRING,SHOCKWAVE,LUNGE,FLURRY,ARC,RELAY,PARKOUR -> -26;
-            case IMPACT,CUSHION,RIPOSTE,SUTURE,SNARE,SIPHON,SLIPSTREAM,MOMENTUM -> 26;
+            case SHOCKWAVE -> -40;
+            case DOUBLE_JUMP -> -4;
+            case CUSHION -> 29;
+            case SPRING,AIR_DASH,LUNGE,FLURRY,ARC,RELAY,PARKOUR -> -26;
+            case IMPACT,RIPOSTE,SUTURE,SNARE,SIPHON,SLIPSTREAM,MOMENTUM -> 26;
             default -> 0;
         };
     }
@@ -96,7 +108,7 @@ final class CyberScreenTree {
             case ECHO ->86;
             case TALON,FIBER,STRIDE ->171;
             case SPRING,IMPACT,LUNGE,RIPOSTE,ARC,SNARE,PARKOUR,SLIPSTREAM ->131;
-            case SHOCKWAVE,CUSHION,FLURRY,SUTURE,RELAY,SIPHON,MOMENTUM ->91;
+            case DOUBLE_JUMP,AIR_DASH,SHOCKWAVE,CUSHION,FLURRY,SUTURE,RELAY,SIPHON,MOMENTUM ->91;
             default ->169-node.ordinal()%3*39;
         };
     }
@@ -233,9 +245,9 @@ final class CyberScreenTree {
                     c.g.pose().pushPose();
                     c.g.pose().translate(x,y,0);
                     c.g.pose().scale(1.45f,1.45f,1);
-                    c.glyph(0,0,over?PAPER:accent,ICONS[skill.ordinal()%ICONS.length]);
+                    c.glyph(0,0,over?PAPER:accent,icon(skill));
                     c.g.pose().popPose();
-                }else c.glyph(x,y,over?PAPER:accent,ICONS[skill.ordinal()%ICONS.length]);
+                }else c.glyph(x,y,over?PAPER:accent,icon(skill));
                 if(!crown){
                     c.box(x-5,y-radius,11,2,accent);
                     c.box(x-5,y+radius-1,11,2,accent);

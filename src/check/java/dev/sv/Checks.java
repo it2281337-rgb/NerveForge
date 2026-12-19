@@ -42,6 +42,9 @@ public class Checks {
         for(int i=0;i<base.lock();i++)c.advance(base);
         h.assertTrue(c.start() && c.heat>0 && c.heat<100,"warm restart after lock");
         h.assertTrue(!Skill.CAPACITY.canBuy(Skill.legacy(0),40,40) && !Skill.ENDURANCE.canBuy(Skill.legacy(1),40,40),"requirements");
+        h.assertTrue(Skill.DOUBLE_JUMP.canBuy(java.util.Set.of("spring"),8,3) &&
+            Skill.AIR_DASH.canBuy(java.util.Set.of("parkour"),8,3) &&
+            !Skill.AIR_DASH.canBuy(java.util.Set.of("parkour"),7,3),"movement skill gates");
         var all=new java.util.HashSet<String>();
         for(var skill:Skill.values())all.add(skill.id());
         var seen=new java.util.HashSet<String>();

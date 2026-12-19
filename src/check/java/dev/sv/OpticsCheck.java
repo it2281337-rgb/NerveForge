@@ -66,14 +66,14 @@ public class OpticsCheck {
                 check(event!=null && event.getWeight()>0,"registered sound "+key);
             }
         }
-        if(t==1992){
+        if(t==2132){
             check(hum!=null && !manager.isActive(hum),"no Sandevistan loop after shutdown");
             System.out.println("SV audio from gameplay "+heard);
             audition.removeAll(heard);
             System.out.println("SV isolated audio "+audition);
         }
-        if(t<2000 || t%12!=8)return;
-        int n=(t-2000)/12;
+        if(t<2132 || t%12!=8)return;
+        int n=(t-2132)/12;
         if(n<audition.size()){
             String key=audition.get(n);
             var p=mc.player;
@@ -662,7 +662,7 @@ public class OpticsCheck {
                         var all=new java.util.HashSet<String>();
                         for(int i=0;i<Skill.values().length;i++)for(var skill:Skill.values())if(skill.canBuy(all,100,100))all.add(skill.id());
                         Progress.write(legacy,all);
-                        check(all.size()==81 && all.equals(Progress.read(legacy)),"81 skills reachable and saved");
+                        check(all.size()==83 && all.equals(Progress.read(legacy)),"83 skills reachable and saved");
                         PhysiologyChecks.run(who);
                         CombatCheck.run(who);
                         EdgeCheck.run(who);
@@ -779,6 +779,82 @@ public class OpticsCheck {
                 case 1992 -> {
                     check(p.inventory().get("severity")==3,"critical state synced");
                     grab(mc,"crisis");
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    server.submit(()->{
+                        var who=server.getPlayerList().getPlayer(id);
+                        var data=Sv.data(who);
+                        data.putInt("level",100);
+                        data.remove(Neural.FAULT);
+                        data.remove(Neural.WINDOW);
+                        data.remove(Neural.STRESS);
+                        data.remove("jam");
+                        var world=who.serverLevel();
+                        for(int x=20;x<=30;x++)for(int z=-12;z<=12;z++)
+                            world.setBlock(new net.minecraft.core.BlockPos(x,119,z),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),2);
+                        who.teleportTo(world,25.5,120,.5,0,0);
+                        who.getAbilities().flying=false;
+                        who.onUpdateAbilities();
+                        who.removeAllEffects();
+                        data.put("slot_legs",Sv.SPRINGS.get().getDefaultInstance().save(who.registryAccess()));
+                        Progress.write(data,java.util.Set.of("spring","stride","parkour"));
+                        Progress.addPoints(who,10);
+                        check(Progress.buy(who,Skill.DOUBLE_JUMP) && !Progress.buy(who,Skill.DOUBLE_JUMP),"double jump learned once");
+                        check(!Sv.user(who).legs.move(who,Legs.DASH_BASE),"dash blocked on tendons");
+                        Sv.user(who).menu.sync(who,false,false);
+                    }).join();
+                }
+                case 2010 -> {
+                    check(p.legs()==1 && Skill.DOUBLE_JUMP.owned(p.mask()) && mc.player.onGround(),"double jump equipped");
+                    mc.options.keyJump.setDown(true);
+                }
+                case 2015 -> {
+                    check(!mc.player.onGround() && mc.player.getY()<121.5,"held jump only launches once");
+                    mc.options.keyJump.setDown(false);
+                }
+                case 2017 -> mc.options.keyJump.setDown(true);
+                case 2019 -> mc.options.keyJump.setDown(false);
+                case 2024 -> {
+                    check(mc.player.getY()>122,"second space launches in midair");
+                    server.submit(()->{
+                        var who=server.getPlayerList().getPlayer(id);
+                        check(!Sv.user(who).legs.move(who,Legs.SECOND),"third jump denied");
+                    }).join();
+                }
+                case 2042 -> {
+                    server.submit(()->{
+                        var who=server.getPlayerList().getPlayer(id);
+                        check(who.onGround() && !Sv.data(who).getBoolean("leg_air_spent"),"landing rearms jump");
+                        Sv.data(who).put("slot_legs",Sv.RUNNERS.get().getDefaultInstance().save(who.registryAccess()));
+                        check(!Sv.user(who).legs.move(who,Legs.DASH_BASE),"unlearned dash denied");
+                        check(Progress.buy(who,Skill.AIR_DASH),"dash learned");
+                        Sv.user(who).menu.sync(who,false,false);
+                    }).join();
+                }
+                case 2050 -> {
+                    check(p.legs()==2 && Skill.AIR_DASH.owned(p.mask()),"dash synced");
+                    mc.options.keyJump.setDown(true);
+                }
+                case 2054 -> {
+                    mc.options.keyJump.setDown(false);
+                    check(!mc.player.onGround(),"air dash takeoff");
+                    KeyMapping.click(LegClient.key.getKey());
+                }
+                case 2061 -> {
+                    check(mc.player.position().horizontalDistanceSqr()>0 && Math.hypot(mc.player.getX()-25.5,mc.player.getZ()-.5)>2,"air dash moves player");
+                    server.submit(()->{
+                        var who=server.getPlayerList().getPlayer(id);
+                        check(!Sv.user(who).legs.move(who,Legs.DASH_BASE),"dash cooldown enforced");
+                    }).join();
+                    grab(mc,"airdash");
+                }
+                case 2110 -> {
+                    check(mc.player.onGround(),"dash landed");
+                    server.submit(()->{
+                        var who=server.getPlayerList().getPlayer(id);
+                        check(Sv.user(who).legs.move(who,Legs.DASH_BASE+4),"ground dash after recovery");
+                    }).join();
+                }
+                case 2132 -> {
                     if(audioTest)return;
                     System.out.println("SV INTEGRATED PASS");
                     mc.stop();

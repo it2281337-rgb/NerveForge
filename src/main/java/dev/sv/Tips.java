@@ -158,8 +158,12 @@ public final class Tips {
             case "springs" -> {
                 line(out,TEXT,tr("launch",num(LegStats.of(m).velocity())));
                 line(out,GOLD,tr("hold",key(LegClient.key)));
+                if(Skill.DOUBLE_JUMP.owned(m))line(out,GOLD,I18n.get("sv.do_jump",key(Minecraft.getInstance().options.keyJump)));
             }
-            case "runners" -> line(out,GOLD,tr("auto"));
+            case "runners" -> {
+                line(out,GOLD,tr("auto"));
+                if(Skill.AIR_DASH.owned(m))line(out,GOLD,I18n.get("sv.do_dash",key(LegClient.key)));
+            }
         }
         line(out,DIM,tr("clinic",key(Client.menu)));
     }

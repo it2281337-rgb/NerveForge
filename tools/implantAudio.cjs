@@ -54,6 +54,7 @@ function clip(src,a,b,at=0,g=1,speed=1,fade=.045){
  },.002,fade);
 }
 function render(id,d,db,count,make,loop=false){
+ if(process.env.NF_LEGS_ONLY==='1' && id!=='double_jump' && id!=='air_dash')return;
  const sounds=[];
  for(let v=0;v<count;v++){
   detune=count===1?1:[.954,1.02,1.078, .91,1.13][v];
@@ -125,6 +126,19 @@ for(const [id,f] of [['quake',80],['shockwave',132],['land',181]]){
 }
 render('berserk',1.13,-12,1,()=>{clip(start,.85,1.68,0,.74,.78);clip(wire,12.67,13.21,0,.52,.71);sub(0,1.25,.84);for(let i=0;i<4;i++){motor(i*.066,.65,48+i*14,139+i*4,.31);metal(i*.098,138+i*55,.8);}air(.18,.91,100,2680,1,.03,32);sub(.39,1);});
 render('rage_end',.86,-15,1,()=>{clip(start,2.91,3.54,0,1,.89);motor(0,.55,168,41,.52);metal(.086,165,.85);air(.06,.77,460,4820,.86,.008,18);sub(.43,.58);});
+// Two short actuator clicks and an ascending air charge, versus a horizontal turbine rush.
+render('double_jump',.43,-15,3,v=>{
+ metal(0,387+v*27,.48,.115);metal(.059,657,.39,.115);
+ clip(wire,1.31+v*.025,1.49+v*.025,0,.49,1.15);
+ sub(.048,.66,.29);air(.028,.39,300,6100,.94,.037,28);
+ motor(.056,.25,145,740,.28);sweep(.114,.23,630,846,.058,3);
+});
+render('air_dash',.49,-15,3,v=>{
+ clip(start,.08+v*.05,.43+v*.05,0,.56,1.06);
+ metal(.006,195,.84,.095);sub(.021,.91,.36);
+ motor(.006,.21,115,428,.41);air(.01,.46,95,2500,.98,.054,12);
+ air(.076,.38,1650,7400,.47,.02);sweep(.095,.34,367,61,.19,2,.29);
+});
 render('spring',.39,-15,2,()=>{motor(0,.15,95,580,.21);sub(.035,.68);air(.044,.34,220,5400,.78,.009);metal(.021,371,.6);});
 render('boost',.32,-22,2,()=>{air(.01,.28,290,3180,.5,.067);motor(.02,.2,124,340,.1);});
 render('bio',.58,-16,1,()=>{air(.03,.46,820,5730,.56,.008);metal(0,512,.61);sweep(.125,.42,323,347,.039,2);clip(wire,3.8,4.14,.11,.62);});
