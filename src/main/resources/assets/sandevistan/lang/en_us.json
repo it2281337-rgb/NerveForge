@@ -543,7 +543,7 @@
   "cyber.sandevistan.stress": "Stress %s%%",
   "cyber.sandevistan.load": "Load %s/%s → %s",
   "cyber.sandevistan.limit": "Installation limit — %s",
-  "cyber.sandevistan.stressHint": "Overload risks faults. Cyberpsychosis inflicts damage.",
+  "cyber.sandevistan.stressHint": "Overload can cause faults, weakness and impaired vision.",
   "cyber.sandevistan.stock32": "In bag %s",
   "item.sandevistan.gorilla_arms.category": "ARMS  /  Force",
   "item.sandevistan.gorilla_arms.about": "Charge a punch or slam the ground.",

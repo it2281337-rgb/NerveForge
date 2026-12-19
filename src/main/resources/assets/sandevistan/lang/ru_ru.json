@@ -543,7 +543,7 @@
   "cyber.sandevistan.stress": "Стресс %s%%",
   "cyber.sandevistan.load": "Нагрузка %s/%s → %s",
   "cyber.sandevistan.limit": "Предел установки — %s",
-  "cyber.sandevistan.stressHint": "Перегрузка грозит сбоями. Киберпсихоз наносит урон.",
+  "cyber.sandevistan.stressHint": "Перегрузка грозит сбоями, слабостью и нарушением зрения.",
   "cyber.sandevistan.stock32": "В сумке %s",
   "item.sandevistan.gorilla_arms.category": "РУКИ  /  Сила",
   "item.sandevistan.gorilla_arms.about": "Заряженный удар и ударная волна.",

@@ -88,10 +88,12 @@ public class PhysiologyChecks {
             Sv.data(p).remove("cd_kerenzikov");
             verify(hit(p,shot).isCanceled() && phys.pulse>0,"automatic sprint dodge");
             verify(!hit(p,shot).isCanceled(),"no sustained projectile immunity");
-            verify(Neural.damage(20,0)==2 && Neural.damage(20,5)==4.5f,"damage scales with overload");
-            verify(Neural.damage(2,5)==1 && Neural.damage(1,5)==0,"critical health safeguard");
+            float beforeCrisis=p.getHealth();
             Neural.consequences(p,3,5);
             verify(Sv.data(p).getInt(Neural.CRISIS)==10 && p.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS),"crisis warning");
+            for(int step=1;step<24;step++)Neural.consequences(p,3,5);
+            verify(beforeCrisis>1 && p.getHealth()==beforeCrisis,"sustained crisis preserves health");
+            verify(p.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS),"crisis retains vision loss");
             Neural.consequences(p,2,2);
             verify(!Sv.data(p).contains(Neural.CRISIS),"crisis clears");
 

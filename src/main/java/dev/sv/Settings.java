@@ -26,8 +26,7 @@ final class Settings {
         stressGain=s.defineInRange("stressGain",1.0,0.0,10.0),
         relief=s.defineInRange("stressRecovery",1.0,0.0,10.0),
         failureChance=s.defineInRange("failureChance",0.18,0.0,1.0);
-    static final IntValue crisisInterval=s.defineInRange("crisisDamageIntervalTicks",60,20,600);
-    static final DoubleValue crisisDamage=s.defineInRange("crisisDamageHP",2.0,0.0,10.0);
+    static final IntValue blindnessInterval=s.comment("Base interval for vision loss in ticks. Legacy config key retained for existing worlds.").defineInRange("crisisDamageIntervalTicks",60,20,600);
     static final IntValue apogeeBonus=s.defineInRange("apogeeExtensionTicks",60,0,200);
     static final DoubleValue falconDamage=s.defineInRange("falconMeleeMultiplier",1.25,1.0,3.0);
     static final BooleanValue reduceFlash=c.define("reduceFlashing",false);

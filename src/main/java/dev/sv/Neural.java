@@ -46,11 +46,6 @@ final class Neural {
     static double stressFloor(double excess){
         return Math.min(95,excess*180);
     }
-    static float damage(float health,int tier){
-        // Persistent overload must leave a route back to the clinic after respawn.
-        float amount=Settings.crisisDamage.get().floatValue()*(1+tier*.25f);
-        return Math.clamp(amount,0f,Math.max(0f,health-1f));
-    }
     static void consequences(ServerPlayer p,int severity,int tier){
         var data=Sv.data(p);
         if(severity<3){
@@ -59,7 +54,7 @@ final class Neural {
             return;
         }
         int elapsed=data.getInt(CRISIS)+10;
-        int interval=Math.max(20,Settings.crisisInterval.get()-tier*5);
+        int interval=Math.max(20,Settings.blindnessInterval.get()-tier*5);
         if(!data.contains(CRISIS)){
             p.displayClientMessage(net.minecraft.network.chat.Component.translatable("edge.stage.3")
                 .withColor(0xff4146),true);
@@ -69,8 +64,6 @@ final class Neural {
         Sv.effect(p,MobEffects.MOVEMENT_SLOWDOWN,1+tier/3,25);
         if(elapsed>=interval && data.contains(CRISIS)){
             elapsed=0;
-            float amount=damage(p.getHealth(),tier);
-            if(amount>0 && !p.isCreative())p.hurt(p.damageSources().magic(),amount);
             if(tier>=2 && p.isAlive())Sv.effect(p,MobEffects.BLINDNESS,1,16+tier*2);
         }
         data.putInt(CRISIS,elapsed);
