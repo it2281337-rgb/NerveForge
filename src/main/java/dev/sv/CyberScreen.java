@@ -114,6 +114,7 @@ public final class CyberScreen extends Screen {
     }
     @Override public boolean isPauseScreen(){return false;}
     @Override public void removed(){
+        tree.cancel();
         closedAt=Util.getMillis();
         if(minecraft!=null && minecraft.getConnection()!=null){
             Client.play("link_close");
@@ -137,11 +138,22 @@ public final class CyberScreen extends Screen {
         if(Client.frame.state()==2)return tr("wait",seconds(Client.frame.lock()));
         return "";
     }
+    @Override protected void init(){
+        tree.cancel();
+    }
+    void advanceHold(long now,boolean focused){
+        if(skills && focused)tree.advance(now);
+        else tree.cancel();
+    }
+    @Override public void mouseMoved(double mx,double my){
+        if(skills)tree.pointer((mx-ox())/scale(),(my-oy())/scale());
+    }
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         if(minecraft.player==null || Client.profile==null)return;
         if(startX==Integer.MIN_VALUE){startX=mx;startY=my;}
         moved|=Math.abs(mx-startX)+Math.abs(my-startY)>2;
         long now=Util.getMillis();
+        advanceHold(now,minecraft.isWindowActive());
         float dt=Mth.clamp((now-last)/1000f,.001f,.1f);
         last=now;
         if(Client.surgeryAt!=lastOperation){
@@ -659,11 +671,12 @@ public final class CyberScreen extends Screen {
     }
     @Override public boolean keyPressed(int key,int scancode,int modifiers){
         if(Client.menu.matches(key,scancode) || minecraft.options.keyInventory.matches(key,scancode)){onClose();return true;}
-        if(key==258){skills=!skills;return true;}
+        if(key==258){tree.cancel();skills=!skills;return true;}
         return super.keyPressed(key,scancode,modifiers);
     }
     @Override public boolean mouseClicked(double mx,double my,int button){
         if(button!=0 || Client.profile==null)return false;
+        tree.cancel();
         double x=(mx-ox())/scale(),y=(my-oy())/scale();
         if(inside(x,y,390,4,20,21)){onClose();return true;}
         if(sockets)return socketClick(x,y);
@@ -708,10 +721,18 @@ public final class CyberScreen extends Screen {
         return false;
     }
     @Override public boolean mouseReleased(double x,double y,int button){
-        rotating=false;tree.dragging=false;return true;
+        if(button==0){
+            mouseMoved(x,y);
+            advanceHold(Util.getMillis(),minecraft.isWindowActive());
+            tree.cancel();
+            rotating=false;
+            tree.dragging=false;
+        }
+        return true;
     }
     @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){
         if(button!=0)return false;
+        mouseMoved(x,y);
         if(skills && tree.dragging){tree.move(dx/scale(),dy/scale());return true;}
         if(!skills && rotating){yaw=target=(float)(yaw+dx/scale()*2.2);return true;}
         return false;
@@ -719,6 +740,7 @@ public final class CyberScreen extends Screen {
     @Override public boolean mouseScrolled(double mx,double my,double dx,double dy){
         double x=(mx-ox())/scale(),y=(my-oy())/scale();
         if(!skills || !inside(x,y,12,54,232,151))return false;
+        tree.cancel();
         tree.zoom(x,y,dy);return true;
     }
 }

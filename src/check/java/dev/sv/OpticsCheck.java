@@ -89,6 +89,12 @@ public class OpticsCheck {
     }
     static int scanA,scanB,drop;
     static final net.minecraft.core.BlockPos shutter=new net.minecraft.core.BlockPos(4,121,2);
+    static void hold(CyberScreen s,int x,int y){
+        check(s.mouseClicked(s.screenX(x),s.screenY(y),0),"press skill");
+        s.advanceHold(net.minecraft.Util.getMillis()+550,true);
+        s.advanceHold(net.minecraft.Util.getMillis()+850,true);
+        s.mouseReleased(s.screenX(x),s.screenY(y),0);
+    }
     static void click(CyberScreen s,int x,int y){
         if(!s.mouseClicked(s.screenX(x),s.screenY(y),0))throw new AssertionError("button "+x+","+y);
         s.mouseReleased(s.screenX(x),s.screenY(y),0);
@@ -289,8 +295,28 @@ public class OpticsCheck {
                 case 117 -> click((CyberScreen)mc.screen,185,113);
                 case 135 -> grab(mc,"implant");
                 case 141 -> click((CyberScreen)mc.screen,260,14);
-                case 148 -> {click((CyberScreen)mc.screen,330,196);Client.action(0);}
-                case 160 -> {
+                case 143 -> {
+                    var screen=(CyberScreen)mc.screen;
+                    click(screen,41,169);
+                    check(!screen.mouseClicked(screen.screenX(330),screen.screenY(196),0),"no purchase button");
+                    screen.mouseClicked(screen.screenX(41),screen.screenY(169),0);
+                    screen.mouseDragged(screen.screenX(91),screen.screenY(169),0,50,0);
+                    screen.mouseMoved(screen.screenX(41),screen.screenY(169));
+                    screen.advanceHold(net.minecraft.Util.getMillis()+650,true);
+                    screen.mouseReleased(screen.screenX(41),screen.screenY(169),0);
+                }
+                case 148 -> {
+                    check(p.mask().isEmpty() && p.points()==10,"tap and pointer exit cancel skill purchase");
+                    var screen=(CyberScreen)mc.screen;
+                    check(screen.mouseClicked(screen.screenX(41),screen.screenY(169),0),"start skill hold");
+                }
+                case 153 -> grab(mc,"skillCharge");
+                case 163 -> {
+                    var screen=(CyberScreen)mc.screen;
+                    screen.mouseReleased(screen.screenX(41),screen.screenY(169),0);
+                    grab(mc,"skillUnlocked");
+                }
+                case 167 -> {
                     check(p.mask().equals(Skill.legacy(1)) && p.points()==9 && p.stats().duration()==240,"skill once");
                     var screen=(CyberScreen)mc.screen;
                     click(screen,41,129);
@@ -345,7 +371,7 @@ public class OpticsCheck {
                 case 745 -> {check(!p.eyes()&&p.lenses()==2&&p.installed(),"eye extraction");click((CyberScreen)mc.screen,304,175);}
                 case 780 -> grab(mc,"eyes");
                 case 782 -> click((CyberScreen)mc.screen,260,14);
-                case 792 -> click((CyberScreen)mc.screen,330,196);
+                case 792 -> hold((CyberScreen)mc.screen,70,169);
                 case 801 -> {check(Skill.RANGE.owned(p.mask()),"eye skill");Client.action(Skill.FOCUS.ordinal());}
                 case 809 -> Client.action(Skill.ZOOM.ordinal());
                 case 817 -> Client.action(Skill.NIGHT.ordinal());
@@ -528,9 +554,9 @@ public class OpticsCheck {
                 case 1376 -> {
                     check(p.legs()==1,"retained springs");
                     click((CyberScreen)mc.screen,260,14);
-                    click((CyberScreen)mc.screen,96,91);
-                    click((CyberScreen)mc.screen,330,196);
+                    hold((CyberScreen)mc.screen,96,91);
                 }
+                case 1382 -> grab(mc,"springPurchase");
                 case 1385 -> {
                     check(Skill.CUSHION.owned(p.mask()),"wide skill purchase from UI");
                     grab(mc,"legsTree");

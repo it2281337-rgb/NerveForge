@@ -26,7 +26,31 @@ final class CyberScreenTree {
         {16,56,84,146,16,84,146,0,511}, {130,68,40,16,0,124,68,124,0},
         {4,14,4,56,72,56,132,260,0}, {0,120,4,252,0,127,4,56,0}, {32,48,56,316,318,316,56,48,32}
     };
-    private Skill chosen,previous;
+    private Skill chosen,previous,held;
+    private static final int HOLD_MS=500;
+    private long started,revision;
+    private float charge;
+
+    void cancel(){
+        held=null;
+        charge=0;
+    }
+    void pointer(double sx,double sy){
+        if(held!=null && at(sx,sy)!=held)cancel();
+    }
+    void advance(long now){
+        if(held==null)return;
+        if(Client.profile==null || Client.profile.revision()!=revision || !reason(held).isEmpty()){
+            cancel();
+            return;
+        }
+        charge=Mth.clamp((now-started)/(float)HOLD_MS,0,1);
+        if(charge>=1){
+            int op=held.ordinal();
+            cancel(); // Consume this press before sending, even on a delayed server.
+            Client.action(op);
+        }
+    }
     private java.util.Set<String> known,newlyLearned=java.util.Set.of();
     private final float[] glow=new float[Skill.values().length];
     private long learnedAt,focusAt;
@@ -173,6 +197,11 @@ final class CyberScreenTree {
             if(node!=null){
                 if(node!=chosen)Client.play("select");
                 chosen=node;
+                if(reason(node).isEmpty()){
+                    held=node;
+                    started=net.minecraft.Util.getMillis();
+                    revision=Client.profile.revision();
+                }
             }
             else dragging=true;
             return true;
@@ -182,11 +211,6 @@ final class CyberScreenTree {
             else if(sx>282)zoom(128,121,1);
             else {scale=1;panX=panY=0;}
             return true;
-        }
-        if(inside(sx,sy,254,188,153,17) && reason(chosen).isEmpty()){
-            Client.action(chosen.ordinal());return true;
-        }else if(inside(sx,sy,254,188,153,17)){
-            Client.play("denied");return true;
         }
         return false;
     }
@@ -276,17 +300,20 @@ final class CyberScreenTree {
                     c.box(ox-2,oy,5,4,RED);
                     c.box(ox,oy+1,1,2,INK);
                 }
-                if(skill==chosen){
+                if(skill==chosen && held==null){
                     int d=radius+2+Math.max(0,4-(int)((now-focusAt)/27));
                     c.frame(x-d,y-d,2*d+1,2*d+1,5,alpha(PAPER,pulse+125));
                 }
+                if(skill==held)chargeNode(c,x,y,radius,charge);
                 if(now-learnedAt<690 && skill.owned(newlyLearned)){
                     float t=(now-learnedAt)/690f;
-                    int d=11+Math.round(t*22);
+                    int d=radius+Math.round(20*(1-(1-t)*(1-t)*(1-t)));
                     c.frame(x-d,y-d,d*2+1,d*2+1,4,alpha(AMBER,Math.round((1-t)*255)));
                     for(int i=0;i<8;i++){
                         double angle=i*Math.PI/4+t*.6;
-                        c.box(x+(int)(Math.cos(angle)*d),y+(int)(Math.sin(angle)*d),2,2,alpha(PAPER,(int)(240*(1-t))));
+                        int px=x+(int)(Math.cos(angle)*d),py=y+(int)(Math.sin(angle)*d);
+                        c.box(px-2,py-2,5,5,alpha(AMBER,(int)(96*(1-t))));
+                        c.box(px,py,i%2==0?3:1,1,alpha(PAPER,(int)(255*(1-t))));
                     }
                     c.box(x-10,y-10,21,21,alpha(PAPER,(int)(155*(1-t)*(1-t))));
                 }
@@ -296,9 +323,29 @@ final class CyberScreenTree {
             c.g.disableScissor();
         }
         if(c.hit(217,30,85,18))c.tooltip(tr(c.x<237?"less":c.x>282?"more":"reset"),tr("zoom"));
-        if(hovered!=null)c.tooltip(name(hovered)+" · "+status(hovered),description(hovered),
+        if(hovered!=null && held==null && !(now-learnedAt<500 && hovered.owned(newlyLearned)))c.tooltip(name(hovered)+" · "+status(hovered),description(hovered),
                 tr("levelreq",hovered.level())+"  /  "+tr("cost",hovered.cost()));
         info(c);
+    }
+
+    // Two synchronized traces start at the top and meet below the node.
+    private static void chargeNode(CyberScreenCanvas c,int x,int y,int radius,float t){
+        int r=radius+2;
+        int n=Math.round(4*r*t);
+        int scan=y+radius-Math.round(2*radius*t);
+        int w=radius-Math.abs(scan-y)/2;
+        c.box(x-w,scan-2,2*w+1,5,alpha(AQUA,46));
+        c.box(x-w,scan,2*w+1,1,alpha(PAPER,200));
+        for(int sign=-1;sign<=1;sign+=2){
+            int top=Math.min(r,n),side=Mth.clamp(n-r,0,2*r),bottom=Math.max(0,n-3*r);
+            int edge=x+sign*r;
+            c.box(sign<0?x-top:x,y-r,top+1,1,AQUA);
+            c.box(edge,y-r,1,side,AQUA);
+            c.box(sign<0?edge:edge-bottom,y+r,bottom,1,AQUA);
+            int tx=x+sign*(top-bottom),ty=y-r+side;
+            c.box(tx-2,ty-2,5,5,alpha(AQUA,88));
+            c.box(tx-1,ty-1,3,3,PAPER);
+        }
     }
 
     /** Chamfers are rasterized in model coordinates to retain sharp joins when zooming. */
@@ -396,7 +443,14 @@ final class CyberScreenTree {
             c.box(254,188,153,17,alpha(AMBER,42));
             c.glyph(265,196,AMBER,0,0,2,4,136,80,32,0,0);
             c.text(tr("own"),275,193,128,AMBER);
-        }else c.action(tr("buy"),254,188,153,usable,AQUA,true);
+        }else if(usable){
+            c.box(254,202,153,2,alpha(AQUA,50));
+            int fill=Math.round(153*charge);
+            c.box(254,201,fill,4,alpha(AQUA,48));
+            c.box(254,202,fill,2,AQUA);
+            c.text(tr("buy"),254,190,held==null?153:120,AQUA);
+            if(held!=null)c.right((int)(100*charge)+"%",407,190,31,PAPER);
+        }else c.text(tr("locked"),254,192,153,RED);
         if(!usable && c.hit(254,188,153,17))c.tooltip(reason);
     }
 }
