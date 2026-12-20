@@ -11,10 +11,11 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 /** Merge data-pack entries before new village starts are computed. Never edit existing chunks. */
 @EventBusSubscriber(modid="sandevistan")
 final class VillageClinics {
+    static final java.util.List<String> STYLES=java.util.List.of("plains","desert","savanna","taiga","snowy");
     @SubscribeEvent
     public static void register(ServerAboutToStartEvent event){
         var pools=event.getServer().registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
-        for(String style:new String[]{"plains","desert","savanna","taiga","snowy"}){
+        for(String style:STYLES){
             String path="village/"+style+"/";
             var houses=pools.get(ResourceLocation.withDefaultNamespace(path+"houses"));
             var clinics=pools.get(Sv.id(path+"clinics"));

@@ -46,13 +46,8 @@ final class Memorial extends Feature<NoneFeatureConfiguration> {
         for(var start:villages){
             if(!start.isValid())continue;
             // Each intersecting chunk independently chooses the same candidate, even with parallel generation.
-            var rng=RandomSource.create(region.getSeed() ^ start.getChunkPos().toLong() ^ 0x68696c6c73696465L);
-            if(rng.nextInt(5)!=0)continue;
-            var options=start.getBoundingBox().intersectingChunks().filter(c->{
-                int x=c.getMiddleBlockX(),z=c.getMiddleBlockZ();
-                return start.getPieces().stream().anyMatch(piece->piece.getBoundingBox().intersects(x-17,z-17,x+17,z+17));
-            }).toList();
-            if(options.isEmpty() || !chunk.equals(options.get(rng.nextInt(options.size()))))continue;
+            var rng=random(region.getSeed(),start.getChunkPos());
+            if(!chunk.equals(candidate(start,rng)))continue;
             var structures=manager.startsForStructure(chunk,s->true);
             int offset=rng.nextInt(144);
             for(int i=0;i<144;i++){
@@ -72,6 +67,17 @@ final class Memorial extends Feature<NoneFeatureConfiguration> {
         return false;
     }
 
+    static RandomSource random(long seed,ChunkPos pos){
+        return RandomSource.create(seed ^ pos.toLong() ^ 0x68696c6c73696465L);
+    }
+    static ChunkPos candidate(StructureStart start,RandomSource rng){
+        if(rng.nextInt(5)!=0)return null;
+        var options=start.getBoundingBox().intersectingChunks().filter(c->{
+            int x=c.getMiddleBlockX(),z=c.getMiddleBlockZ();
+            return start.getPieces().stream().anyMatch(piece->piece.getBoundingBox().intersects(x-17,z-17,x+17,z+17));
+        }).toList();
+        return options.isEmpty()?null:options.get(rng.nextInt(options.size()));
+    }
     private static boolean clearOfBuildings(Iterable<StructureStart> structures,int x,int z){
         for(var start:structures)for(var piece:start.getPieces())
             if(piece.getBoundingBox().intersects(x-2,z-2,x+2,z+2))return false;

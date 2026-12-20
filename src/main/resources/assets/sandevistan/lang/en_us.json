@@ -898,5 +898,11 @@
   "rp.passive": "Tier %s • recovery +%s%%",
   "rp.calibratePassive": "+6%% recovery per tier. Tier II consumes a blueprint.",
   "rp.passive1": "Filter • recovery +10%%",
-  "rp.passive3": "Hybrid • capacity +3, recovery +14%%"
+  "rp.passive3": "Hybrid • capacity +3, recovery +14%%",
+  "sv.find.start": "Searching for %s within %s blocks…",
+  "sv.find.hit": "%s at %s, %s blocks away horizontally",
+  "sv.find.missing": "No %s found within %s blocks.",
+  "sv.find.error": "Search interrupted. Could not check a chunk.",
+  "sv.find.busy": "Too many searches. Try again later.",
+  "sv.find.progress": "Searching for %s. Remaining areas: %s."
 }

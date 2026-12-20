@@ -10,6 +10,25 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public class Checks {
     @GameTest(template="room")
+    public static void locate(GameTestHelper h){
+        var server=h.getLevel().getServer();
+        var dispatcher=server.getCommands().getDispatcher();
+        var src=server.createCommandSourceStack().withPermission(2);
+        String prefix="locate structure ";
+        var suggestions=dispatcher.getCompletionSuggestions(dispatcher.parse(prefix,src)).join().getList();
+        var names=new java.util.ArrayList<>(List.of("sandevistan:memorial","sandevistan:clinic"));
+        for(String style:VillageClinics.STYLES)names.add("sandevistan:village/"+style+"/clinic");
+        for(String id:names){
+            h.assertTrue(suggestions.stream().anyMatch(s->s.getText().equals(id)),"completion "+id);
+            var parsed=dispatcher.parse(prefix+id+" 512",src);
+            h.assertTrue(!parsed.getReader().canRead() && parsed.getContext().getCommand()!=null,"radius "+id);
+            h.assertTrue(dispatcher.parse(prefix+id,src.withPermission(0)).getReader().canRead(),"operator permissions");
+            h.assertTrue(dispatcher.parse(prefix+id+" 16385",src).getReader().canRead(),"radius cap");
+        }
+        h.assertTrue(!dispatcher.parse(prefix+"minecraft:stronghold",src).getReader().canRead(),"vanilla locate preserved");
+        h.succeed();
+    }
+    @GameTest(template="room")
     public static void ripper(GameTestHelper h){
         var level=h.getLevel();
         var pools=level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL);

@@ -14,6 +14,7 @@ import static net.minecraft.commands.Commands.*;
 
 final class TestCommands {
     static void register(RegisterCommandsEvent event) {
+        Landmarks.register(event);
         var root=literal("sv").requires(source -> source.hasPermission(2));
         root.executes(c -> report(c.getSource(), c.getSource().getPlayerOrException()));
         root.then(target(literal("status"), (s,p,n) -> report(s,p)));
