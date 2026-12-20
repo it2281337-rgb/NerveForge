@@ -27,8 +27,8 @@ final class RipperCheck {
         test(model.placeInWorld(l,origin,origin,settings,l.random,2),"plains template placed");
         test(Clinic.intact(l,origin.offset(2,1,5)) && l.getBlockState(origin.offset(7,1,3)).is(Ripper.TERMINAL.get())
             && l.getBlockState(origin.offset(7,1,5)).is(Ripper.STATION.get()),"furniture intact");
-        test(l.getBlockEntity(origin.offset(7,1,6)) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity barrel &&
-            barrel.getLootTable()!=null && barrel.getLootTable().location().equals(Sv.id("chests/clinic")),"clinic barrel");
+        test(l.getBlockEntity(origin.offset(7,1,6)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest &&
+            chest.getLootTable()!=null && chest.getLootTable().location().equals(Sv.id("chests/clinic")),"clinic chest");
         p.teleportTo(l,25.5,120,-4.5,0,-11);
         l.setDayTime(1000);
         l.setBlock(pos,Blocks.AIR.defaultBlockState(),3);

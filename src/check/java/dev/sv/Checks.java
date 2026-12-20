@@ -9,6 +9,43 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("sandevistan")
 @PrefixGameTestTemplate(false)
 public class Checks {
+    @GameTest(template="room",batch="clinic",timeoutTicks=500)
+    public static void employment(GameTestHelper h){
+        var level=h.getLevel();
+        level.setDayTime(2000L);
+        var origin=h.absolutePos(net.minecraft.core.BlockPos.ZERO);
+        var settings=new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setKnownShape(true);
+        var model=level.getStructureManager().get(Sv.id("village/plains/clinic")).orElseThrow();
+        h.assertTrue(model.placeInWorld(level,origin,origin,settings,level.random,2),"place clinic");
+        var doc=h.spawn(EntityType.VILLAGER,4,1,5);
+        doc.setNoAi(false);
+        h.assertTrue(doc.getVillagerData().getProfession()==net.minecraft.world.entity.npc.VillagerProfession.NONE,"unemployed adult");
+        h.succeedWhen(()->h.assertTrue(Ripper.doctor(doc) && doc.getBrain()
+            .getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE)
+            .filter(site->site.pos().equals(origin.offset(2,1,5))).isPresent(),"villager must claim couch unassisted"));
+    }
+
+    @GameTest(template="room")
+    public static void upgradeSites(GameTestHelper h){
+        var level=h.getLevel();
+        var foot=h.absolutePos(new net.minecraft.core.BlockPos(1,1,1));
+        var old=foot.east();
+        var couch=Clinic.COUCH.get().defaultBlockState();
+        level.setBlock(foot,couch,18);
+        level.setBlock(foot.north(),couch.setValue(Clinic.Couch.PART,net.minecraft.world.level.block.state.properties.BedPart.HEAD),18);
+        level.setBlock(old,Ripper.TERMINAL.get().defaultBlockState(),3);
+        h.runAfterDelay(3,()->{
+            var sites=level.getPoiManager();
+            var site=sites.getType(foot).orElseThrow();
+            sites.remove(foot);
+            sites.add(old,site);
+            Ripper.restoreSites(new net.neoforged.neoforge.event.level.ChunkEvent.Load(level.getChunkAt(old),false));
+            Ripper.restoreSites(new net.neoforged.neoforge.event.level.ChunkEvent.Load(level.getChunkAt(foot),false));
+            h.assertTrue(sites.getType(old).isEmpty() && sites.existsAtPosition(Ripper.POI.getKey(),foot),"repair old section");
+            h.succeed();
+        });
+    }
+
     @GameTest(template="room")
     public static void locate(GameTestHelper h){
         var server=h.getLevel().getServer();
@@ -40,8 +77,13 @@ public class Checks {
                 .containsAll(((dev.sv.mixin.VillagePoolAccess)clinics).sv$weights()),"pool "+style);
             h.assertTrue(level.getStructureManager().get(Sv.id(path+"clinic")).isPresent(),"template "+style);
         }
-        var state=Ripper.TERMINAL.get().defaultBlockState();
-        h.assertTrue(net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state).orElseThrow().is(Ripper.POI.getKey()),"terminal POI");
+        for(var state:Clinic.COUCH.get().getStateDefinition().getPossibleStates()){
+            boolean foot=state.getValue(Clinic.Couch.PART)==net.minecraft.world.level.block.state.properties.BedPart.FOOT;
+            var site=net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state);
+            h.assertTrue(foot==site.isPresent(),"one site per couch");
+            if(foot)h.assertTrue(site.get().is(Ripper.POI.getKey()) && site.get().is(net.minecraft.tags.PoiTypeTags.ACQUIRABLE_JOB_SITE),"claimable couch");
+        }
+        h.assertTrue(net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(Ripper.TERMINAL.get().defaultBlockState()).isEmpty(),"terminal is diagnostic only");
         var doc=h.spawn(EntityType.VILLAGER,1,1,1);
         doc.setVillagerData(doc.getVillagerData().setProfession(Ripper.JOB.get()));
         h.assertTrue(Ripper.doctor(doc) && doc.getOffers().size()==2,"ripper offers");

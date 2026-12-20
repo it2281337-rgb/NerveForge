@@ -34,8 +34,11 @@ public final class Ripper {
         PRINT=Sv.ITEMS.registerSimpleItem("blueprint",new Item.Properties().rarity(Rarity.EPIC));
     private static final DeferredRegister<PoiType> POINTS=DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE,"sandevistan");
     private static final DeferredRegister<VillagerProfession> JOBS=DeferredRegister.create(Registries.VILLAGER_PROFESSION,"sandevistan");
+    // Keep the 3.4 POI key in saved sections and datapacks. One ticket per two-block couch.
     static final DeferredHolder<PoiType,PoiType> POI=POINTS.register("medical_terminal",()->new PoiType(
-        ImmutableSet.copyOf(TERMINAL.get().getStateDefinition().getPossibleStates()),1,1));
+        Clinic.COUCH.get().getStateDefinition().getPossibleStates().stream()
+            .filter(s->s.getValue(Clinic.Couch.PART)==net.minecraft.world.level.block.state.properties.BedPart.FOOT)
+            .collect(ImmutableSet.toImmutableSet()),1,1));
     static final DeferredHolder<VillagerProfession,VillagerProfession> JOB=JOBS.register("ripperdoc",()->
         new VillagerProfession("sandevistan:ripperdoc",h->h.is(POI.getKey()),h->h.is(POI.getKey()),
             ImmutableSet.of(),ImmutableSet.of(),Sv.sounds.get("ripper_work").get()));
@@ -61,6 +64,18 @@ public final class Ripper {
             if(player instanceof ServerPlayer p)Sv.user(p).practice.open(p,pos,null);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
+    }
+    // Previously validated POI sections aren't automatically rescanned after an upgrade.
+    @SubscribeEvent public static void restoreSites(net.neoforged.neoforge.event.level.ChunkEvent.Load e){
+        if(e.isNewChunk() || !(e.getLevel() instanceof net.minecraft.server.level.ServerLevel level)
+                || !(e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk))return;
+        var sites=level.getPoiManager();
+        chunk.findBlocks(s->s.is(TERMINAL.get()) || POI.get().is(s),(p,s)->{
+            boolean registered=sites.existsAtPosition(POI.getKey(),p);
+            if(s.is(TERMINAL.get())){
+                if(registered)sites.remove(p.immutable());
+            }else if(!registered)sites.add(p.immutable(),net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(s).orElseThrow());
+        });
     }
     static boolean doctor(Villager v){return v.isAlive() && !v.isBaby() && !v.isSleeping() && v.getVillagerData().getProfession()==JOB.get();}
     @SubscribeEvent public static void consult(PlayerInteractEvent.EntityInteract e){

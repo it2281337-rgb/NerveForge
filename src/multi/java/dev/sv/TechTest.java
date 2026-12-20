@@ -52,6 +52,9 @@ final class TechTest {
                 level.setBlock(bed,state,26);
                 state.getBlock().setPlacedBy(level,bed,state,a,Clinic.COUCH_ITEM.get().getDefaultInstance());
                 Progress.addLevels(a,64);
+                // Keep repeated combat uploads below the random neural fault threshold.
+                // The independent physiology tests cover failures under overload.
+                Sv.data(a).putInt("shards",10);
                 Surgery.open(a,bed);
                 slot(a,BodySlot.DECK,1);
                 a.getInventory().setItem(6,Sv.IMPLANT.get().getDefaultInstance());
@@ -292,6 +295,7 @@ final class TechTest {
                 expect(!level.getBlockState(gate.below()).getValue(BlockStateProperties.OPEN),"disabled door");
             }
             case 605 -> {
+                Sv.data(a).remove("shards");
                 expect(level.getBlockState(gate.below()).getValue(BlockStateProperties.OPEN),"restored door");
                 Surgery.open(a,bed);
                 Progress.addPoints(a,10);

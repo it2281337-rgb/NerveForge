@@ -27,7 +27,8 @@ function item(name,a,b,d,e,u,v){
  const k=(name===terminal||name===station?'block.':'item.')+'sandevistan.'+name;
  t(k,a,b);t(k+'.desc',d,e);t(k+'.use',u,v)
 }
-item(terminal,'Медицинский терминал','Medical terminal','Показывает нагрузку, стресс и отказы.','Displays load, stress and faults.','ПКМ • Рабочее место рипера.','Use • Ripperdoc job site.');
+t('block.sandevistan.medical_couch.use','Рабочее место рипера','Ripperdoc job site');
+item(terminal,'Медицинский терминал','Medical terminal','Показывает нагрузку, стресс и отказы.','Displays load, stress and faults.','ПКМ • Диагностика имплантов.','Use • Implant diagnostics.');
 item(station,'Станция улучшения','Upgrade station','Калибровка • Модификации • Чипы','Calibration • Mods • Chips','ПКМ с имплантом в основной руке.','Use with an implant in your main hand.');
 item('alloy','Биосовместимый сплав','Biocompatible alloy','Изоляция интерфейсов имплантов.','Insulates implant interfaces.','Материал для станции и услуг рипера.','Used at the upgrade station and ripperdoc.');
 item('blueprint','Чертёж нейроинтерфейса','Neural interface blueprint','Нужен для ранга II или буфера.','Required for tier II or a buffer.','Одно применение • Клиники и мастера.','Single use • Clinics and master trades.');
@@ -69,7 +70,7 @@ for(const [k,a,b,d,e] of [
 for(const [id,parent,icon,a,b,d,e] of [
  ['start',null,'circuit','Первая схема','First circuit','Изготовьте плату или сплав','Craft a circuit or alloy'],
  ['craft','start','implant','Моя первая сборка','First build','Изготовьте имплант','Craft an implant'],
- ['clinic','start',terminal,'Приёмный покой','Check-in','Исследуйте бочку в новой клинике','Inspect an unopened clinic barrel'],
+ ['clinic','start',terminal,'Приёмный покой','Check-in','Откройте сундук в новой клинике','Inspect an unopened clinic chest'],
  ['memorial','start','capacity_shard','Архив памяти','Memory archive','Исследуйте сундук мемориала','Inspect a memorial chest'],
  ['upgrade','craft',station,'Тонкая настройка','Fine tuning','Улучшите имплант','Upgrade an implant'],
  ['build','upgrade','apogee','В пределах нормы','Within limits','Установите пять имплантов без перегруза','Fit five implants within tolerance'],

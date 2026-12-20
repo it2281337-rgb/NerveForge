@@ -126,8 +126,8 @@ function clinic(style,[wood,wall,base,roof,shape]){
     for(const [z,part] of [[5,'foot'],[4,'head']])block(2,1,z,'sandevistan:medical_couch',{facing:'north',part});
     block(7,1,3,'sandevistan:medical_terminal',{facing:'west'});
     block(7,1,5,'sandevistan:upgrade_station',{facing:'west'});
-    block(7,1,6,'barrel',{facing:'west'},{id:'minecraft:barrel',LootTable:loot});
-    block(1,1,2,'water_cauldron',{level:'3'});
+    block(7,1,6,'chest',{facing:'west',type:'single'},{id:'minecraft:chest',LootTable:loot});
+    block(1,1,2,'light_blue_stained_glass');
     block(1,2,2,'tripwire_hook',{facing:'east'});
     block(2,1,2,'polished_deepslate');
     block(2,2,2,'potted_cactus');
@@ -168,6 +168,9 @@ for(const [style,theme] of Object.entries(themes)){
         assert.equal(at(7,1,z).Name,'sandevistan:'+name);
         assert.equal(at(6,1,z).Name,'minecraft:air');
     }
+    assert.equal(at(7,1,6).Name,'minecraft:chest');
+    assert.equal(positions.get('7,1,6').nbt.id,'minecraft:chest');
+    assert.ok(!palette.some(b=>['minecraft:barrel','minecraft:water_cauldron','minecraft:cauldron'].includes(b.Name)));
     assert.equal(positions.get('7,1,6').nbt.LootTable,loot);
     json('worldgen/template_pool/'+id+'s',{name:'sandevistan:'+id+'s',fallback:'minecraft:empty',
         elements:[{weight:3,element:{element_type:'minecraft:single_pool_element',

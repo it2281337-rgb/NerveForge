@@ -29,6 +29,7 @@ final class PracticeScreen extends Screen {
         }
     }
     static void details(ItemStack stack,List<Component> lines){
+        if(stack.is(Clinic.COUCH_ITEM.get()))lines.add(Component.translatable("block.sandevistan.medical_couch.use").withColor(AQUA));
         if(stack.is(Ripper.PRINT.get()) || stack.is(Ripper.ALLOY.get()) || stack.is(Ripper.STATION_ITEM.get()) || stack.is(Ripper.TERMINAL_ITEM.get())){
             lines.add(Component.translatable(stack.getDescriptionId()+".desc").withColor(AQUA));
             lines.add(Component.translatable(stack.getDescriptionId()+".use").withColor(MUTED));
