@@ -59,3 +59,7 @@
 - [Все выпуски](https://github.com/it2281337-rgb/NerveForge/releases) · [Сообщить об ошибке](https://github.com/it2281337-rgb/NerveForge/issues)
 
 Исходники, соответствующие загружаемому JAR: [тег `v3.4.3`](https://github.com/it2281337-rgb/NerveForge/tree/v3.4.3).
+
+## Поддержать проект
+
+[Поддержать NerveForge через DonateX](https://donatex.gg/donate/n1t0s)
