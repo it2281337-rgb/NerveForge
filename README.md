@@ -50,6 +50,8 @@
 
 ## Документация
 
+- [Архив гайдов, изменений и отчётов](docs/README.md)
+
 - [Риперы, рецепты станции и настройки 3.4](https://github.com/it2281337-rgb/NerveForge/blob/v3.4.3/CHANGELOG-3.4-RU.md)
 - [Кибердеки, чипы и управление](https://github.com/it2281337-rgb/NerveForge/blob/v3.4.3/CHANGELOG-3.3-RU.md)
 - [Команды для тестового мира](https://github.com/it2281337-rgb/NerveForge/blob/v3.4.3/COMMANDS-RU.md)

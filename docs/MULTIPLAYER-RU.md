@@ -1,6 +1,6 @@
 # Nerveforge 3.0.3 • Сетевая игра
 
-На сервер и каждый клиент установите один и тот же nerveforge-3.0.3.jar. Встроенный ID остаётся sandevistan. Результаты текущей версии находятся в [TESTS-RU.md](TESTS-RU.md). Команды для повторной проверки приведены в [tools/pair/README.md](tools/pair/README.md).
+На сервер и каждый клиент установите один и тот же nerveforge-3.0.3.jar. Встроенный ID остаётся sandevistan. Результаты текущей версии находятся в [TESTS-RU.md](TESTS-RU.md). Команды для повторной проверки приведены в [../tools/pair/README.md](../tools/pair/README.md).
 
 ## Архив проверки Сандевистана 1.0.1
 
