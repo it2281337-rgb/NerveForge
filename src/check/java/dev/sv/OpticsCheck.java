@@ -99,6 +99,11 @@ public class OpticsCheck {
         if(!s.mouseClicked(s.screenX(x),s.screenY(y),0))throw new AssertionError("button "+x+","+y);
         s.mouseReleased(s.screenX(x),s.screenY(y),0);
     }
+    static void serviceClick(Minecraft mc,int x,int y){
+        var screen=(PracticeScreen)mc.screen;
+        float scale=Math.min(screen.width/420f,screen.height/232f);
+        check(screen.mouseClicked(screen.width*.5+(x-210)*scale,screen.height*.5+(y-116)*scale,0),"service click "+x+"/"+y);
+    }
     static void grab(Minecraft mc,String name){
         System.out.println("SV FPS "+name+" "+mc.getFps());
         net.minecraft.client.Screenshot.grab(mc.gameDirectory,name+".png",mc.getMainRenderTarget(),msg->{});
@@ -905,16 +910,27 @@ public class OpticsCheck {
                     mc.player.getInventory().selected=0;
                     server.submit(()->RipperCheck.station(server.getPlayerList().getPlayer(id))).join();
                 }
+                case 2134, 2144, 2161, 2170, 2186 -> mc.getToasts().clear();
+                case 2135 -> grab(mc,"lab");
+                case 2137 -> serviceClick(mc,223,127);
+                case 2139 -> serviceClick(mc,136,102);
                 case 2145 -> {
                     check(mc.screen instanceof PracticeScreen,"upgrade panel");
-                    grab(mc,"lab");mc.screen.onClose();
+                    grab(mc,"chip");mc.screen.onClose();
                 }
                 case 2151 -> server.submit(()->RipperCheck.doctor(server.getPlayerList().getPlayer(id))).join();
+                case 2162 -> grab(mc,"ripper");
+                case 2164 -> serviceClick(mc,311,14);
                 case 2171 -> {
                     check(mc.screen instanceof PracticeScreen,"doctor panel");
-                    grab(mc,"ripper");mc.screen.onClose();
+                    grab(mc,"diagnosis");mc.screen.onClose();
                 }
-                case 2184 -> grab(mc,"terminal");
+                case 2175 -> server.submit(()->RipperCheck.terminal(server.getPlayerList().getPlayer(id))).join();
+                case 2181 -> serviceClick(mc,347,213);
+                case 2187 -> {
+                    check(mc.screen instanceof PracticeScreen,"medical terminal");
+                    grab(mc,"terminal");mc.screen.onClose();
+                }
                 case 2194 -> server.submit(()->RipperCheck.recycle(server.getPlayerList().getPlayer(id))).join();
                 case 2205 -> {if(mc.screen!=null)mc.screen.onClose();}
                 case 2210 -> {

@@ -32,14 +32,14 @@ final class Practice {
         public Type<Order> type(){return ID;}
     }
     record Panel(long revision,int mode,int fee,int feedback,int load,int capacity,int stress,int severity,
-                 int timer,int fault,int duration,int refund,int rank,int[] slots) implements CustomPacketPayload{
+                 int timer,int fault,int duration,int refund,int rank,int doctorId,int[] slots) implements CustomPacketPayload{
         static final Type<Panel> ID=new Type<>(Sv.id("panel"));
         public Type<Panel> type(){return ID;}
         Panel(FriendlyByteBuf b){this(b.readLong(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),
-            b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readVarIntArray(32));}
+            b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readVarIntArray(32));}
         void write(FriendlyByteBuf b){
             b.writeLong(revision);
-            for(int i:new int[]{mode,fee,feedback,load,capacity,stress,severity,timer,fault,duration,refund,rank})b.writeInt(i);
+            for(int i:new int[]{mode,fee,feedback,load,capacity,stress,severity,timer,fault,duration,refund,rank,doctorId})b.writeInt(i);
             b.writeVarIntArray(slots);
         }
     }
@@ -131,7 +131,7 @@ final class Practice {
         }
         PacketDistributor.sendToPlayer(p,new Panel(revision,mode,Settings.serviceFee.get(),result,load,cap,
             (int)Math.round(Neural.stress(p)),Neural.stage(load/(double)cap,Neural.stress(p)),d.getInt(TIMER),
-            fault,d.getInt(Neural.FAULT),refund(p),doc==null?0:doc.getVillagerData().getLevel(),slots));
+            fault,d.getInt(Neural.FAULT),refund(p),doc==null?0:doc.getVillagerData().getLevel(),doc==null?-1:doc.getId(),slots));
     }
     static Map<Item,Integer> cost(int mode,int op,int fee,int quality){
         var result=new LinkedHashMap<Item,Integer>();

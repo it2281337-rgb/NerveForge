@@ -24,11 +24,12 @@ public final class CyberScreen extends Screen {
     private int previous=-1,previousKind;
     private boolean previousSkills;
     private float xp=-1;
-    private static int transition(long elapsed,int length){
+    static int transition(long elapsed,int length){
         float t=1-Mth.clamp(elapsed/(float)length,0f,1f);
         return (int)(t*t*255);
     }
 
+    static void closeTrace(){closedAt=Util.getMillis();}
     // Collapse the HUD trace after releasing focus so movement is never delayed.
     @net.neoforged.bus.api.SubscribeEvent
     public static void afterClose(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event){

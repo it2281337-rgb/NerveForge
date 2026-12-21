@@ -100,6 +100,9 @@ final class RipperCheck {
         test(Progress.mask(p).isEmpty() && Progress.points(p)==n,"respec once");
         order(p,0);
     }
+    static void terminal(ServerPlayer p){
+        Sv.user(p).practice.open(p,pos,null);
+    }
     static void recycle(ServerPlayer p){
         var l=p.serverLevel();
         l.setBlock(pos,Ripper.STATION.get().defaultBlockState(),3);

@@ -19,13 +19,19 @@ final class PracticeScreen extends Screen {
     private float scale;
     private int left,top;
     private final long opened=net.minecraft.Util.getMillis();
-    private PracticeScreen(Practice.Panel panel){super(Component.translatable("rp.title"+panel.mode()));data=panel;}
+    private PracticeScreen(Practice.Panel panel){super(Component.translatable("rp.title"+panel.mode()));data=panel;cooldownEnd=opened+50L*panel.timer();Client.play("link_open");}
     static void show(Practice.Panel panel){
         var mc=Minecraft.getInstance();
         if(panel.feedback()==0)mc.setScreen(new PracticeScreen(panel));
         else if(mc.screen instanceof PracticeScreen s && s.data.mode()==panel.mode()){
-            if(panel.feedback()==10 && s.confirm>=0)return;
-            s.data=panel;s.pending=false;s.confirm=-1;
+            s.data=panel;
+            s.cooldownEnd=net.minecraft.Util.getMillis()+50L*panel.timer();
+            if(panel.feedback()==10 || panel.feedback()==2 && s.doc())s.liveUntil=net.minecraft.Util.getMillis()+1100;
+            if(panel.feedback()!=10 || s.pending){
+                s.pending=false;s.confirm=-1;
+                s.feedback=panel.feedback()==10?0:panel.feedback();
+                s.feedbackAt=net.minecraft.Util.getMillis();
+            }
         }
     }
     static void details(ItemStack stack,List<Component> lines){
@@ -41,16 +47,6 @@ final class PracticeScreen extends Screen {
         if(q>0)lines.add(Component.translatable(passive?"rp.passive":"rp.quality",q,(passive?6:12)*q).withColor(AMBER));
         if(m>0 && m<=3)lines.add(Component.translatable(passive && m!=2?"rp.passive"+m:"rp.mod"+m).withColor(AQUA));
     }
-    @Override public boolean isPauseScreen(){return false;}
-    @Override public void removed(){PacketDistributor.sendToServer(new Practice.Order(data.revision(),-1));}
-    private boolean unavailable(){
-        if(!lab() || choice==4)return false;
-        var item=minecraft.player.getMainHandItem();
-        var spec=Chrome.of(item.getItem());
-        if(spec==null || spec.load==0)return true;
-        var t=Practice.tuning(item);
-        return choice==0?t.getInt(Practice.QUALITY)>=2:choice!=3 && choice==t.getInt(Practice.MOD);
-    }
     private boolean lab(){return data.mode()==Practice.STATION;}
     private int count(){return lab()?5:data.mode()==Practice.DOC?4:1;}
     private int op(){return choice==4?Practice.CHIP+chip:choice;}
@@ -63,101 +59,299 @@ final class PracticeScreen extends Screen {
         }
         return I18n.get("rp."+data.mode()+"."+choice+".desc");
     }
-    @Override public void render(GuiGraphics g,int mx,int my,float delta){
-        g.fill(0,0,width,height,0xab06050e);
-        scale=Math.min(width/424f,height/236f);
-        left=(int)((width-W*scale)/2);top=(int)((height-H*scale)/2);
-        var c=new CyberScreenCanvas(g,font,mx,my,left,top,scale,hover,.02f);
-        long age=net.minecraft.Util.getMillis()-opened;
-        c.box(0,0,W,H,0xfb090b15);
-        g.fillGradient(0,0,W,100,0x993c0e1e,0x00050511);
-        c.stroke(0,0,W,H,EDGE);c.frame(0,0,W,H,13,RED);
-        c.text("NF  //  "+title.getString(),12,10,285,RED);
-        c.right(data.mode()==Practice.DOC?"MD  /  0"+data.rank():"RX  /  0"+data.mode(),380,10,78,AQUA);
-        c.text("X",397,10,12,c.hit(390,2,28,22)?RED:PAPER);
-        c.box(10,25,(int)Math.min(400,age*3),1,RED);
-        int color=data.load()>data.capacity()?RED:AQUA;
-        c.text(I18n.get("rp.load",data.load(),data.capacity()),12,34,183,color);
-        c.box(12,48,182,3,EDGE);c.box(12,48,Math.min(182,182*data.load()/data.capacity()),3,color);
-        c.text(I18n.get("rp.stress",data.stress()),211,34,120,AMBER);
-        c.right(I18n.get("edge.stage."+data.severity()),408,34,106,data.severity()>0?RED:AQUA);
-        c.box(211,48,197,3,EDGE);c.box(211,48,197*data.stress()/100,3,AMBER);
-        if(lab()){
-            var item=minecraft.player.getMainHandItem();
+    private static final BodySlot[] SLOTS=BodySlot.values();
+    private static final int[][] SYMBOLS={
+        {0,0,32,80,345,10,4,0,0}, {0,56,56,254,254,254,56,56,0},
+        {0,124,130,194,224,2,130,124,0}, {16,40,68,170,273,170,68,40,16},
+        {16,16,56,68,341,68,56,16,16}, {511,130,68,40,16,16,16,16,0},
+        {16,108,130,130,146,68,68,40,16}, {0,130,68,40,16,40,68,130,0},
+        {84,254,130,186,170,186,130,254,84}
+    };
+    private boolean equipment;
+    private long last=opened,changed=opened,feedbackAt,liveUntil,cooldownEnd;
+    private boolean monitoring(){return doc() && last<liveUntil;}
+    private float turn,tilt,load=-1,stress=-1;
+    private int lastOp=-1,lastQuality=-1,feedback;
+    private java.util.Map<net.minecraft.world.item.Item,Integer> bill=java.util.Map.of();
+    private final java.util.Map<net.minecraft.world.item.Item,ItemStack> icons=new java.util.HashMap<>();
+    private ItemStack icon(net.minecraft.world.item.Item i){return icons.computeIfAbsent(i,k->k.getDefaultInstance());}
+    private static String ui(String k,Object... args){return I18n.get("rp.ui."+k,args);}
+    private static String result(int id){return I18n.get("rp.result"+id);}
+    private boolean doc(){return data.mode()==Practice.DOC;}
+    private boolean list(){return equipment || data.mode()==Practice.TERMINAL;}
+    private boolean destructive(){return lab() && choice==3 || doc() && choice==2;}
+    private int row(int i){return 35+i*(lab()?21:25);}
+    private int rowHeight(){return lab()?19:23;}
+    private int quality,mod;
+    private String blocked="";
+    private void refresh(){
+        var item=minecraft.player.getMainHandItem();
+        var tag=Practice.tuning(item);
+        quality=Math.clamp(tag.getInt(Practice.QUALITY),0,2);
+        mod=Math.clamp(tag.getInt(Practice.MOD),0,3);
+        if(lastOp!=op() || lastQuality!=quality){
+            lastOp=op();lastQuality=quality;
+            bill=Practice.cost(data.mode(),op(),data.fee(),quality);
+        }
+        blocked=restriction(item);
+        if(blocked.isEmpty() && !Practice.pay(minecraft.player,bill,false))blocked=ui("materials");
+    }
+    private String restriction(ItemStack item){
+        if(doc()){
+            if(choice==0 && monitoring())return ui("monitor");
+            if(choice==1 && cooldownEnd>last)return ui("waitTime",(cooldownEnd-last+999)/1000);
+            if(choice==1 && data.stress()==0 && monitoring())return ui("cool");
+            if(choice==2 && data.refund()==0)return ui("pts");
+            if(choice==3 && data.rank()<4)return ui("rankNeed");
+        }
+        if(lab() && choice!=4 || doc() && choice==3){
             var spec=Chrome.of(item.getItem());
-            c.frame(12,62,182,51,6,AQUA);
-            g.renderItem(item,19,69);
-            c.text(item.isEmpty()?I18n.get("rp.hand"):item.getHoverName().getString(),40,72,148,PAPER);
-            var tag=Practice.tuning(item);
-            c.text(I18n.get("rp.stats",tag.getInt(Practice.QUALITY),tag.getInt(Practice.MOD)),18,94,171,AQUA);
-            if(choice!=4 && (spec==null || spec.load==0))c.wrap(I18n.get("rp.result4"),13,121,181,4,AMBER);
-            else if(unavailable())c.wrap(I18n.get("rp.result5"),13,121,181,4,AMBER);
-            else c.wrap(description(),13,121,181,4,MUTED);
-            if(choice==4){
-                var result=Sv.CHIPS.get(chip).get();
-                c.box(12,166,182,24,0xff14252f);
-                g.renderItem(result.getDefaultInstance(),29,170);
-                c.text("<",16,174,10,AQUA);c.text(">",182,174,10,AQUA);
-                c.center(result.getDescription().getString(),112,174,132,PAPER);
-            }
-        }else{
-            int y=61;
-            for(var slot:BodySlot.values()){
-                int k=data.slots()[slot.ordinal()];
-                if(k<=0)continue;
-                boolean fault=data.fault()==slot.ordinal();
-                var item=slot.item(k);
-                c.box(12,y,2,14,fault?RED:AQUA);
-                g.renderItem(item.getDefaultInstance(),17,y-1);
-                c.text(item.getDescription().getString(),37,y+3,122,fault?RED:PAPER);
-                c.right(fault?"! "+(data.duration()+19)/20+"s":"+"+Chrome.cost(slot,k),194,y+3,33,fault?RED:SKY);
-                y+=17;
-            }
-            if(y==61)c.text(I18n.get("rp.empty"),12,68,181,MUTED);
-            if(data.mode()==Practice.TERMINAL)c.wrap(I18n.get("rp.help"),211,97,190,7,SKY);
-            else{
-                c.wrap(description(),211,154,192,3,MUTED);
-                c.text(I18n.get("rp.wait",(data.timer()+19)/20,data.refund()),211,186,193,AMBER);
-            }
+            if(spec==null || spec.load==0 || item.getCount()!=1)return result(4);
+            if(choice==0?quality==2:(!lab() || choice!=3) && choice==mod)return result(5);
         }
-        for(int i=0;i<count();i++){
-            int y=61+23*i;
-            boolean over=c.hit(209,y,198,21);
-            int tone=choice==i?AQUA:over?PAPER:RED;
-            c.box(209,y,198,21,alpha(tone,choice==i?44:over?32:17));
-            c.box(209,y,3,21,tone);
-            c.text("0"+(i+1)+"  /  "+label(i),218,y+6,186,tone);
+        return "";
+    }
+    private void select(){
+        changed=net.minecraft.Util.getMillis();
+        confirm=-1;feedback=0;
+        Client.play("select");
+    }
+    @Override public boolean isPauseScreen(){return false;}
+    @Override public void removed(){
+        CyberScreen.closeTrace();
+        Client.play("link_close");
+        if(minecraft.getConnection()!=null)PacketDistributor.sendToServer(new Practice.Order(data.revision(),-1));
+    }
+    @Override protected void init(){
+        scale=Math.min(width/(float)W,height/(float)H);
+        left=Math.round((width-W*scale)/2);top=Math.round((height-H*scale)/2);
+    }
+    private void tab(CyberScreenCanvas c,int id,String name,boolean active){
+        int x=165+id*110;
+        float h=c.approach(6+id,c.hit(x,2,107,24));
+        c.box(x,3,107,22,alpha(AQUA,(active?35:0)+(int)(28*h)));
+        c.center(name,x+53,10,99,active?AQUA:h>.1f?PAPER:MUTED);
+        if(active)c.box(x,24,107,2,AQUA);
+    }
+    @Override public void render(GuiGraphics g,int mx,int my,float delta){
+        if(minecraft.player==null || minecraft.level==null)return;
+        long now=net.minecraft.Util.getMillis();
+        float dt=Math.clamp((now-last)*.001f,.001f,.1f);
+        last=now;
+        if(!list())refresh();
+        g.fillGradient(0,0,width,height,0xff300e1a,0xff050b14);
+        var c=new CyberScreenCanvas(g,font,mx,my,left,top,scale,hover,dt);
+        g.fillGradient(0,0,W,127,0x923c101e,0x00070a12);
+        c.box(10,25,400,1,EDGE);
+        c.box(10,25,400-CyberScreen.transition(now-opened,220)*400/255,1,RED);
+        c.rail(12,11,3,RED);
+        c.text(title.getString(),32,10,130,PAPER);
+        if(doc()){
+            tab(c,0,ui("services"),!equipment);
+            tab(c,1,ui("slots"),equipment);
+        }else c.right(lab()?ui("workshop"):ui("vitals"),379,10,160,SKY);
+        c.center("×",400,10,12,c.hit(387,0,29,25)?RED:PAPER);
+        g.fillGradient(11,34,153,222,0x38164f63,0x40122431);
+        c.frame(11,34,142,188,6,alpha(SKY,130));
+        if(doc())portrait(c,now,dt);
+        if(lab())hardware(c,now);
+        else vitals(c,dt);
+        if(list())equipment(c);
+        else operations(c,now);
+        int start=CyberScreen.transition(now-opened,200);
+        if(start>0){
+            g.pose().pushPose();g.pose().translate(0,0,450);
+            int y=H-H*start/255;
+            c.box(0,y,W,H-y,alpha(INK,start));
+            c.box(0,y,W,1,alpha(AQUA,start));
+            g.pose().popPose();
         }
-        boolean blocked=unavailable();
-        var bill=Practice.cost(data.mode(),op(),data.fee(),Math.clamp(Practice.tuning(minecraft.player.getMainHandItem()).getInt(Practice.QUALITY),0,2));
-        int x=210,y=lab()?178:204;
-        if(!blocked)for(var e:bill.entrySet()){
-            g.renderItem(e.getKey().getDefaultInstance(),x,y);
-            c.text("x"+e.getValue(),x+18,y+4,26,Practice.pay(minecraft.player,java.util.Map.of(e.getKey(),e.getValue()),false)?AQUA:RED);
-            if(c.hit(x,y,39,16))c.tooltip(e.getKey().getDescription().getString());
-            x+=43;
-        }
-        int tone=lab() && choice==3?RED:AQUA;
-        c.box(340,201,67,21,pending || blocked?MUTED:c.hit(340,201,67,21)?PAPER:tone);
-        c.center(blocked?"—":I18n.get(pending?"rp.busy":"rp.apply"),374,207,65,INK);
-        int result=confirm>=0?11:data.feedback();
-        c.wrap(I18n.get("rp.result"+result),12,201,183,2,result>2 && result!=10?RED:AQUA);
         c.end();
     }
-    @Override public boolean mouseClicked(double mx,double my,int button){
-        if(button!=0 || pending || scale==0)return false;
-        int x=(int)((mx-left)/scale),y=(int)((my-top)/scale);
-        if(inside(x,y,390,2,28,22)){onClose();return true;}
-        for(int i=0;i<count();i++)if(inside(x,y,209,61+23*i,198,21)){choice=i;confirm=-1;Client.play("select");return true;}
-        if(choice==4 && inside(x,y,12,166,182,24)){chip=Math.floorMod(chip+(x<100?-1:1),Sv.CHIPS.size());return true;}
-        if(!unavailable() && inside(x,y,340,201,67,21)){
-            if(((lab() && choice==3) || (data.mode()==Practice.DOC && choice==2)) && confirm!=choice){
-                confirm=choice;return true;
+    private void meter(CyberScreenCanvas c,int y,String label,float ratio,int tone){
+        c.text(label,20,y,124,tone);
+        c.box(20,y+12,124,3,0xff3d2937);
+        c.box(20,y+12,Math.round(124*Math.clamp(ratio,0f,1f)),3,tone);
+        for(int i=1;i<10;i++)c.box(20+i*124/10,y+12,1,3,INK);
+    }
+    private void vitals(CyberScreenCanvas c,float dt){
+        float target=data.load()/(float)Math.max(1,data.capacity()),s=data.stress()*.01f;
+        float blend=1-(float)Math.exp(-dt*12);
+        load=load<0?target:load+(target-load)*blend;
+        stress=stress<0?s:stress+(s-stress)*blend;
+        int y=doc()?175:91;
+        meter(c,y,I18n.get("rp.load",data.load(),data.capacity()),load,target>1?RED:AQUA);
+        meter(c,y+(doc()?23:31),I18n.get("rp.stress",data.stress()),stress,data.severity()>1?RED:AMBER);
+        if(doc()){
+            if(c.hit(11,171,142,51))c.tooltip(status());
+        }else{
+            c.glyph(82,53,AQUA,SYMBOLS[0]);
+            c.center(status(),82,68,126,data.severity()>0?RED:AQUA);
+            c.box(20,151,124,1,EDGE);
+            c.wrap(ui("hint"),20,164,124,5,MUTED);
+        }
+    }
+    private String status(){return data.severity()==0?ui("stable"):I18n.get("edge.stage."+data.severity());}
+    private void portrait(CyberScreenCanvas c,long now,float dt){
+        if(!(minecraft.level.getEntity(data.doctorId()) instanceof net.minecraft.world.entity.npc.Villager v)){
+            c.center(ui("signal"),82,96,125,MUTED);return;
+        }
+        c.text(v.getName().getString(),19,42,76,PAPER);
+        c.right(ui("rank",data.rank()),145,42,43,AMBER);
+        for(int i=0;i<5;i++)c.box(105+8*i,53,6,2,i<data.rank()?AMBER:EDGE);
+        for(int i=0;i<=10;i++)c.box(21,62+i*10,i%5==0?7:3,1,alpha(SKY,100));
+        c.box(54,162,56,2,alpha(AQUA,80));
+        float ease=1-(float)Math.exp(-dt*9);
+        turn+=(Math.clamp((float)(82-c.x)*.11f,-21,18)-turn)*ease;
+        tilt+=(Math.clamp((float)(c.y-88)*.11f,-10,11)-tilt)*ease;
+        float body=v.yBodyRot,head=v.yHeadRot,yaw=v.getYRot(),pitch=v.getXRot(),
+              ob=v.yBodyRotO,oh=v.yHeadRotO,oy=v.yRotO,op=v.xRotO;
+        c.clip(12,56,140,111);
+        try{
+            v.yBodyRot=v.yBodyRotO=180+turn*.42f;
+            v.yHeadRot=v.yHeadRotO=v.yRotO=180+turn;
+            v.setYRot(v.yRotO);v.setXRot(tilt);v.xRotO=tilt;
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(c.g,82,110,51f/v.getScale(),
+                new org.joml.Vector3f(0,v.getBbHeight()/2,0),new org.joml.Quaternionf().rotateZ((float)Math.PI),new org.joml.Quaternionf(),v);
+        }finally{
+            v.yBodyRot=body;v.yBodyRotO=ob;v.yHeadRot=head;v.yHeadRotO=oh;
+            v.setYRot(yaw);v.setXRot(pitch);v.yRotO=oy;v.xRotO=op;
+            c.g.disableScissor();
+        }
+        if(monitoring()){
+            int y=60+(int)(now%2200)*100/2200;
+            c.box(28,y,107,1,alpha(AQUA,90));
+            c.box(132,y-1,5,3,AQUA);
+        }
+    }
+    private void hardware(CyberScreenCanvas c,long now){
+        boolean program=choice==4;
+        var stack=program?icon(Sv.CHIPS.get(chip).get()):minecraft.player.getMainHandItem();
+        c.center(program?ui("chip"):ui("hand"),82,45,125,SKY);
+        c.frame(42,65,80,74,8,alpha(AQUA,130));
+        if(!stack.isEmpty()){
+            var pose=c.g.pose();
+            pose.pushPose();
+            float size=3.45f+.07f*(float)Math.sin(now*.003);
+            pose.translate(82-8*size,102-8*size,0);
+            pose.scale(size,size,1);
+            c.g.renderItem(stack,0,0);
+            pose.popPose();
+            if(c.hit(42,65,80,74))c.tooltip(stack.getHoverName().getString());
+        }else c.center("+",82,98,22,MUTED);
+        c.center(stack.isEmpty()?I18n.get("rp.hand"):stack.getHoverName().getString(),82,149,130,PAPER);
+        if(program){
+            for(int i=0;i<2;i++){
+                int x=18+106*i;
+                c.box(x,87,22,28,alpha(AQUA,20+(int)(70*c.approach(8+i,c.hit(x,87,22,28)))));
+                c.center(i==0?"<":">",x+11,97,16,AQUA);
+                if(c.hit(x,87,22,28))c.tooltip(ui(i==0?"back":"next"));
             }
-            pending=true;
-            PacketDistributor.sendToServer(new Practice.Order(data.revision(),op()));
-            return true;
+            c.center((chip+1)+" / "+Sv.CHIPS.size(),82,181,108,AQUA);
+        }else if(Chrome.of(stack.getItem())!=null){
+            c.text(ui("quality"),19,177,88,MUTED);
+            c.right(quality+" / 2",145,177,35,AQUA);
+            c.text(ui("mod"),19,197,72,MUTED);
+            c.right(ui(mod==0?"none":"mod"+mod),145,197,50,mod>0?AMBER:SKY);
+        }
+    }
+    private void equipment(CyberScreenCanvas c){
+        int n=0;
+        for(var slot:SLOTS){
+            int k=data.slots()[slot.ordinal()];
+            if(k<=0)continue;
+            int y=34+n++*17;
+            boolean fault=data.fault()==slot.ordinal();
+            var item=slot.item(k);
+            boolean over=c.hit(165,y,242,16);
+            c.box(165,y,242,16,alpha(fault?RED:AQUA,over?46:14));
+            c.box(165,y,2,16,fault?RED:AQUA);
+            c.g.renderItem(icon(item),171,y);
+            c.text(item.getDescription().getString(),193,y+4,153,fault?RED:PAPER);
+            c.right(fault?"! "+ui("time",(data.duration()+19)/20):"+"+Chrome.cost(slot,k),401,y+4,49,fault?RED:SKY);
+            if(over)c.tooltip(item.getDescription().getString(),fault?ui("fault"):I18n.get("rp.load",Chrome.cost(slot,k),data.capacity()));
+        }
+        if(n==0)c.center(I18n.get("rp.empty"),286,103,210,MUTED);
+        if(doc())c.text(monitoring()?ui("monitor"):status(),165,211,235,data.severity()>0?RED:AQUA);
+        else{
+            if(feedback>0)c.text(result(feedback),165,210,111,feedback==2?AQUA:RED);
+            c.action(pending?I18n.get("rp.busy"):label(0),282,205,125,!pending,AQUA,true);
+        }
+    }
+    private void operations(CyberScreenCanvas c,long now){
+        int reveal=CyberScreen.transition(now-changed,175);
+        for(int i=0;i<count();i++){
+            int y=row(i),h=rowHeight();
+            boolean active=i==choice;
+            float over=c.approach(i,c.hit(165,y,242,h));
+            int tone=active?AQUA:over>.25?PAPER:MUTED;
+            c.box(165,y,242,h,alpha(active?AQUA:RED,(active?42:16)+(int)(over*30)));
+            c.box(165,y,active?3:1,h,active?AQUA:EDGE);
+            c.glyph(179,y+h/2,active?AQUA:RED,SYMBOLS[(lab()?4:0)+i]);
+            c.text(label(i),193+Math.round(over*3),y+(h-8)/2,187,tone);
+            if(active){
+                c.right(">",400,y+(h-8)/2,9,tone);
+                c.box(168,y+h-1,239*(255-reveal)/255,1,alpha(AQUA,130));
+            }
+        }
+        int shift=reveal/34;
+        c.wrap(description(),166+shift,145,240-shift,3,PAPER);
+        String note="";
+        int color=AMBER;
+        if(confirm>=0){note=result(11)+(doc()?"  "+ui("refund",data.refund()):"");color=RED;}
+        else if(feedback>0 && now-feedbackAt<2300){note=result(feedback);color=feedback<=2?AQUA:RED;}
+        else if(monitoring() && choice==0){note=status();color=data.severity()>0?RED:AQUA;}
+        else if(!blocked.isEmpty())note=blocked;
+        else if(doc() && choice==2)note=ui("refund",data.refund());
+        else if(monitoring()){note=ui("monitor");color=AQUA;}
+        c.text(note,166,178,240,color);
+        c.box(165,193,242,1,EDGE);
+        int x=165;
+        if(monitoring() && choice==0)c.text(ui("live"),x,207,130,AQUA);
+        else if(bill.isEmpty())c.text(ui("free"),x,207,107,MUTED);
+        else for(var e:bill.entrySet()){
+            boolean enough=Practice.pay(minecraft.player,java.util.Map.of(e.getKey(),e.getValue()),false);
+            c.g.renderItem(icon(e.getKey()),x,203);
+            c.text("×"+e.getValue(),x+17,207,27,enough?AQUA:RED);
+            if(c.hit(x,201,44,21))c.tooltip(ui("cost")+" • "+e.getKey().getDescription().getString()+" ×"+e.getValue());
+            x+=45;
+        }
+        String apply=monitoring() && choice==0?ui("monitor"):pending?I18n.get("rp.busy"):confirm>=0?ui("confirm"):I18n.get("rp.apply");
+        c.action(apply,306,203,101,!pending && blocked.isEmpty(),destructive()?RED:AQUA,true);
+        if(c.hit(306,203,101,17) && !blocked.isEmpty())c.tooltip(blocked);
+    }
+    private void cycleChip(int by){
+        chip=Math.floorMod(chip+by,Sv.CHIPS.size());
+        select();
+    }
+    @Override public boolean mouseScrolled(double mx,double my,double dx,double dy){
+        if(!pending && lab() && choice==4 && dy!=0 && inside((mx-left)/scale,(my-top)/scale,11,34,142,188)){
+            cycleChip(dy>0?-1:1);return true;
         }
         return false;
+    }
+    @Override public boolean mouseClicked(double mx,double my,int button){
+        if(button!=0 || scale==0)return false;
+        double x=(mx-left)/scale,y=(my-top)/scale;
+        if(inside(x,y,387,0,29,25)){onClose();return true;}
+        if(pending)return false;
+        if(doc())for(int i=0;i<2;i++)if(inside(x,y,165+i*110,2,107,24)){
+            equipment=i==1;select();return true;
+        }
+        if(!list()){
+            for(int i=0;i<count();i++)if(inside(x,y,165,row(i),242,rowHeight())){
+                choice=i;select();return true;
+            }
+            if(lab() && choice==4)for(int i=0;i<2;i++)if(inside(x,y,18+106*i,87,22,28)){
+                cycleChip(i==0?-1:1);return true;
+            }
+            if(!inside(x,y,306,203,101,17))return false;
+            refresh();
+            if(!blocked.isEmpty()){Client.play("denied");return true;}
+            if(destructive() && confirm!=choice){confirm=choice;Client.play("select");return true;}
+        }else if(doc() || !inside(x,y,282,205,125,17))return false;
+        pending=true;
+        PacketDistributor.sendToServer(new Practice.Order(data.revision(),op()));
+        return true;
     }
 }
