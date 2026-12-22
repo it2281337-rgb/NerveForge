@@ -1,0 +1,23 @@
+{
+  "parent": "sandevistan:corp/discover",
+  "display": {
+    "icon": {
+      "id": "sandevistan:netwatch_plan"
+    },
+    "title": {
+      "translate": "corp.adv.bounty"
+    },
+    "description": {
+      "translate": "corp.adv.bounty.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

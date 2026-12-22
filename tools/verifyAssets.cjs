@@ -52,3 +52,19 @@ assert.equal(json(path+'blockstates/network_node.json').variants[''].model,'sand
 assert.equal(json(path+'models/item/network_node.json').parent,'sandevistan:block/network_node');
 assert.equal(json(data+'loot_table/blocks/network_node.json').pools[0].entries[0].name,'sandevistan:network_node');
 console.log('PASS',expansion.length+network.length,'recipes, advancement criteria, network node and animated gorilla rig');
+
+for(const brand of ['arasaka','militech','biotechnica','zetatech','kiroshi','netwatch']){
+  for(const suffix of ['_core','_plan']){
+    const name=brand+suffix, model=json(path+'models/item/'+name+'.json');
+    assert(model.elements.length>=9 && model.elements.every(e=>Math.min(...e.from)>=0 && Math.max(...e.to)<=16));
+    assert(ru['item.sandevistan.'+name]);
+  }
+  assert.equal(json(data+'advancement/recipes/'+brand+'_core.json').rewards.recipes[0], 'sandevistan:'+brand+'_core');
+}
+for(const id of ['corporate_soldier','hostile_netrunner','cyberpsycho','combat_drone']){
+  const rig=json(path+'rig/'+id+'.json');
+  assert(rig.body && rig.left && rig.right && Object.values(rig).every(g=>g.boxes.length>0));
+  assert.equal(json('blockbench/'+id+'.bbmodel').meta.model_format,'free');
+}
+assert(json(path+'models/block/security_core.json').elements.every(e=>Math.min(...e.from)>=0 && Math.max(...e.to)<=16));
+console.log('PASS corporate models, recipes and entity rigs');

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sandevistan:biotechnica_plan"
+    },
+    {
+      "item": "sandevistan:circuit"
+    },
+    {
+      "item": "sandevistan:alloy"
+    },
+    {
+      "item": "minecraft:glistering_melon_slice"
+    }
+  ],
+  "result": {
+    "id": "sandevistan:biotechnica_core",
+    "count": 2
+  }
+}

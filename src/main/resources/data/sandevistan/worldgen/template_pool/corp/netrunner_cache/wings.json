@@ -1,0 +1,15 @@
+{
+  "name": "sandevistan:corp/netrunner_cache/wings",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "sandevistan:corp/netrunner_cache/server0",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

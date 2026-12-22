@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "sandevistan:netwatch_outpost",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "sandevistan:corporate",
+    "site": 6,
+    "spacing": 57,
+    "salt": 761357
+  }
+}

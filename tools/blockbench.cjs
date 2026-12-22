@@ -5,6 +5,17 @@ async function run(){
  if(!page)throw Error('Blockbench 5.2 not found');
  const ws=new WebSocket(page.webSocketDebuggerUrl);
  let code=process.argv[2]==='export'?fs.readFileSync('tools/export.bb.js','utf8'):'[Blockbench.version, Object.keys(Codecs), typeof newProject,typeof Cube,typeof Group,typeof Texture,typeof Formats.java_block, ModelProject.all.length]';
+ if(process.argv[3]==='corp'){
+   const names=['arasaka','militech','biotechnica','zetatech','kiroshi','netwatch'];
+   const specs=Object.fromEntries(names.flatMap((id,k)=>[[id+'_core',k],[id+'_plan',k]]));
+   Object.assign(specs,{security_core:0,cyberpsycho:1,corporate_soldier:0,combat_drone:4,hostile_netrunner:5});
+   code=code.replace(/for\(const name of \[.*?\]\)/,'for(const [name,brand] of Object.entries('+JSON.stringify(specs)+'))')
+     .replace(' for(let i=0;i<16;i++){'," colors[5]=['#f82a46','#ff8921','#65db3c','#af6aff','#38e6ff','#256bff'][brand]; for(let i=0;i<16;i++){")
+     .replace('newProject(Formats.java_block);',"const mob=!name.endsWith('_core')&&!name.endsWith('_plan');newProject(mob?Formats.free:Formats.java_block);")
+     .replace('const model=Codecs.java_block.compile','const model=mob?{}:Codecs.java_block.compile')
+     .replace("folder:'item'","folder:name==='security_core'?'block':'item'")
+     .replace(/ if\(name==='implant'\)[\s\S]*? await new Promise/,fs.readFileSync('tools/corp.bb.js','utf8')+' await new Promise');
+ }
  if(process.argv[3]==='ripper'){
    code=code.replace(/for\(const name of \[.*?\]\)/,"for(const name of ['medical_terminal','upgrade_station','blueprint','alloy'])")
      .replace("folder:'item'","folder:['blueprint','alloy'].includes(name)?'item':'block'")
@@ -40,7 +51,12 @@ async function run(){
  for(let {name,project,model,png} of data){
   let base='src/main/resources/assets/sandevistan/';
   fs.writeFileSync("blockbench/"+name+".bbmodel",project);
-  const folder=['network_node','medical_terminal','upgrade_station'].includes(name)?'block/':'item/';
+  const folder=['network_node','medical_terminal','upgrade_station','security_core'].includes(name)?'block/':'item/';
+  if(['cyberpsycho','corporate_soldier','combat_drone','hostile_netrunner'].includes(name)){
+   fs.mkdirSync(base+'textures/entity',{recursive:true});
+   fs.writeFileSync(base+'textures/entity/'+name+'.png',Buffer.from(png.split(',')[1],'base64'));
+   continue;
+  }
   if(folder==='block/'){
    delete model.format_version;
    model.parent='minecraft:block/block';

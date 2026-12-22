@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "sandevistan:tech_workshop",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "sandevistan:corporate",
+    "site": 5,
+    "spacing": 43,
+    "salt": 753456
+  }
+}

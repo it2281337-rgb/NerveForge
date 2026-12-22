@@ -162,6 +162,13 @@ final class Physiology {
         if(Skill.LIFELINE.owned(skills))Sv.effect(p,MobEffects.DAMAGE_RESISTANCE,1,80);
         feedback(p,Timer.HEART);
     }
+    static boolean blockAgent(ServerPlayer p,Agent attacker){
+        if(!viable(p) || BodySlot.NERVES.kind(p)!=1 || Timer.ICE.get(p)>0 || Neural.offline(p,BodySlot.NERVES))return false;
+        Timer.ICE.start(p,Skill.FIREWALL.owned(Progress.mask(p))?80:100,0);
+        if(Skill.BACKLASH.owned(Progress.mask(p)))attacker.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.WEAKNESS,80,0));
+        feedback(p,Timer.ICE);
+        return true;
+    }
     static boolean intercept(ServerPlayer defender,ServerPlayer attacker){
         if(!viable(defender) || BodySlot.NERVES.kind(defender)!=1 || Timer.ICE.get(defender)>0)return false;
         var skills=Progress.mask(defender);

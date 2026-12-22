@@ -183,6 +183,21 @@ public class OpticsCheck {
             // Wait for the initial teleport, XP award and terrain before timing GUI input.
             if(t==6 && (mc.player.totalExperience!=1987 || mc.screen!=null ||
                 mc.level.getBlockState(pos).getBlock()!=Clinic.COUCH.get()))return;
+            if(t>=6 && Boolean.getBoolean("sv.corp")){
+                if(t==6){t=10;server.submit(()->CorpCheck.start(server.getPlayerList().getPlayer(id))).join();mc.options.hideGui=true;}
+                if(++t==47)grab(mc,"hub");
+                if(t==55)server.submit(()->CorpCheck.models(server.getPlayerList().getPlayer(id))).join();
+                if(t==90){
+                    check(mc.level.getEntitiesOfClass(Agent.class,mc.player.getBoundingBox().inflate(10)).size()==4,"four agent types");
+                    grab(mc,"agents");
+                }
+                if(t==102)server.submit(()->CorpCheck.attack(server.getPlayerList().getPlayer(id))).join();
+                if(t==237){
+                    server.submit(()->CorpCheck.checkIce(server.getPlayerList().getPlayer(id))).join();
+                    System.out.println("SV CORP PASS");mc.stop();
+                }
+                return;
+            }
             if(t==6 && Boolean.getBoolean("sv.ripperOnly") && !audioTest){
                 server.submit(()->{
                     var who=server.getPlayerList().getPlayer(id);
@@ -315,7 +330,18 @@ public class OpticsCheck {
                     var screen=(CyberScreen)mc.screen;
                     check(screen.mouseClicked(screen.screenX(41),screen.screenY(169),0),"start skill hold");
                 }
-                case 153 -> grab(mc,"skillCharge");
+                case 153 -> {
+                    grab(mc,"skillCharge");
+                    var screen=(CyberScreen)mc.screen;
+                    // The test window may be in the background. Exercise loss of focus and
+                    // a full uninterrupted press using the same clock as the other two trees.
+                    screen.advanceHold(net.minecraft.Util.getMillis()+700,false);
+                    screen.mouseReleased(screen.screenX(41),screen.screenY(169),0);
+                }
+                case 157 -> {
+                    check(p.mask().isEmpty() && p.points()==10,"focus loss cancels early press");
+                    hold((CyberScreen)mc.screen,41,169);
+                }
                 case 163 -> {
                     var screen=(CyberScreen)mc.screen;
                     screen.mouseReleased(screen.screenX(41),screen.screenY(169),0);

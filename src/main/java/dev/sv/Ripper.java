@@ -61,7 +61,10 @@ public final class Ripper {
         }
         @Override protected BlockState mirror(BlockState s,Mirror m){return rotate(s,m.getRotation(s.getValue(BlockStateProperties.HORIZONTAL_FACING)));}
         @Override protected InteractionResult useWithoutItem(BlockState s,Level level,BlockPos pos,Player player,BlockHitResult hit){
-            if(player instanceof ServerPlayer p)Sv.user(p).practice.open(p,pos,null);
+            if(player instanceof ServerPlayer p){
+                if(s.is(TERMINAL.get()) && p.isShiftKeyDown() && !p.isSpectator())Corporations.board(p);
+                else Sv.user(p).practice.open(p,pos,null);
+            }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
     }

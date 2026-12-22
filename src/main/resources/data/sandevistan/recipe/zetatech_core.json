@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sandevistan:zetatech_plan"
+    },
+    {
+      "item": "sandevistan:circuit"
+    },
+    {
+      "item": "sandevistan:alloy"
+    },
+    {
+      "item": "minecraft:rabbit_foot"
+    }
+  ],
+  "result": {
+    "id": "sandevistan:zetatech_core",
+    "count": 2
+  }
+}

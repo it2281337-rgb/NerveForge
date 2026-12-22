@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "sandevistan:abandoned_lab",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "sandevistan:corporate",
+    "site": 0,
+    "spacing": 48,
+    "salt": 713951
+  }
+}

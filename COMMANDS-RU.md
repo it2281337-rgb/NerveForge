@@ -1,10 +1,12 @@
-# Nerveforge 3.4.4 • Команды
+# Nerveforge 3.5.0 • Команды
+
+[Corporations 3.5.0 — объекты, контракты, модули и команды /locate](CHANGELOG-3.5.0-RU.md)
 
 [Поиск построек через /locate](CHANGELOG-3.4.1-RU.md) — `/locate structure sandevistan:clinic` и `/locate structure sandevistan:memorial`.
 
 [Обновление 3.1 — девять новых имплантов, управление, настройки и миграция](CHANGELOG-3.1-RU.md)
 
-Замените предыдущий JAR на nerveforge-3.4.4.jar в папке mods на сервере и у игроков. Требуются Minecraft 1.21.1, NeoForge 21.1.230 и Java 21.
+Замените предыдущий JAR на nerveforge-3.5.0.jar в папке mods на сервере и у игроков. Требуются Minecraft 1.21.1, NeoForge 21.1.230 и Java 21.
 
 В одиночной игре включите читы. На сервере требуется уровень прав 2 или выше. Изменения прогресса сохраняются в мире. Для экспериментов удобно использовать копию мира.
 

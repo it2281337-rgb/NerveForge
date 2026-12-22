@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "sandevistan:arasaka_servers",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "sandevistan:corporate",
+    "site": 2,
+    "spacing": 60,
+    "salt": 729753
+  }
+}

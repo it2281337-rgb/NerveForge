@@ -63,6 +63,7 @@ public final class Sv {
             sounds.put(name,AUDIO.register(name,()->SoundEvent.createVariableRangeEvent(id(name))));
         Physiology.register(container);
         Ripper.register(bus);
+        Corporations.register(bus);
         Clinic.register(bus);
         Memorial.register(bus);
         ITEMS.register(bus); AUDIO.register(bus);

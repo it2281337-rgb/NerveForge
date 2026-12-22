@@ -60,7 +60,7 @@ final class Scan {
         if((p.getServer().getTickCount()+p.getId())%4!=0)return;
         var upload=u.deck.locked();
         // Keep the scanner on the same host until the deck releases it.
-        var result=upload==null?acquire(p,u.focus):choose(p,u.focus,EyeStats.of(Progress.mask(p)).range(),
+        var result=upload==null?acquire(p,u.focus):choose(p,u.focus,(EyeStats.of(Progress.mask(p)).range()+(Corporations.fitted(p,BodySlot.EYES,4)?8:0)),
             e->e==upload,upload,true);
         PacketDistributor.sendToPlayer(p,result);
     }
@@ -81,7 +81,7 @@ final class Scan {
     }
     // Keep an old lock briefly, but never bypass the range, visibility or occlusion tests.
     static Result acquire(ServerPlayer p,Focus focus){
-        return choose(p,focus,EyeStats.of(Progress.mask(p)).range(),e->true,null,true);
+        return choose(p,focus,(EyeStats.of(Progress.mask(p)).range()+(Corporations.fitted(p,BodySlot.EYES,4)?8:0)),e->true,null,true);
     }
     static int host(ServerPlayer p,Focus focus,int range,java.util.function.Predicate<Entity> allowed,LivingEntity pinned){
         return choose(p,focus,range,allowed,pinned,false).entity();
@@ -146,7 +146,7 @@ final class Scan {
 
     // Redstone remains strictly ray-targeted. Scanning loot never steals a block activation.
     static Result trace(ServerPlayer p){
-        return trace(p,EyeStats.of(Progress.mask(p)).range());
+        return trace(p,(EyeStats.of(Progress.mask(p)).range()+(Corporations.fitted(p,BodySlot.EYES,4)?8:0)));
     }
     static Result trace(ServerPlayer p,int range){
         var from=p.getEyePosition();

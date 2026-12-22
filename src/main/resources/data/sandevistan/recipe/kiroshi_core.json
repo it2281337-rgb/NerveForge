@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sandevistan:kiroshi_plan"
+    },
+    {
+      "item": "sandevistan:circuit"
+    },
+    {
+      "item": "sandevistan:alloy"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "result": {
+    "id": "sandevistan:kiroshi_core",
+    "count": 2
+  }
+}

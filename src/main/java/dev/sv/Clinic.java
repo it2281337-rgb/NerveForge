@@ -58,6 +58,7 @@ public final class Clinic {
                     out.accept(COUCH_ITEM.get());
                     out.accept(NODE_ITEM.get());
                     Ripper.catalog(out);
+                    Corporations.catalog(out);
                     for(int i=2;i<=5;i++)out.accept(BodySlot.DECK.item(i));
                     Sv.CHIPS.forEach(chip->out.accept(chip.get()));
                     out.accept(CIRCUIT.get());

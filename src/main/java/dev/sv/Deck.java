@@ -292,7 +292,7 @@ public final class Deck {
             }
             if(left==0)target=null;
         }else if(units<max && !Sv.jammed(p)){
-            fraction+=Tuning.regen(mask)*Rig.of(p).regen;
+            fraction+=Tuning.regen(mask)*Rig.of(p).regen*(Corporations.fitted(p,BodySlot.DECK,0)?1.2:1);
             units=Math.min(units+fraction/100,max);
             fraction%=100;
             Sv.data(p).putInt(POWER,units);
@@ -346,7 +346,7 @@ public final class Deck {
         if(intercepted)return true;
         switch(program){
             case SWITCH,REPEAT,DISABLE,TRACE,PING,LURE -> {if(!Network.execute(p,pos,program))return false;}
-            case SURGE -> {if(!target.hurt(p.damageSources().indirectMagic(p,p), (Rig.of(p)==Rig.TETRA?11:8)*(resistance==100?.5f:1)))return false;}
+            case SURGE -> {if(!target.hurt(p.damageSources().indirectMagic(p,p), (target instanceof Agent drone && drone.kind()==2?16:Rig.of(p)==Rig.TETRA?11:8)*(resistance==100?.5f:1)))return false;}
             case HOLD -> {effect(target,MobEffects.MOVEMENT_SLOWDOWN,8,50);disrupt(target,program,50);}
             case BLIND -> {effect(target,MobEffects.BLINDNESS,1,80);disrupt(target,program,80);}
             case SCRAMBLE -> {effect(target,MobEffects.WEAKNESS,2,100);disrupt(target,program,68);}

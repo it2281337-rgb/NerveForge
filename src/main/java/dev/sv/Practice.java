@@ -49,7 +49,7 @@ final class Practice {
             b->new Order(b.readLong(),b.readInt())),(m,c)->{var p=(ServerPlayer)c.player();Sv.user(p).practice.order(p,m);});
     }
     static CompoundTag tuning(ItemStack item){return item.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();}
-    private static CompoundTag fitted(Player p,BodySlot slot){
+    static CompoundTag fitted(Player p,BodySlot slot){
         return Sv.data(p).getCompound("slot_"+slot.id()).getCompound("components").getCompound("minecraft:custom_data");
     }
     static double stimulus(Player p,BodySlot slot){

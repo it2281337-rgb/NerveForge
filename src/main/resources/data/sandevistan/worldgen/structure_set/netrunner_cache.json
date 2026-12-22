@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "sandevistan:netrunner_cache",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "sandevistan:corporate",
+    "site": 4,
+    "spacing": 38,
+    "salt": 745555
+  }
+}

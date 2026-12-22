@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sandevistan:netwatch_plan"
+    },
+    {
+      "item": "sandevistan:circuit"
+    },
+    {
+      "item": "sandevistan:alloy"
+    },
+    {
+      "item": "minecraft:obsidian"
+    }
+  ],
+  "result": {
+    "id": "sandevistan:netwatch_core",
+    "count": 2
+  }
+}

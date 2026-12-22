@@ -346,6 +346,24 @@ final class TechTest {
             case 696 -> {
                 expect(Practice.tuning(a.getMainHandItem()).getInt(Practice.QUALITY)==1 && a.getInventory().countItem(Ripper.ALLOY.get())==2,"remote upgrade exact payment");
                 expect(has("upgradeSynced"),"upgraded item synced");
+                for(var user:java.util.List.of(a,b)){
+                    user.getInventory().clearContent();
+                    Corporations.board(user);
+                    Corporations.objective(user,1);
+                    Corporations.board(user);
+                }
+                var core=bed.above(3);
+                level.setBlock(core,Security.CORE.get().defaultBlockState(),3);
+                var site=(Security)level.getBlockEntity(core);
+                site.site=2;
+                b.teleportTo(level,a.getX()+1,a.getY(),a.getZ(),0,0);
+                for(var user:java.util.List.of(a,b))Corporations.board(user);
+                expect(Security.hack(a,core,Deck.Program.DISABLE),"team shutdown");
+                for(var user:java.util.List.of(a,b)){
+                    expect(Sv.data(user).getBoolean("contract_ready"),"nearby participant credited");
+                    Corporations.board(user);Corporations.board(user);
+                    expect(user.getInventory().countItem(net.minecraft.world.item.Items.EMERALD)==2*Settings.bounty.get(),"one payout per participant");
+                }
                 System.out.println("SV TECH PASS");
                 send("finish");
             }

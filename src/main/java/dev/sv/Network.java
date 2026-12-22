@@ -86,9 +86,11 @@ final class Network extends SavedData {
             !world.mayInteract(p,pos) || !p.mayInteract(world,pos))return false;
         Block block=world.getBlockState(pos).getBlock();
         if(program==Program.LURE || program==Program.PING)return true;
-        if(!conductor(block))return false;
+        boolean security=block==Security.CORE.get();
+        if(security && program!=Program.SWITCH && program!=Program.DISABLE && program!=Program.TRACE)return false;
+        if(!security && !conductor(block))return false;
         if(program==Program.TRACE)return true;
-        if(!device(block))return false;
+        if(!security && !device(block))return false;
         if(block==Clinic.NODE.get() && !p.getUUID().equals(data(world).owners.get(pos)))return false;
         if(!authorize)return true;
         var hit=new BlockHitResult(pos.getCenter(),Direction.UP,pos,false);
@@ -176,6 +178,7 @@ final class Network extends SavedData {
     static boolean execute(ServerPlayer p,BlockPos pos,Program pr){
         var level=p.serverLevel();
         if(pr==Program.PING || pr==Program.TRACE){trace(p,pos,pr==Program.PING);return true;}
+        if(level.getBlockState(pos).is(Security.CORE.get()) && pr!=Program.LURE)return Security.hack(p,pos,pr);
         if(pr==Program.LURE){
             level.playSound(null,pos,Sv.sounds.get("lure").get(),net.minecraft.sounds.SoundSource.BLOCKS,1,1);
             level.getEntitiesOfClass(Mob.class,new net.minecraft.world.phys.AABB(pos).inflate(10),

@@ -35,6 +35,16 @@ final class PracticeScreen extends Screen {
         }
     }
     static void details(ItemStack stack,List<Component> lines){
+        if(stack.is(Security.ITEM.get())){
+            lines.add(Corporations.tr("manual").withColor(AQUA));
+            lines.add(Corporations.tr("inert").withColor(MUTED));
+        }
+        if(stack.getItem() instanceof net.minecraft.world.item.SpawnEggItem)
+            for(int i=0;i<Agent.eggs.size();i++)if(stack.is(Agent.eggs.get(i).get())){
+                lines.add(Corporations.tr("role"+i).withColor(AQUA));
+                lines.add(Corporations.tr("egg").withColor(MUTED));
+            }
+        if(stack.is(Ripper.TERMINAL_ITEM.get()))lines.add(Corporations.tr("board").withColor(AMBER));
         if(stack.is(Clinic.COUCH_ITEM.get()))lines.add(Component.translatable("block.sandevistan.medical_couch.use").withColor(AQUA));
         if(stack.is(Ripper.PRINT.get()) || stack.is(Ripper.ALLOY.get()) || stack.is(Ripper.STATION_ITEM.get()) || stack.is(Ripper.TERMINAL_ITEM.get())){
             lines.add(Component.translatable(stack.getDescriptionId()+".desc").withColor(AQUA));
@@ -42,6 +52,11 @@ final class PracticeScreen extends Screen {
         }
         if(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA))return;
         var tag=Practice.tuning(stack);
+        int series=tag.getInt("nf_series")-1;
+        if(series>=0 && series<6){
+            lines.add(Corporations.tr("brand"+series).withColor(AMBER));
+            lines.add(Corporations.tr("bonus"+series).withColor(AQUA));
+        }
         int q=tag.getInt(Practice.QUALITY),m=tag.getInt(Practice.MOD);
         boolean passive=Practice.passive(Chrome.of(stack.getItem()));
         if(q>0)lines.add(Component.translatable(passive?"rp.passive":"rp.quality",q,(passive?6:12)*q).withColor(AMBER));

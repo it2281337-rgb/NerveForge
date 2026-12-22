@@ -46,5 +46,12 @@ final class Settings {
     static final DoubleValue discovery=s.defineInRange("discoveryXpMultiplier",1.0,0.0,10.0);
     static final IntValue serviceFee=s.defineInRange("medicalFee",6,1,16);
     static final BooleanValue operationAnimation=c.define("surgeryAnimation",true);
+    static final java.util.List<IntValue> siteRates=java.util.Arrays.stream(Corporations.SITES)
+        .map(id->s.defineInRange("facilityPercent_"+id,65,0,100)).toList();
+    static final IntValue detectRadius=s.defineInRange("facilitySensorRadius",10,4,16),
+        uploadDelay=s.defineInRange("hostileUploadTicks",50,20,160),
+        bypassTime=s.defineInRange("securityBypassTicks",60,20,180);
+    static final IntValue alarmReset=s.defineInRange("alarmResetTicks",600,100,7200),
+        bounty=s.defineInRange("contractEmeralds",6,1,64),specialDelay=s.defineInRange("agentCooldownTicks",100,40,1200);
     static final ModConfigSpec SERVER=s.build(), CLIENT=c.build();
 }

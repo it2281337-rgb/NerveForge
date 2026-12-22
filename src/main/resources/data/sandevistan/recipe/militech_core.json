@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sandevistan:militech_plan"
+    },
+    {
+      "item": "sandevistan:circuit"
+    },
+    {
+      "item": "sandevistan:alloy"
+    },
+    {
+      "item": "minecraft:iron_block"
+    }
+  ],
+  "result": {
+    "id": "sandevistan:militech_core",
+    "count": 2
+  }
+}

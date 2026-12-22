@@ -365,5 +365,54 @@
       "sandevistan:ripper_forge",
       "sandevistan:ripper_forge_1"
     ]
+  },
+  "cyberpsycho": {
+    "subtitle": "corp.sound.cyberpsycho",
+    "sounds": [
+      "sandevistan:cyberpsycho_0",
+      "sandevistan:cyberpsycho_1"
+    ]
+  },
+  "corporate_soldier": {
+    "subtitle": "corp.sound.corporate_soldier",
+    "sounds": [
+      "sandevistan:corporate_soldier_0",
+      "sandevistan:corporate_soldier_1"
+    ]
+  },
+  "combat_drone": {
+    "subtitle": "corp.sound.combat_drone",
+    "sounds": [
+      "sandevistan:combat_drone_0",
+      "sandevistan:combat_drone_1"
+    ]
+  },
+  "hostile_netrunner": {
+    "subtitle": "corp.sound.hostile_netrunner",
+    "sounds": [
+      "sandevistan:hostile_netrunner_0",
+      "sandevistan:hostile_netrunner_1"
+    ]
+  },
+  "alarm": {
+    "subtitle": "corp.sound.alarm",
+    "sounds": [
+      "sandevistan:alarm_0",
+      "sandevistan:alarm_1"
+    ]
+  },
+  "override": {
+    "subtitle": "corp.sound.override",
+    "sounds": [
+      "sandevistan:override_0",
+      "sandevistan:override_1"
+    ]
+  },
+  "contract": {
+    "subtitle": "corp.sound.contract",
+    "sounds": [
+      "sandevistan:contract_0",
+      "sandevistan:contract_1"
+    ]
   }
 }
