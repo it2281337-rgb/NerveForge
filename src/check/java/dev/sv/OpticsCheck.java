@@ -191,8 +191,10 @@ public class OpticsCheck {
                 if(t==90){
                     check(mc.level.getEntitiesOfClass(Agent.class,mc.player.getBoundingBox().inflate(10)).size()==4,"four agent types");
                     grab(mc,"agents");
+                    server.submit(()->server.getPlayerList().getPlayer(id).teleportTo(server.overworld(),44,120,33,180,5)).join();
                 }
-                if(t==102)server.submit(()->CorpCheck.attack(server.getPlayerList().getPlayer(id))).join();
+                if(t==96)grab(mc,"agentsRear");
+                if(t==102)server.submit(()->{var p=server.getPlayerList().getPlayer(id);p.teleportTo(p.serverLevel(),44,120,21,0,5);CorpCheck.attack(p);}).join();
                 if(t==237){
                     server.submit(()->CorpCheck.checkIce(server.getPlayerList().getPlayer(id))).join();
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

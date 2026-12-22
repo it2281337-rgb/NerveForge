@@ -4,14 +4,7 @@ async function run(){
  const page=(await (await fetch("http://127.0.0.1:39458/json/list")).json()).find(p=>p.title.includes("Blockbench")&&p.url.endsWith("app.asar/index.html"));
  if(!page)throw Error('Blockbench 5.2 not found');
  const ws=new WebSocket(page.webSocketDebuggerUrl);
- let code=fs.readFileSync('tools/export.bb.js','utf8');
-   const specs={cyberpsycho:1,corporate_soldier:0,combat_drone:4,hostile_netrunner:5};
-   code=code.replace(/for\(const name of \[.*?\]\)/,'for(const [name,brand] of Object.entries('+JSON.stringify(specs)+'))')
-     .replace(' for(let i=0;i<16;i++){'," colors[5]=['#f82a46','#ff8921','#65db3c','#af6aff','#38e6ff','#256bff'][brand]; for(let i=0;i<16;i++){")
-     .replace('newProject(Formats.java_block);',"const mob=!name.endsWith('_core')&&!name.endsWith('_plan');newProject(mob?Formats.free:Formats.java_block);")
-     .replace('const model=Codecs.java_block.compile','const model=mob?{}:Codecs.java_block.compile')
-     .replace("folder:'item'","folder:name==='security_core'?'block':'item'")
-     .replace(/ if\(name==='implant'\)[\s\S]*? await new Promise/,fs.readFileSync('tools/corp.bb.js','utf8')+' await new Promise');
+ const code=fs.readFileSync('tools/agents.bb.js','utf8');
  ws.onopen=()=>ws.send(JSON.stringify({id:1,method:"Runtime.evaluate",params:{expression:code,returnByValue:true,awaitPromise:true}}));
  ws.onmessage=e=>{
  let v=JSON.parse(e.data);if(v.id!==1)return;ws.close();
@@ -29,7 +22,7 @@ async function run(){
    const [x,y,z]=g.origin;
    const boxes=bb.outliner.find(a=>a.uuid===g.uuid).children.map(uuid=>{
     const e=bb.elements.find(e=>e.uuid===uuid),[a,b,d]=e.from,[u,v,w]=e.to,[s,t]=e.faces.north.uv;
-    return [a-x,y-v,d-z,u-a,v-b,w-d,s*4+1,t*4+1].map(n=>Math.round(n*100)/100);
+    return [a-x,y-v,d-z,u-a,v-b,w-d,s-(w-d),t-(w-d),e.name.startsWith("LED_")?1:0].map(n=>Math.round(n*100)/100);
    });
    rig[g.name]={pivot:[x-8,24-y,z-8],boxes};
   }

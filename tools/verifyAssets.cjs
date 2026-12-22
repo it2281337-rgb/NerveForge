@@ -64,7 +64,21 @@ for(const brand of ['arasaka','militech','biotechnica','zetatech','kiroshi','net
 for(const id of ['corporate_soldier','hostile_netrunner','cyberpsycho','combat_drone']){
   const rig=json(path+'rig/'+id+'.json');
   assert(rig.body && rig.left && rig.right && Object.values(rig).every(g=>g.boxes.length>0));
-  assert.equal(json('blockbench/'+id+'.bbmodel').meta.model_format,'free');
+  const project=json('blockbench/'+id+'.bbmodel');
+  assert.equal(project.meta.model_format,'free');
+  const boxes=Object.values(rig).flatMap(g=>g.boxes);
+  assert.equal(boxes.length,project.elements.length);
+  assert(boxes.some(b=>b[8]===1));
+  assert.equal(project.resolution.width,256);
+  for(const [i,box] of boxes.entries()){
+    const [,,,w,h,d,u,v,light]=box;
+    assert(w>0 && h>0 && d>0 && u>=0 && v>=0 && u+2*(w+d)<=256 && v+h+d<=256,id);
+    const cube=project.elements[i];
+    assert.equal(light,Number(cube.name.startsWith('LED_')));
+    assert(Math.abs(cube.faces.north.uv[0]-u-d)<.001 && Math.abs(cube.faces.north.uv[1]-v-d)<.001);
+    for(const [,,,a,b,c,x,y] of boxes.slice(0,i))
+      assert(u+2*(w+d)<=x || x+2*(a+c)<=u || v+h+d<=y || y+b+c<=v,id+' UV overlap');
+  }
 }
 assert(json(path+'models/block/security_core.json').elements.every(e=>Math.min(...e.from)>=0 && Math.max(...e.to)<=16));
 console.log('PASS corporate models, recipes and entity rigs');

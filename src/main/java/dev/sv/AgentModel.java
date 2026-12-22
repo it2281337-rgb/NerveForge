@@ -25,6 +25,7 @@ public final class AgentModel extends EntityModel<Agent> {
         }
     }
     private final ModelPart root;
+    private final ModelPart[] lamps;
     AgentModel(String id){
         var mesh=new MeshDefinition();
         try(var in=net.minecraft.client.Minecraft.getInstance().getResourceManager().openAsReader(Sv.id("rig/"+id+".json"))){
@@ -32,14 +33,20 @@ public final class AgentModel extends EntityModel<Agent> {
                 var group=entry.getValue().getAsJsonObject();
                 var pivot=group.getAsJsonArray("pivot");
                 var cubes=CubeListBuilder.create();
+                var lights=CubeListBuilder.create();
+                boolean lit=false;
                 for(var el:group.getAsJsonArray("boxes")){
                     var b=el.getAsJsonArray();
-                    cubes.texOffs(b.get(6).getAsInt(),b.get(7).getAsInt()).addBox(f(b,0),f(b,1),f(b,2),f(b,3),f(b,4),f(b,5));
+                    boolean diode=b.size()>8 && b.get(8).getAsInt()==1;
+                    lit|=diode;
+                    (diode?lights:cubes).texOffs(b.get(6).getAsInt(),b.get(7).getAsInt()).addBox(f(b,0),f(b,1),f(b,2),f(b,3),f(b,4),f(b,5));
                 }
-                mesh.getRoot().addOrReplaceChild(entry.getKey(),cubes,PartPose.offset(f(pivot,0),f(pivot,1),f(pivot,2)));
+                var part=mesh.getRoot().addOrReplaceChild(entry.getKey(),cubes,PartPose.offset(f(pivot,0),f(pivot,1),f(pivot,2)));
+                if(lit)part.addOrReplaceChild("lights",lights,PartPose.ZERO);
             }
         }catch(java.io.IOException ex){throw new IllegalStateException(id,ex);}
         root=LayerDefinition.create(mesh,256,256).bakeRoot();
+        lamps=root.getAllParts().filter(p->p.hasChild("lights")).toArray(ModelPart[]::new);
     }
     private static float f(JsonArray a,int i){return a.get(i).getAsFloat();}
 
@@ -94,8 +101,8 @@ public final class AgentModel extends EntityModel<Agent> {
         head.zRot=hacker?breath:-strike*.06f;
         float stance=Mth.lerp(ready,brute?-.33f:-.11f,brute?-.83f:hacker?-1.49f:-1.3f);
         float counter=walk*.71f*(1-.8f*ready);
-        l.xRot=stance-counter+breath+.31f*recoil;
-        r.xRot=stance+counter-breath-(brute?1.9f:1.04f)*strike+.42f*recoil;
+        l.xRot=stance-counter+breath+.31f*recoil+(brute?.13f:hacker?-.23f:.08f)*(1-ready);
+        r.xRot=stance+counter-breath-(brute?.17f:hacker?0:.26f)*(1-ready)-(brute?1.9f:1.04f)*strike+.42f*recoil;
         l.zRot=(brute?.27f:.095f)+breath+.16f*recoil;
         r.zRot=-l.zRot-.27f*strike;
         l.yRot=hacker?ready*(.34f+breath):0;
@@ -106,6 +113,18 @@ public final class AgentModel extends EntityModel<Agent> {
         l.x=-6*Mth.cos(body.yRot);r.x=-l.x;
     }
     @Override public void renderToBuffer(PoseStack pose,VertexConsumer sink,int light,int overlay,int tint){
+        for(var part:lamps)part.getChild("lights").visible=false;
         root.render(pose,sink,light,overlay,tint);
+        pose.pushPose();
+        root.translateAndRotate(pose);
+        for(var part:lamps){
+            pose.pushPose();
+            part.translateAndRotate(pose);
+            var leds=part.getChild("lights");
+            leds.visible=true;
+            leds.render(pose,sink,net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,overlay,tint);
+            pose.popPose();
+        }
+        pose.popPose();
     }
 }

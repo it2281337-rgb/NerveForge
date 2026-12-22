@@ -39,7 +39,7 @@ for(const [index,name] of mobs.entries()){
   const [x,y,z]=g.origin;
   const boxes=bb.outliner.find(a=>a.uuid===g.uuid).children.map(uuid=>{
    const e=bb.elements.find(e=>e.uuid===uuid),[a,b,d]=e.from,[u,v,w]=e.to,[s,t]=e.faces.north.uv;
-   return [a-x,y-v,d-z,u-a,v-b,w-d,s*4+1,t*4+1].map(n=>Math.round(n*100)/100);
+   return [a-x,y-v,d-z,u-a,v-b,w-d,s-(w-d),t-(w-d),e.name.startsWith("LED_")?1:0].map(n=>Math.round(n*100)/100);
   });
   rig[g.name]={pivot:[x-8,24-y,z-8],boxes};
  }

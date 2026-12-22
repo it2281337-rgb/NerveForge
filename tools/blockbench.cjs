@@ -8,7 +8,7 @@ async function run(){
  if(process.argv[3]==='corp'){
    const names=['arasaka','militech','biotechnica','zetatech','kiroshi','netwatch'];
    const specs=Object.fromEntries(names.flatMap((id,k)=>[[id+'_core',k],[id+'_plan',k]]));
-   Object.assign(specs,{security_core:0,cyberpsycho:1,corporate_soldier:0,combat_drone:4,hostile_netrunner:5});
+   Object.assign(specs,{security_core:0});
    code=code.replace(/for\(const name of \[.*?\]\)/,'for(const [name,brand] of Object.entries('+JSON.stringify(specs)+'))')
      .replace(' for(let i=0;i<16;i++){'," colors[5]=['#f82a46','#ff8921','#65db3c','#af6aff','#38e6ff','#256bff'][brand]; for(let i=0;i<16;i++){")
      .replace('newProject(Formats.java_block);',"const mob=!name.endsWith('_core')&&!name.endsWith('_plan');newProject(mob?Formats.free:Formats.java_block);")
