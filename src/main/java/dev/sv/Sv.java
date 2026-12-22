@@ -133,10 +133,10 @@ public final class Sv {
         return p.level().isClientSide ? Client.equipped(p) : BodySlot.SPINE.occupied(p);
     }
     static Net.Appearance appearance(ServerPlayer p){
-        int arms=BodySlot.ARMS.kind(p),legs=BodySlot.LEGS.kind(p);
-        int gear=(equipped(p)?1:0)|(BodySlot.EYES.occupied(p)?2:0)|(BodySlot.DECK.occupied(p)?4:0)
+        int arms=BodySlot.ARMS.kind(p),legs=BodySlot.LEGS.kind(p),spine=BodySlot.SPINE.kind(p);
+        int gear=(spine>0?1:0)|(BodySlot.EYES.occupied(p)?2:0)|(BodySlot.DECK.occupied(p)?4:0)
             |(arms==1?8:arms==2?16:arms==3?128:0)|(legs==1?32:legs==2?64:0);
-        return new Net.Appearance(p.getUUID(),gear,user(p).legs.motion(p));
+        return new Net.Appearance(p.getUUID(),gear | (spine<<8),user(p).legs.motion(p));
     }
     static boolean jammed(Player p){return data(p).getInt("jam")>0;}
     static void jam(ServerPlayer p,int ticks,boolean forceCooldown){

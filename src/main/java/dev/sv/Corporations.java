@@ -118,33 +118,8 @@ public final class Corporations {
         if(e.getSource().getEntity() instanceof ServerPlayer p && e.getEntity() instanceof Agent && !Sv.jammed(p) &&
            e.getSource().getDirectEntity()==p && fitted(p,BodySlot.ARMS,1))e.setAmount(e.getAmount()*1.25f);
     }
-    // A personal ledger per player. Each accepted job has exactly one settlement.
     static void award(ServerPlayer p,String id){
         var advancement=p.server.getAdvancements().get(Sv.id("corp/"+id));
         if(advancement!=null)p.getAdvancements().award(advancement,"done");
-    }
-    static void board(ServerPlayer p){
-        var d=Sv.data(p);
-        if(d.getBoolean("contract_ready")){
-            d.remove("contract_ready");d.remove("contract_active");
-            int n=d.getInt("contract_count");
-            d.putInt("contract_count",n+1);
-            p.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD,Settings.bounty.get()));
-            p.getInventory().placeItemBackInInventory(new ItemStack(cores.get(n%6).get()));
-            Progress.addXp(p,5);award(p,"bounty");
-            say(p,"paid",Settings.bounty.get());
-        }else{
-            int task=d.getInt("contract_count")%4+1;
-            d.putInt("contract_active",task);
-            say(p,"job"+task);
-        }
-        p.playNotifySound(Sv.sounds.get("contract").get(),net.minecraft.sounds.SoundSource.PLAYERS,.65f,1);
-    }
-    static void objective(ServerPlayer p,int task){
-        var d=Sv.data(p);
-        if(!p.isSpectator() && p.isAlive() && d.getInt("contract_active")==task && !d.getBoolean("contract_ready")){
-            d.putBoolean("contract_ready",true);say(p,"return");
-            p.playNotifySound(Sv.sounds.get("contract").get(),net.minecraft.sounds.SoundSource.PLAYERS,.6f,1.3f);
-        }
     }
 }

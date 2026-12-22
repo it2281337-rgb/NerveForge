@@ -98,8 +98,8 @@ final class Security extends BlockEntity {
         operator=null;off=true;alarm=0;setChanged();sound("override");
         var l=p.serverLevel();unlock(p);
         Corporations.say(p,"offline");
-        Corporations.objective(p,2);
-        for(var member:local(l))if(member!=p && member.distanceToSqr(p)<144)Corporations.objective(member,2);
+        Contracts.objective(p,2);
+        for(var member:local(l))if(member!=p && member.distanceToSqr(p)<144)Contracts.objective(member,2);
     }
     private boolean sees(ServerPlayer p){
         Vec3 origin=worldPosition.getCenter().add(0,.64,0);
@@ -125,7 +125,7 @@ final class Security extends BlockEntity {
                 Corporations.award(p,"discover");
                 Sv.data(p).putBoolean("corp_discovered",true);
             }
-            Corporations.objective(p,1);
+            Contracts.objective(p,1);
             if(p.isCreative() || p.isInvisible() || p.isShiftKeyDown() && p.distanceToSqr(worldPosition.getCenter())>9)continue;
             alert=true;
         }

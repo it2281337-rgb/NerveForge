@@ -26,7 +26,7 @@ final class Wear {
     static int lamp(int i,float power,float time,int idle){
         float pulse=.5f+.5f*Mth.cos(.66f*time-i*1.25f);
         float lit=Mth.clamp(power*1.8f-.18f*i,0,1);
-        return net.minecraft.util.FastColor.ARGB32.lerp(lit,idle,pulse>.7f?0xffbefff1:0xff39ffba);
+        return net.minecraft.util.FastColor.ARGB32.lerp(lit*(.48f+.46f*pulse),idle,0xffffffff);
     }
     private static int tint(int c,int brightness){
         return (c&0xff000000)|(((c&0xff00ff)*brightness>>>8)&0xff00ff)|(((c&0xff00)*brightness>>>8)&0xff00);
@@ -91,6 +91,7 @@ final class Wear {
         pose.pushPose();
         root(e,p);
         if((gear&1)!=0){
+            int modelId=gear>>>8;
             pose.pushPose();
             model.body.translateAndRotate(pose);
             pose.scale(.0625f,.0625f,.0625f);
@@ -100,10 +101,17 @@ final class Wear {
                 // Only the nape jack emerges from the jacket. Keep the embroidery clear.
                 pose.translate(0,-.7,4.7);
                 box(b,pose.last().pose(),0xff171924,-1.15f,-.5f,0,2.3f,.6f,.37f);
-                box(b,pose.last().pose(),lamp(0,power,age,0xff95e96c),-.51f,-.39f,.37f,1.02f,.27f,.12f);
+                box(b,pose.last().pose(),lamp(0,power,age,switch(modelId){case 2->0xff5097c7;case 3->0xffffb433;case 4->0xff40ffc0;case 5->0xffef4433;case 6->0xfffff3b2;default->0xff95e96c;}),-.51f,-.39f,.37f,1.02f,.27f,.12f);
             }else{
                 pose.translate(0,0,chest.isEmpty()?2.28:3.26);
-                RigData.spine(pose,b,power,age,close);
+                switch(modelId){
+                    default -> RigData.spine(pose,b,power,age,close);
+                    case 2 -> RigData.dynalar(pose,b,power,age,close);
+                    case 3 -> RigData.zetatech(pose,b,power,age,close);
+                    case 4 -> RigData.qiant(pose,b,power,age,close);
+                    case 5 -> RigData.falcon(pose,b,power,age,close);
+                    case 6 -> RigData.apogee(pose,b,power,age,close);
+                }
             }
             pose.popPose();
         }

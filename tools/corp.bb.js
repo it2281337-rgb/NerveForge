@@ -1,22 +1,26 @@
  const b=box;
  if(name==='security_core'){
    part("Fortified plinth");b("Ceramic",8,0,0,0,16,2,16);b("Cabinet",1,1,2,1,14,9,14);
-   part("Optical array");b("Ring",0,0,11,0,16,4,16);b("Lid",2,1,15,1,14,.8,14);
+   part("Optical array");b("Ring",0,.22,11,.22,15.56,4,15.56);b("Lid",2,1,15,1,14,.8,14);
    for(let a of [0,15.8]){
     b("Laser",5,3,12,a,10,1.8,.2);b("Sensor",5,a,12,3,.2,1.8,10);
    }
    for(let a of [0,15])for(let i=0;i<4;i++){b("Vent",0,3,3+i*1.9,a,10,.7,1);b("Rib",8,a,3+i*1.9,3,1,.7,10)}
+   for(let i of [1.1,13.7])for(let j of [1.1,13.7])b("Lid screw",3,i,15.8,j,1.2,.19,1.2);
    b("Manual release",5,5,15.8,5,6,.2,6);
  }else if(name.endsWith('_plan')){
    part("Folded schematic");panel("Wafer",12,2,1,7,12,14,1.6,1);
    b("Blueprint",13,3,3,6.8,10,10,.2);
    for(let i=0;i<4;i++){b("Bit",i===brand%4?5:3,4+i*2,2,6.6,1,.6,.4)}
    for(let i=0;i<3;i++)b("Trace",5,4,5+i*2.7,6.5,2+(brand+i*3)%6,.7,.3);
-   b("Bus",5,11,4,6.5,.6,8,.3);b("Seal",6,2,13,6.5,12,1,1);
+   b("Bus",5,11,4,6.5,.6,8,.3);
+   for(let i=0;i<3;i++)b("Key",brand>>i&1?5:8,4+2*i,12,6.48,1,.78,.32);b("Seal",6,2,13,6.5,12,1,1);
  }else if(name.endsWith('_core')){
    part("Connector");
    for(let i=0;i<4;i++)b("Contact",6,5+i*1.7,.6,7.3,1,3,1.2);
-   b("Base",0,3,3,6,10,2,4);part("Active chamber");
+   b("Base",0,3,3,6,10,2,4);
+   for(let x of [3.4,11.6])b("Clamp",3,x,3.32,5.75,1,1.28,.25);
+   for(let i=0;i<3;i++)b("Grade",i===brand%3?5:2,6+i*1.55,3.65,5.77,1,.65,.23);part("Active chamber");
    if(brand===0){for(let i=0;i<3;i++){b("Stack",1,2+i,5+i*3,5,12-i*2,2.7,6);b("Cache",5,3+i,5.6+i*3,4.7,7-i*2,1,.3)}}
    if(brand===1){for(let x of [3,9]){b("Piston",2,x,5,6,4,7,4);b("Sleeve",5,x-.25,6,5.75,4.5,3,4.5);b("Bolt",8,x+1,12,7,2,3,2)}}
    if(brand===2){b("Ampoule",3,5,4,5,6,10,6);b("Serum",5,6,5,4.8,4,7,.2);b("Stopper",0,4,13,4,8,2,8);for(let y of [6,8,10])b("Scale",1,5,y,4.5,2,.4,.5)}
@@ -27,7 +31,9 @@
    // Articulated parts are exported separately for the Minecraft mob renderer.
    function bone(n,x,y,z){part(n,[x,y,z])}
    if(name==='combat_drone'){
-     bone('body',8,7,8);panel('Hull',0,2,4,3,12,6,10,2);b('Eye',5,5,6,2,6,2,1);b('Emitter',2,7,3,0,2,2,6);
+     bone('body',8,7,8);
+     b('Lens',8,6,5.5,1.4,4,3,.6);b('Reticle',5,7,6,1.1,2,2,.3);
+     for(const x of [4,11])b('Aerial',3,x,10,10,1,3,1);panel('Hull',0,2,4,3,12,6,10,2);b('Eye',5,5,6,2,6,2,1);b('Emitter',2,7,3,0,2,2,6);
      for(const side of [-1,1]){
        let x=8+side*9;
        bone(side<0?'motorL':'motorR',x,8,8);
@@ -40,10 +46,22 @@
      bone('body',8,24,8);b('Armour',hack?0:1,4,12.25,5,8,11.75,6);b('Belt',8,3.7,12,4.5,8.6,2,7);
      for(let i=0;i<3;i++){b('Ribs',brute?2:0,4,15+i*2,4,8,1.6,1);b('Spinal node',5,7,14+i*3,11,2,2,1.1)}
      b('ID',5,5,21,4,4,1,1);
-     if(hack){b('Coat',0,3,9,10,10,14,2);b('Radio',2,10,19,12,2,9,1)}
+     if(brute){
+       for(let x of [4.5,10.5]){b('Tank',2,x,15,12.2,1.25,8,2);b('Fuel',5,x,17,14.2,1.25,3,.4)}
+       b('Frame',0,4.2,20,11.01,7.6,1,1.19);
+     }else if(!hack){
+       for(let x of [4.2,6.9,9.6])b('Pouch',1,x,12.2,3.1,2.1,2,1.4);
+       b('Beacon',5,10,22,3.9,1,1,1.1);
+     }
+     if(hack){b('Coat',0,3,9,10,10,14,2.22);b('Radio',2,10,19,12.22,2,9,1)}
      bone('head',8,24,8);b('Skull',brute?10:8,4,24,4,8,8,8);b('Visor',5,3.7,27,3,8.6,2,1);
-     if(hack){b('Hood',1,3,30,2,10,3,11);for(let x of [3,12])b('Shroud',1,x,23,3,1,7,10)}
-     else{b('Brow',brute?2:0,3.6,29,3,8.8,2,9);b('Filter',2,6,24.1,2,4,2.9,2)}
+     if(hack){
+       for(let i=0;i<3;i++)b('Vocoder',3,6,24.5+i*.72,3.5,4,.34,.5);
+       b('Hood',1,3,30,2,10,3,11);for(let x of [3,12])b('Shroud',1,x,23,3,1,7,10)}
+     else{
+       if(brute){for(let x of [4,10])b('Jack',6,x,32,7,2,1,3);}
+       else{b('Helmet',1,3.75,31,3.75,8.5,1.6,8.5);b('Scope',0,4,26.8,2,2.2,2.2,1);b('Dot',5,4.5,27.3,1.6,1.2,1.2,.4);}
+       b('Brow',brute?2:0,3.6,29,3,8.8,2,9.15);b('Filter',2,6,24.1,2,4,2.9,2)}
      for(let s of [-1,1]){
        const x=8+s*6;
        bone(s<0?'left':'right',x,22,8);

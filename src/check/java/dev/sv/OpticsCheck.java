@@ -194,6 +194,18 @@ public class OpticsCheck {
                 if(t==102)server.submit(()->CorpCheck.attack(server.getPlayerList().getPlayer(id))).join();
                 if(t==237){
                     server.submit(()->CorpCheck.checkIce(server.getPlayerList().getPlayer(id))).join();
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    mc.options.fov().set(32);
+                }
+                if(t>=240 && t<400){
+                    int index=(t-240)/20;
+                    if(t%20==0)server.submit(()->CorpCheck.spine(server.getPlayerList().getPlayer(id),index)).join();
+                    if(t%20==16){
+                        check(Client.gear(mc.player)>>>8==Math.min(index+1,6),"spine appearance "+index);
+                        grab(mc,"spine"+index);
+                    }
+                }
+                if(t==401){
                     System.out.println("SV CORP PASS");mc.stop();
                 }
                 return;
@@ -946,10 +958,12 @@ public class OpticsCheck {
                 }
                 case 2151 -> server.submit(()->RipperCheck.doctor(server.getPlayerList().getPlayer(id))).join();
                 case 2162 -> grab(mc,"ripper");
-                case 2164 -> serviceClick(mc,311,14);
+                case 2164 -> serviceClick(mc,351,14);
+                case 2169 -> { grab(mc,"contracts"); serviceClick(mc,336,212); }
                 case 2171 -> {
                     check(mc.screen instanceof PracticeScreen,"doctor panel");
-                    grab(mc,"diagnosis");mc.screen.onClose();
+                    server.submit(()->RipperCheck.finishContract(server.getPlayerList().getPlayer(id))).join();
+                    mc.screen.onClose();
                 }
                 case 2175 -> server.submit(()->RipperCheck.terminal(server.getPlayerList().getPlayer(id))).join();
                 case 2181 -> serviceClick(mc,347,213);

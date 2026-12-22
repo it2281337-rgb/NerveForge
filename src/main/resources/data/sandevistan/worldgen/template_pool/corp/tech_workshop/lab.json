@@ -10,6 +10,15 @@
         "processors": "minecraft:empty",
         "projection": "rigid"
       }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "sandevistan:corp/tech_workshop/lab1",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
     }
   ]
 }

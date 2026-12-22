@@ -2,7 +2,7 @@ plugins {
     id 'java'
     id 'net.neoforged.moddev' version '2.0.78'
 }
-version='3.5.0'
+version='3.5.1'
 group='dev.sv'
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)
 neoForge {
@@ -19,4 +19,11 @@ tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8' }
 if (project.hasProperty("checks")) {
     sourceSets.main.java.srcDir 'src/check/java'
     sourceSets.main.resources.srcDir 'src/check/resources'
+}
+
+processResources {
+    inputs.property 'modVersion', project.version.toString()
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(modVersion: project.version.toString())
+    }
 }

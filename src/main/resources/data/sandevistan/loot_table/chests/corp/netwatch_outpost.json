@@ -2,23 +2,44 @@
   "type": "minecraft:chest",
   "pools": [
     {
-      "rolls": 3,
+      "rolls": 2,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:copper_ingot",
-          "weight": 4,
+          "name": "minecraft:spyglass",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:compass",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "sandevistan:lens",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone_torch",
+          "weight": 3,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
-                "max": 6
+                "min": 1,
+                "max": 3
               }
             }
           ]
-        },
+        }
+      ],
+      "conditions": []
+    },
+    {
+      "rolls": 2,
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:redstone",
@@ -29,7 +50,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 2,
-                "max": 6
+                "max": 5
               }
             }
           ]
@@ -69,7 +90,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 3
+                "max": 2
               }
             }
           ]
@@ -83,7 +104,7 @@
         {
           "type": "minecraft:item",
           "name": "sandevistan:netwatch_core",
-          "weight": 4,
+          "weight": 1,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -94,11 +115,6 @@
               }
             }
           ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "sandevistan:arasaka_core",
-          "weight": 1
         }
       ],
       "conditions": []
@@ -115,7 +131,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.17
+          "chance": 0.22
         }
       ]
     }

@@ -67,20 +67,42 @@ public final class Client {
     static Level scene;
     static int age;
     private static Hum loop;
-    private static Transition transition;
-    // Crossfade the long start sample when the player switches off early.
+    // Only mutually exclusive sounds retire one another. Keep the attack of the
+    // incoming cue in sync with the animation and fade the previous tail.
+    private enum Voice {
+        SPINE, OPTICS, DECK, PROGRAM, SERVICE;
+        int serial;
+        String last;
+        static Voice of(String name){
+            return switch(name){
+                case "start","stop","overload" -> SPINE;
+                case "eyes_on","eyes_off" -> OPTICS;
+                case "deck_open","deck_close" -> DECK;
+                case "hack","hack_done","hack_fail" -> PROGRAM;
+                case "link_open","link_close" -> SERVICE;
+                default -> null;
+            };
+        }
+    }
     private static final class Transition extends AbstractTickableSoundInstance {
+        private final Voice voice;
+        private final int serial;
+        private final float trim;
         private float gain=1;
-        Transition(String name,float rate){
-            super(Sv.sounds.get(name).get(),net.minecraft.sounds.SoundSource.PLAYERS,SoundInstance.createUnseededRandom());
+        Transition(String name,float rate,Voice voice){
+            super(Sv.sounds.get(name).get(),voice==Voice.SPINE?net.minecraft.sounds.SoundSource.PLAYERS:
+                net.minecraft.sounds.SoundSource.MASTER,SoundInstance.createUnseededRandom());
+            this.voice=voice;
+            serial=++voice.serial;
+            trim=voice==Voice.SPINE?.89f:voice==Voice.SERVICE?.72f:.9f;
             relative=true;
             attenuation=SoundInstance.Attenuation.NONE;
             pitch=rate;
-            volume=Settings.volume.get().floatValue();
+            volume=trim*Settings.volume.get().floatValue();
         }
         @Override public void tick(){
-            if(transition!=this)gain=Math.max(0,gain-.34f);
-            volume=gain*gain*Settings.volume.get().floatValue();
+            if(voice.serial!=serial)gain=Math.max(0,gain-(voice==Voice.SPINE?.25f:.34f));
+            volume=gain*gain*trim*Settings.volume.get().floatValue();
             if(volume==0)stop();
         }
     }
@@ -93,7 +115,7 @@ public final class Client {
             relative=true;
             attenuation=SoundInstance.Attenuation.NONE;
             looping=true;
-            volume=gain*Settings.volume.get().floatValue();
+            volume=gain*gain*(3-2*gain)*Settings.volume.get().floatValue();
         }
         @Override public void tick(){
             if(loop!=this){stop();return;}
@@ -119,35 +141,54 @@ public final class Client {
             case "denied" -> 245;
             default -> 105;
         };
-        if(now-previousCue.getOrDefault(name,-1000L)<delay)return null;
+        Voice voice=Voice.of(name);
+        // A fast open/close/open sequence must still end on the open cue.
+        if((voice==null || name.equals(voice.last)) && now-previousCue.getOrDefault(name,-1000L)<delay)return null;
+        if(voice!=null)voice.last=name;
         previousCue.put(name,now);
         int stage=profile==null?0:profile.inventory().getOrDefault("severity",0);
         float pitch=1f+(float)(Math.sin(now*.012)*stage*.14*Settings.distortion.get());
         SoundInstance s;
-        if(name.equals("start") || name.equals("stop") || name.equals("overload")){
-            transition=new Transition(name,pitch);
-            s=transition;
-        }else s=SimpleSoundInstance.forUI(Sv.sounds.get(name).get(),pitch,volume.get().floatValue());
+        if(voice!=null)s=new Transition(name,pitch,voice);
+        else {
+            float trim=switch(name){
+                case "select","zoom" -> .72f;
+                case "denied","scan" -> .85f;
+                default -> 1;
+            };
+            s=SimpleSoundInstance.forUI(Sv.sounds.get(name).get(),pitch,trim*volume.get().floatValue());
+        }
         Minecraft.getInstance().getSoundManager().play(s);
         return s;
     }
     static void stop(){
         if(loop!=null)Minecraft.getInstance().getSoundManager().stop(loop);
-        transition=null; loop=null; previousCue.clear();
+        for(var voice:Voice.values()){voice.serial++;voice.last=null;}
+        announcedUnlock=false;
+        loop=null; previousCue.clear();
     }
     static void reset(){
         ActivationClip.stop();
         frame=EMPTY; current=List.of(); pulses.clear(); stop();
-        profile=null; equipment.clear(); impacts.clear();
+        profile=null; HackScreen.clearCache(); equipment.clear(); impacts.clear();
         scene=Minecraft.getInstance().level;
     }
+    private static boolean announcedUnlock;
     static void receive(Net.Frame next){
         if(scene!=Minecraft.getInstance().level)reset();
         if(next.state()!=frame.state()){
             if(next.state()==1){play("start");ActivationClip.start();}
             else ActivationClip.stop();
             if(frame.state()==1)play(next.state()==2?"overload":"stop");
-            if((next.state()==0 && frame.state()>=2) || (next.state()==3 && frame.state()==2))play("ready");
+            // A lock may expire before the temperature reaches zero. Announce
+            // availability once per cycle even when both transitions arrive.
+            if(next.state()==3 && frame.state()==2){
+                play("ready");
+                announcedUnlock=true;
+            }else{
+                if(next.state()==0 && frame.state()>=2 && !announcedUnlock)play("ready");
+                announcedUnlock=false;
+            }
         }
         if(next.state()==1 && next.heat()>=.8f && (frame.state()!=1 || frame.heat()<.8f))play("warn");
         frame=next;

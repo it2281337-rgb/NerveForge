@@ -42,8 +42,8 @@ final class Net {
     }
     record Appearance(UUID player, int gear,int motion) implements CustomPacketPayload {
         static final Type<Appearance> ID=new Type<>(Sv.id("appearance"));
-        Appearance(FriendlyByteBuf b){this(b.readUUID(),b.readUnsignedByte(),b.readUnsignedByte());}
-        void write(FriendlyByteBuf b){b.writeUUID(player); b.writeByte(gear); b.writeByte(motion);}
+        Appearance(FriendlyByteBuf b){this(b.readUUID(),b.readVarInt(),b.readUnsignedByte());}
+        void write(FriendlyByteBuf b){b.writeUUID(player); b.writeVarInt(gear); b.writeByte(motion);}
         public Type<Appearance> type(){return ID;}
     }
     record Notice(String key) implements CustomPacketPayload {
@@ -85,7 +85,7 @@ final class Net {
         public Type<Profile> type(){return ID;}
     }
     static void register(RegisterPayloadHandlersEvent event){
-        var r=event.registrar("15");
+        var r=event.registrar("16");
         Practice.register(r); Arms.register(r); Deck.register(r); Legs.register(r);
         Scan.register(r); Physiology.network(r);
         r.playToServer(Action.ID,StreamCodec.ofMember(Action::write,Action::new),(p,c)->Surgery.handle((ServerPlayer)c.player(),p));

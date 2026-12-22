@@ -128,9 +128,43 @@ function clinic(style,[wood,wall,base,roof,shape]){
     block(7,1,5,'sandevistan:upgrade_station',{facing:'west'});
     block(7,1,6,'chest',{facing:'west',type:'single'},{id:'minecraft:chest',LootTable:loot});
     block(1,1,2,'light_blue_stained_glass');
-    block(1,2,2,'tripwire_hook',{facing:'east'});
+    block(1,2,2,'light_blue_stained_glass');
     block(2,1,2,'polished_deepslate');
-    block(2,2,2,'potted_cactus');
+    const sample={plains:'potted_oxeye_daisy',taiga:'potted_fern',snowy:'potted_spruce_sapling',
+        desert:'potted_cactus',savanna:'potted_acacia_sapling'};
+    block(2,2,2,sample[style]);
+    // Distinct local practices, leaving the central aisle and workstation approaches unobstructed.
+    if(style==='plains'){
+        for(let z=3;z<=5;z++)block(1,3,z,'oak_slab',{type:'top'});
+        block(1,4,4,'potted_lily_of_the_valley');
+        block(1,4,5,'potted_poppy');
+        for(const x of [1,7])block(x,1,0,'oak_leaves',{persistent:'true'});
+    }else if(style==='taiga'){
+        for(let y=1;y<=10;y++)block(6,y,7,y%3===0?'mossy_cobblestone':'cobblestone');
+        block(6,11,7,'stone_brick_slab');
+        block(6,1,7,'shroomlight');block(6,2,7,'iron_bars');
+        for(let z=3;z<=5;z++)block(1,4,z,'stripped_spruce_log',{axis:'z'});
+    }else if(style==='snowy'){
+        for(let z=3;z<=5;z++){
+            block(1,1,z,'packed_ice');block(1,2,z,'white_carpet');
+            block(1,3,z,'light_blue_stained_glass');
+        }
+        for(const x of [1,7])for(let y=1;y<=3;y++)block(x,y,0,y===3?'snow_block':'blue_stained_glass');
+    }else if(style==='desert'){
+        for(const x of [1,7])for(const z of [2,7]){
+            block(x,6,z,'chiseled_sandstone');block(x,7,z,'smooth_sandstone_slab');
+        }
+        for(let z=3;z<=5;z++){
+            block(1,1,z,'cut_sandstone');
+            block(1,2,z,z===4?'potted_dead_bush':'flower_pot');
+        }
+        for(let x=3;x<=5;x++)block(x,5,4,'cyan_stained_glass');
+    }else{
+        for(const x of [0,8])for(let y=1;y<=5;y++)block(x,y,0,'acacia_fence');
+        for(let x=1;x<=7;x++)block(x,5,0,x%2?'orange_wool':'white_wool');
+        for(let z=3;z<=5;z++)block(1,3,z,'acacia_trapdoor',{half:'top'});
+        block(1,4,4,'lantern');
+    }
     block(3,1,7,'bookshelf');
     block(4,1,7,'polished_deepslate');
     block(5,1,7,'bookshelf');
@@ -185,12 +219,12 @@ function item(name,weight,max=1){
 }
 json('loot_table/chests/clinic',{type:'minecraft:chest',pools:[
     {rolls:{type:'minecraft:uniform',min:2,max:4},entries:[
-        item('minecraft:copper_ingot',7,4),item('minecraft:redstone',7,5),
+        item('minecraft:copper_ingot',4,3),item('minecraft:redstone',4,3),
         item('minecraft:iron_ingot',4,2),item('minecraft:honey_bottle',4),
-        item('minecraft:emerald',3,2),item('minecraft:golden_carrot',2,2)
+        item('minecraft:paper',6,3),item('minecraft:golden_carrot',2),item('minecraft:glass_bottle',3,2)
     ]},
     {rolls:1,entries:[
-        item('sandevistan:circuit',10,2),item('sandevistan:coolant',6),
-        item('sandevistan:servo',5),item('sandevistan:alloy',4),item('sandevistan:blueprint',1)
+        item('sandevistan:circuit',10),item('sandevistan:coolant',9),
+        item('sandevistan:servo',4),item('sandevistan:alloy',2),item('sandevistan:blueprint',1)
     ]}
 ]});

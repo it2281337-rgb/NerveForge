@@ -120,6 +120,17 @@ final class Memorial extends Feature<NoneFeatureConfiguration> {
         level.setBlock(center.above(),Blocks.POPPY.defaultBlockState(),2);
         level.setBlock(foot,Blocks.COARSE_DIRT.defaultBlockState(),2);
         level.setBlock(foot.above(),Blocks.AIR.defaultBlockState(),2);
+        // Keep the original marker pattern for /locate. Offerings fit inside the validated patch.
+        var left=stone.relative(head.getCounterClockWise());
+        var right=stone.relative(head.getClockWise());
+        var offering=(seed&1)==0?left:right;
+        level.setBlock(offering,Blocks.POLISHED_ANDESITE.defaultBlockState(),2);
+        level.setBlock(offering.above(),(seed&2)==0?Blocks.LANTERN.defaultBlockState():Blocks.CYAN_CANDLE.defaultBlockState(),2);
+        if((seed&4)!=0){
+            var other=offering.equals(left)?right:left;
+            level.setBlock(other,Blocks.MOSSY_COBBLESTONE.defaultBlockState(),2);
+            level.setBlock(other.above(),Blocks.MOSS_CARPET.defaultBlockState(),2);
+        }
         return true;
     }
 }

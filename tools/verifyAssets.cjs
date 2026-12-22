@@ -68,3 +68,24 @@ for(const id of ['corporate_soldier','hostile_netrunner','cyberpsycho','combat_d
 }
 assert(json(path+'models/block/security_core.json').elements.every(e=>Math.min(...e.from)>=0 && Math.max(...e.to)<=16));
 console.log('PASS corporate models, recipes and entity rigs');
+
+const silhouettes=new Set();
+for(const name of ['spine','dynalar','zetatech','qiant','falcon','apogee']){
+ const p=json('blockbench/rigs/'+name+'.bbmodel');
+ assert.equal(p.meta.model_format,'free');
+ assert(p.elements.some(e=>e.name.startsWith('Pulse_')));
+ assert(Object.keys(p.animations[0].animators).length>0);
+ assert(p.elements.every(e=>e.from.every((x,j)=>Number.isFinite(x)&&x<e.to[j])));
+ silhouettes.add(JSON.stringify(p.elements.map(e=>[e.from,e.to])));
+}
+assert.equal(silhouettes.size,6);
+let checked=0;
+for(const folder of ['item','block'])for(const file of fs.readdirSync(path+'models/'+folder)){
+ const model=json(path+'models/'+folder+'/'+file);
+ for(const cube of model.elements||[]){
+  assert(cube.from.every((v,i)=>v>=-16 && v<=cube.to[i] && cube.to[i]<=32),file);
+  for(const face of Object.values(cube.faces))if(face.uv)assert(face.uv.every(v=>Number.isFinite(v)&&v>=0&&v<=16),file);
+ }
+ checked++;
+}
+console.log('PASS six animated spine assemblies and bounds/UV on',checked,'model files');

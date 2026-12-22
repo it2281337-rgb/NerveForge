@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="MIT"
 [[mods]]
 modId="sandevistan"
-version="3.5.0"
+version="${modVersion}"
 displayName="Nerveforge"
 authors="SV Lab"
 logoFile="nerveforge.png"

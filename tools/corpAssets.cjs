@@ -87,7 +87,7 @@ const txt={
  job2:['Контракт • Отключите охрану объекта','Contract • Disable facility security'],
  job3:['Контракт • Устраните бойца охраны','Contract • Kill a facility guard'],
  job4:['Контракт • Устраните киберпсиха','Contract • Eliminate a cyberpsycho'],
- return:['Задание выполнено • Shift + ПКМ по медтерминалу','Objective complete • Sneak + use medical terminal'],
+ return:['Цель выполнена • Shift + ПКМ по риперу → Контракты','Objective complete • Sneak + use ripperdoc → Contracts'],
  offline:['Охрана отключена','Security offline'],hold:['Не вставайте и оставайтесь у узла %s с','Stay crouched at the core for %s s'],
  progress:['Отключение охраны • %s%%','Disabling protection • %s%%'],busy:['Узел занят','Terminal busy'],
  info:['%s • Тревога %s/3 • Shift + ПКМ для отключения','%s • Alert %s/3 • Sneak + use to disable'],

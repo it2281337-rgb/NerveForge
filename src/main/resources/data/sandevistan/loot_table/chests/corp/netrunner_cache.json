@@ -2,23 +2,44 @@
   "type": "minecraft:chest",
   "pools": [
     {
-      "rolls": 3,
+      "rolls": 2,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:copper_ingot",
-          "weight": 4,
+          "name": "minecraft:ender_pearl",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glow_ink_sac",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "sandevistan:circuit",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:amethyst_shard",
+          "weight": 2,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
-                "max": 6
+                "min": 1,
+                "max": 4
               }
             }
           ]
-        },
+        }
+      ],
+      "conditions": []
+    },
+    {
+      "rolls": 3,
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:redstone",
@@ -29,7 +50,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 2,
-                "max": 6
+                "max": 5
               }
             }
           ]
@@ -69,7 +90,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 3
+                "max": 2
               }
             }
           ]
@@ -83,7 +104,7 @@
         {
           "type": "minecraft:item",
           "name": "sandevistan:zetatech_core",
-          "weight": 4,
+          "weight": 1,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -94,11 +115,6 @@
               }
             }
           ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "sandevistan:kiroshi_core",
-          "weight": 1
         }
       ],
       "conditions": []
@@ -115,7 +131,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.17
+          "chance": 0.34
         }
       ]
     }

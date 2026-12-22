@@ -26,9 +26,9 @@ final class CorpCheck {
         check(copy.alarm==2,"alarm saved");
         check(!l.getBlockState(pos.south(8)).getValue(net.minecraft.world.level.block.DoorBlock.OPEN),"security door locked");
         p.teleportTo(l,pos.getX()+.5,120,pos.getZ()-2.5,0,0);
-        Corporations.board(p);Corporations.objective(p,1);Corporations.board(p);
+        Contracts.accept(p);Contracts.objective(p,1);Contracts.claim(p);
         int pay=p.getInventory().countItem(Items.EMERALD);
-        Corporations.board(p);
+        Contracts.accept(p);
         check(Sv.data(p).getInt("contract_active")==2 && pay==p.getInventory().countItem(Items.EMERALD),"single payment");
         check(Network.valid(p,pos,Deck.Program.DISABLE) && Network.execute(p,pos,Deck.Program.DISABLE),"remote disable");
         check(sec.off && sec.alarm==0 && Sv.data(p).getBoolean("contract_ready"),"shutdown participation");
@@ -60,6 +60,19 @@ final class CorpCheck {
     }
     static void checkIce(ServerPlayer p){
         check(Sv.data(p).getInt("cd_self_ice")>0 && Sv.data(p).getInt("net_silence")==0,"hostile upload blocked");
+    }
+    static void spine(ServerPlayer p,int index){
+        var level=p.serverLevel();
+        if(index==0){
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            level.getEntitiesOfClass(Agent.class,p.getBoundingBox().inflate(20)).forEach(a->a.discard());
+            p.teleportTo(level,44,120,26,0,9);
+            Sv.data(p).remove("slot_deck");
+            Sv.data(p).put("slot_arms",Sv.WIRE.get().getDefaultInstance().save(p.registryAccess()));
+        }
+        Sv.data(p).put("slot_spine",BodySlot.SPINE.item(Math.min(6,index+1)).getDefaultInstance().save(p.registryAccess()));
+        if(index==6)p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,Items.IRON_CHESTPLATE.getDefaultInstance());
+        if(index==7)p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,Sv.SIGNAL_JACKET.get().getDefaultInstance());
     }
     static void models(ServerPlayer p){
         var l=p.serverLevel();

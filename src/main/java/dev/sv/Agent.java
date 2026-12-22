@@ -104,9 +104,9 @@ final class Agent extends Monster {
         super.die(source);
         if(first && source.getEntity() instanceof ServerPlayer killer){
             int task=kind()==0?4:3;
-            Corporations.objective(killer,task);
+            Contracts.objective(killer,task);
             for(var p:killer.serverLevel().getEntitiesOfClass(ServerPlayer.class,getBoundingBox().inflate(12),
-                p->p!=killer && p.hasLineOfSight(this)))Corporations.objective(p,task);
+                p->p!=killer && p.hasLineOfSight(this)))Contracts.objective(p,task);
         }
     }
     @Override public boolean isAlliedTo(Entity e){return e instanceof Agent || super.isAlliedTo(e);}

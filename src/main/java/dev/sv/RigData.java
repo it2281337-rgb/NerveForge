@@ -406,4 +406,702 @@ final class RigData {
         pose.popPose();
         return port;
     }
+    private static final float[] K33={0f,0f,0.09f,0f,0.38f,-0.06f,0.61f,0f,1f,0f};
+    private static final float[] K34={0f,0f,0.09f,0f,0.38f,0.37f,0.61f,0.12f,1f,0.12f};
+    private static final float[] K35={0f,0f,0.12f,0f,0.42f,13f,1f,5f};
+    private static final float[] K36={0f,0f,0.12f,0f,0.42f,-13f,1f,-5f};
+    private static final float[] K37={0f,0f,0.166f,0f,0.456f,-0.06f,0.686f,0f,1f,0f};
+    private static final float[] K38={0f,0f,0.166f,0f,0.456f,0.37f,0.686f,0.12f,1f,0.12f};
+    private static final float[] K39={0f,0f,0.196f,0f,0.496f,13f,1f,5f};
+    private static final float[] K40={0f,0f,0.196f,0f,0.496f,-13f,1f,-5f};
+    private static final float[] K41={0f,0f,0.242f,0f,0.532f,-0.06f,0.762f,0f,1f,0f};
+    private static final float[] K42={0f,0f,0.242f,0f,0.532f,0.37f,0.762f,0.12f,1f,0.12f};
+    private static final float[] K43={0f,0f,0.272f,0f,0.572f,13f,1f,5f};
+    private static final float[] K44={0f,0f,0.272f,0f,0.572f,-13f,1f,-5f};
+    private static final float[] K45={0f,0f,0.318f,0f,0.608f,-0.06f,0.838f,0f,1f,0f};
+    private static final float[] K46={0f,0f,0.318f,0f,0.608f,0.37f,0.838f,0.12f,1f,0.12f};
+    private static final float[] K47={0f,0f,0.348f,0f,0.648f,13f,1f,5f};
+    private static final float[] K48={0f,0f,0.348f,0f,0.648f,-13f,1f,-5f};
+    private static final float[] K49={0f,0f,0.394f,0f,0.684f,-0.06f,0.914f,0f,1f,0f};
+    private static final float[] K50={0f,0f,0.394f,0f,0.684f,0.37f,0.914f,0.12f,1f,0.12f};
+    private static final float[] K51={0f,0f,0.424f,0f,0.724f,13f,1f,5f};
+    private static final float[] K52={0f,0f,0.424f,0f,0.724f,-13f,1f,-5f};
+    static Vector3f dynalar(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
+        Vector3f port=null;
+        Wear.box(sink,pose.last().pose(),0xff404754,-0.46f,0.22f,0.02f,0.28f,11.38f,0.38f);
+        Wear.box(sink,pose.last().pose(),0xff404754,0.18f,0.22f,0.02f,0.28f,11.38f,0.38f);
+        Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,0.08f,0.08f,2.46f,0.65f,0.76f);
+        Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff5097c7),-0.74f,0.22f,0.84f,1.48f,0.3f,0.12f);
+        Wear.box(sink,pose.last().pose(),0xff404754,-0.68f,11.22f,0.04f,1.36f,0.63f,0.61f);
+        // Actuator_0
+        pose.pushPose();
+        pose.translate(0f,sample(u,K33),sample(u,K34));
+        pose.translate(0f,2f,0.32f);
+        pose.translate(0f,-2f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-0.90416f,1f,0.28f,1.80832f,1.79f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.82416f,1.11f,1.01f,1.64832f,1.55f,0.26f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff5097c7),-0.18f,1.19f,1.27f,0.36f,1.38f,0.1f);
+        pose.popPose();
+        // Left_0
+        pose.pushPose();
+        pose.translate(-0.90416f,1.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K35)));
+        pose.translate(0.90416f,-1.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-1.44416f,1.21f,0.17f,0.54f,1.08f,0.64f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-1.80416f,1.21f,0.23f,0.36f,0.62f,0.56f);
+        pose.popPose();
+        // Right_0
+        pose.pushPose();
+        pose.translate(0.90416f,1.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K36)));
+        pose.translate(-0.90416f,-1.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,0.90416f,1.21f,0.17f,0.54f,1.08f,0.64f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.44416f,1.21f,0.23f,0.36f,0.62f,0.56f);
+        pose.popPose();
+        // Actuator_1
+        pose.pushPose();
+        pose.translate(0f,sample(u,K37),sample(u,K38));
+        pose.translate(0f,4f,0.32f);
+        pose.translate(0f,-4f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.02416f,3f,0.28f,2.04832f,1.79f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.94416f,3.11f,1.01f,1.88832f,1.55f,0.26f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xff5097c7),-0.18f,3.19f,1.27f,0.36f,1.38f,0.1f);
+        pose.popPose();
+        // Left_1
+        pose.pushPose();
+        pose.translate(-1.02416f,3.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K39)));
+        pose.translate(1.02416f,-3.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-1.56416f,3.21f,0.17f,0.54f,1.08f,0.64f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-1.92416f,3.21f,0.23f,0.36f,0.62f,0.56f);
+        pose.popPose();
+        // Right_1
+        pose.pushPose();
+        pose.translate(1.02416f,3.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K40)));
+        pose.translate(-1.02416f,-3.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.02416f,3.21f,0.17f,0.54f,1.08f,0.64f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.56416f,3.21f,0.23f,0.36f,0.62f,0.56f);
+        pose.popPose();
+        // Actuator_2
+        pose.pushPose();
+        pose.translate(0f,sample(u,K41),sample(u,K42));
+        pose.translate(0f,6f,0.32f);
+        pose.translate(0f,-6f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.07f,5f,0.28f,2.14f,1.79f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.99f,5.11f,1.01f,1.98f,1.55f,0.26f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xff5097c7),-0.18f,5.19f,1.27f,0.36f,1.38f,0.1f);
+        pose.popPose();
+        // Left_2
+        pose.pushPose();
+        pose.translate(-1.07f,5.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K43)));
+        pose.translate(1.07f,-5.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-1.61f,5.21f,0.17f,0.54f,1.08f,0.64f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-1.97f,5.21f,0.23f,0.36f,0.62f,0.56f);
+        pose.popPose();
+        // Right_2
+        pose.pushPose();
+        pose.translate(1.07f,5.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K44)));
+        pose.translate(-1.07f,-5.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.07f,5.21f,0.17f,0.54f,1.08f,0.64f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.61f,5.21f,0.23f,0.36f,0.62f,0.56f);
+        pose.popPose();
+        // Actuator_3
+        pose.pushPose();
+        pose.translate(0f,sample(u,K45),sample(u,K46));
+        pose.translate(0f,8f,0.32f);
+        pose.translate(0f,-8f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.02416f,7f,0.28f,2.04832f,1.79f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.94416f,7.11f,1.01f,1.88832f,1.55f,0.26f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(3,u,force,0xff5097c7),-0.18f,7.19f,1.27f,0.36f,1.38f,0.1f);
+        pose.popPose();
+        // Left_3
+        pose.pushPose();
+        pose.translate(-1.02416f,7.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K47)));
+        pose.translate(1.02416f,-7.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-1.56416f,7.21f,0.17f,0.54f,1.08f,0.64f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-1.92416f,7.21f,0.23f,0.36f,0.62f,0.56f);
+        pose.popPose();
+        // Right_3
+        pose.pushPose();
+        pose.translate(1.02416f,7.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K48)));
+        pose.translate(-1.02416f,-7.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.02416f,7.21f,0.17f,0.54f,1.08f,0.64f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.56416f,7.21f,0.23f,0.36f,0.62f,0.56f);
+        pose.popPose();
+        // Actuator_4
+        pose.pushPose();
+        pose.translate(0f,sample(u,K49),sample(u,K50));
+        pose.translate(0f,10f,0.32f);
+        pose.translate(0f,-10f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-0.90416f,9f,0.28f,1.80832f,1.79f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.82416f,9.11f,1.01f,1.64832f,1.55f,0.26f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(4,u,force,0xff5097c7),-0.18f,9.19f,1.27f,0.36f,1.38f,0.1f);
+        pose.popPose();
+        // Left_4
+        pose.pushPose();
+        pose.translate(-0.90416f,9.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K51)));
+        pose.translate(0.90416f,-9.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-1.44416f,9.21f,0.17f,0.54f,1.08f,0.64f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-1.80416f,9.21f,0.23f,0.36f,0.62f,0.56f);
+        pose.popPose();
+        // Right_4
+        pose.pushPose();
+        pose.translate(0.90416f,9.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K52)));
+        pose.translate(-0.90416f,-9.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,0.90416f,9.21f,0.17f,0.54f,1.08f,0.64f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.44416f,9.21f,0.23f,0.36f,0.62f,0.56f);
+        pose.popPose();
+        return port;
+    }
+    private static final float[] K53={0f,0f,0.09f,0f,0.38f,-0.06f,0.61f,0f,1f,0f};
+    private static final float[] K54={0f,0f,0.09f,0f,0.38f,0.37f,0.61f,0.12f,1f,0.12f};
+    private static final float[] K55={0f,0f,0.12f,0f,0.42f,13f,1f,5f};
+    private static final float[] K56={0f,0f,0.12f,0f,0.42f,-13f,1f,-5f};
+    private static final float[] K57={0f,0f,0.166f,0f,0.456f,-0.06f,0.686f,0f,1f,0f};
+    private static final float[] K58={0f,0f,0.166f,0f,0.456f,0.37f,0.686f,0.12f,1f,0.12f};
+    private static final float[] K59={0f,0f,0.196f,0f,0.496f,13f,1f,5f};
+    private static final float[] K60={0f,0f,0.196f,0f,0.496f,-13f,1f,-5f};
+    private static final float[] K61={0f,0f,0.242f,0f,0.532f,-0.06f,0.762f,0f,1f,0f};
+    private static final float[] K62={0f,0f,0.242f,0f,0.532f,0.37f,0.762f,0.12f,1f,0.12f};
+    private static final float[] K63={0f,0f,0.272f,0f,0.572f,13f,1f,5f};
+    private static final float[] K64={0f,0f,0.272f,0f,0.572f,-13f,1f,-5f};
+    static Vector3f zetatech(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
+        Vector3f port=null;
+        Wear.box(sink,pose.last().pose(),0xffdd9054,-0.46f,0.22f,0.02f,0.28f,11.38f,0.38f);
+        Wear.box(sink,pose.last().pose(),0xffdd9054,0.18f,0.22f,0.02f,0.28f,11.38f,0.38f);
+        Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,0.08f,0.08f,2.46f,0.65f,0.76f);
+        Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffffb433),-0.74f,0.22f,0.84f,1.48f,0.3f,0.12f);
+        Wear.box(sink,pose.last().pose(),0xff404754,-0.68f,11.22f,0.04f,1.36f,0.63f,0.61f);
+        // Actuator_0
+        pose.pushPose();
+        pose.translate(0f,sample(u,K53),sample(u,K54));
+        pose.translate(0f,2.66667f,0.32f);
+        pose.translate(0f,-2.66667f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-0.95f,1f,0.28f,1.9f,3.12333f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffdd9054,-0.64f,1.12f,1.01f,1.28f,2.87333f,0.18f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffffb433),-0.42f,1.39f,1.19f,0.84f,0.29f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffffb433),-0.42f,2.14f,1.19f,0.84f,0.29f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffffb433),-0.42f,2.89f,1.19f,0.84f,0.29f,0.1f);
+        pose.popPose();
+        // Left_0
+        pose.pushPose();
+        pose.translate(-0.95f,1.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K55)));
+        pose.translate(0.95f,-1.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,-1.75f,1.11f,0.14f,0.8f,2.73f,0.63f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.05f,1.22f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.05f,1.88f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.05f,2.54f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.05f,3.2f,0.77f,1.05f,0.26f,0.38f);
+        pose.popPose();
+        // Right_0
+        pose.pushPose();
+        pose.translate(0.95f,1.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K56)));
+        pose.translate(-0.95f,-1.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,0.95f,1.11f,0.14f,0.8f,2.73f,0.63f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1f,1.22f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1f,1.88f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1f,2.54f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1f,3.2f,0.77f,1.05f,0.26f,0.38f);
+        pose.popPose();
+        // Actuator_1
+        pose.pushPose();
+        pose.translate(0f,sample(u,K57),sample(u,K58));
+        pose.translate(0f,6f,0.32f);
+        pose.translate(0f,-6f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.07f,4.33333f,0.28f,2.14f,3.12334f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffdd9054,-0.64f,4.45333f,1.01f,1.28f,2.87334f,0.18f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xffffb433),-0.42f,4.72333f,1.19f,0.84f,0.29f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xffffb433),-0.42f,5.47333f,1.19f,0.84f,0.29f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xffffb433),-0.42f,6.22333f,1.19f,0.84f,0.29f,0.1f);
+        pose.popPose();
+        // Left_1
+        pose.pushPose();
+        pose.translate(-1.07f,4.57333f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K59)));
+        pose.translate(1.07f,-4.57333f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,-1.87f,4.44333f,0.14f,0.8f,2.73f,0.63f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.17f,4.55333f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.17f,5.21333f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.17f,5.87333f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.17f,6.53333f,0.77f,1.05f,0.26f,0.38f);
+        pose.popPose();
+        // Right_1
+        pose.pushPose();
+        pose.translate(1.07f,4.57333f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K60)));
+        pose.translate(-1.07f,-4.57333f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,1.07f,4.44333f,0.14f,0.8f,2.73f,0.63f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.12f,4.55333f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.12f,5.21333f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.12f,5.87333f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.12f,6.53333f,0.77f,1.05f,0.26f,0.38f);
+        pose.popPose();
+        // Actuator_2
+        pose.pushPose();
+        pose.translate(0f,sample(u,K61),sample(u,K62));
+        pose.translate(0f,9.33333f,0.32f);
+        pose.translate(0f,-9.33333f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-0.95f,7.66667f,0.28f,1.9f,3.12333f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffdd9054,-0.64f,7.78667f,1.01f,1.28f,2.87333f,0.18f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xffffb433),-0.42f,8.05667f,1.19f,0.84f,0.29f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xffffb433),-0.42f,8.80667f,1.19f,0.84f,0.29f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xffffb433),-0.42f,9.55667f,1.19f,0.84f,0.29f,0.1f);
+        pose.popPose();
+        // Left_2
+        pose.pushPose();
+        pose.translate(-0.95f,7.90667f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K63)));
+        pose.translate(0.95f,-7.90667f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,-1.75f,7.77667f,0.14f,0.8f,2.73f,0.63f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.05f,7.88667f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.05f,8.54667f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.05f,9.20667f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.05f,9.86667f,0.77f,1.05f,0.26f,0.38f);
+        pose.popPose();
+        // Right_2
+        pose.pushPose();
+        pose.translate(0.95f,7.90667f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K64)));
+        pose.translate(-0.95f,-7.90667f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,0.95f,7.77667f,0.14f,0.8f,2.73f,0.63f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1f,7.88667f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1f,8.54667f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1f,9.20667f,0.77f,1.05f,0.26f,0.38f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1f,9.86667f,0.77f,1.05f,0.26f,0.38f);
+        pose.popPose();
+        return port;
+    }
+    private static final float[] K65={0f,0f,0.09f,0f,0.38f,-0.06f,0.61f,0f,1f,0f};
+    private static final float[] K66={0f,0f,0.09f,0f,0.38f,0.37f,0.61f,0.12f,1f,0.12f};
+    private static final float[] K67={0f,0f,0.12f,0f,0.42f,13f,1f,5f};
+    private static final float[] K68={0f,0f,0.12f,0f,0.42f,-13f,1f,-5f};
+    private static final float[] K69={0f,0f,0.166f,0f,0.456f,-0.06f,0.686f,0f,1f,0f};
+    private static final float[] K70={0f,0f,0.166f,0f,0.456f,0.37f,0.686f,0.12f,1f,0.12f};
+    private static final float[] K71={0f,0f,0.196f,0f,0.496f,13f,1f,5f};
+    private static final float[] K72={0f,0f,0.196f,0f,0.496f,-13f,1f,-5f};
+    private static final float[] K73={0f,0f,0.242f,0f,0.532f,-0.06f,0.762f,0f,1f,0f};
+    private static final float[] K74={0f,0f,0.242f,0f,0.532f,0.37f,0.762f,0.12f,1f,0.12f};
+    private static final float[] K75={0f,0f,0.272f,0f,0.572f,13f,1f,5f};
+    private static final float[] K76={0f,0f,0.272f,0f,0.572f,-13f,1f,-5f};
+    private static final float[] K77={0f,0f,0.318f,0f,0.608f,-0.06f,0.838f,0f,1f,0f};
+    private static final float[] K78={0f,0f,0.318f,0f,0.608f,0.37f,0.838f,0.12f,1f,0.12f};
+    private static final float[] K79={0f,0f,0.348f,0f,0.648f,13f,1f,5f};
+    private static final float[] K80={0f,0f,0.348f,0f,0.648f,-13f,1f,-5f};
+    static Vector3f qiant(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
+        Vector3f port=null;
+        Wear.box(sink,pose.last().pose(),0xff404754,-0.46f,0.22f,0.02f,0.28f,11.38f,0.38f);
+        Wear.box(sink,pose.last().pose(),0xff404754,0.18f,0.22f,0.02f,0.28f,11.38f,0.38f);
+        Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,0.08f,0.08f,2.46f,0.65f,0.76f);
+        Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff40ffc0),-0.74f,0.22f,0.84f,1.48f,0.3f,0.12f);
+        Wear.box(sink,pose.last().pose(),0xff404754,-0.68f,11.22f,0.04f,1.36f,0.63f,0.61f);
+        // Actuator_0
+        pose.pushPose();
+        pose.translate(0f,sample(u,K65),sample(u,K66));
+        pose.translate(0f,2.25f,0.32f);
+        pose.translate(0f,-2.25f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-0.92184f,1f,0.28f,1.84368f,2.29f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-0.6f,1.13f,1.01f,1.2f,2.02f,0.16f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff40ffc0),-0.16f,1.28f,1.17f,0.32f,1.72f,0.1f);
+        pose.popPose();
+        // Left_0
+        pose.pushPose();
+        pose.translate(-0.92184f,1.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K67)));
+        pose.translate(0.92184f,-1.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-2.10184f,1.41f,0.13f,1.18f,1.38f,0.83f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-1.91184f,1.23f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-1.91184f,2.79f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff40ffc0),-1.80184f,1.8f,0.96f,0.58f,0.58f,0.18f);
+        pose.popPose();
+        // Right_0
+        pose.pushPose();
+        pose.translate(0.92184f,1.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K68)));
+        pose.translate(-0.92184f,-1.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,0.92184f,1.41f,0.13f,1.18f,1.38f,0.83f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.11184f,1.23f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.11184f,2.79f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff40ffc0),1.22184f,1.8f,0.96f,0.58f,0.58f,0.18f);
+        pose.popPose();
+        // Actuator_1
+        pose.pushPose();
+        pose.translate(0f,sample(u,K69),sample(u,K70));
+        pose.translate(0f,4.75f,0.32f);
+        pose.translate(0f,-4.75f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.05173f,3.5f,0.28f,2.10346f,2.29f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-0.6f,3.63f,1.01f,1.2f,2.02f,0.16f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xff40ffc0),-0.16f,3.78f,1.17f,0.32f,1.72f,0.1f);
+        pose.popPose();
+        // Left_1
+        pose.pushPose();
+        pose.translate(-1.05173f,3.74f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K71)));
+        pose.translate(1.05173f,-3.74f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-2.23173f,3.91f,0.13f,1.18f,1.38f,0.83f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.04173f,3.73f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.04173f,5.29f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xff40ffc0),-1.93173f,4.3f,0.96f,0.58f,0.58f,0.18f);
+        pose.popPose();
+        // Right_1
+        pose.pushPose();
+        pose.translate(1.05173f,3.74f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K72)));
+        pose.translate(-1.05173f,-3.74f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,1.05173f,3.91f,0.13f,1.18f,1.38f,0.83f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.24173f,3.73f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.24173f,5.29f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xff40ffc0),1.35173f,4.3f,0.96f,0.58f,0.58f,0.18f);
+        pose.popPose();
+        // Actuator_2
+        pose.pushPose();
+        pose.translate(0f,sample(u,K73),sample(u,K74));
+        pose.translate(0f,7.25f,0.32f);
+        pose.translate(0f,-7.25f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.05173f,6f,0.28f,2.10346f,2.29f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-0.6f,6.13f,1.01f,1.2f,2.02f,0.16f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xff40ffc0),-0.16f,6.28f,1.17f,0.32f,1.72f,0.1f);
+        pose.popPose();
+        // Left_2
+        pose.pushPose();
+        pose.translate(-1.05173f,6.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K75)));
+        pose.translate(1.05173f,-6.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-2.23173f,6.41f,0.13f,1.18f,1.38f,0.83f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.04173f,6.23f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.04173f,7.79f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xff40ffc0),-1.93173f,6.8f,0.96f,0.58f,0.58f,0.18f);
+        pose.popPose();
+        // Right_2
+        pose.pushPose();
+        pose.translate(1.05173f,6.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K76)));
+        pose.translate(-1.05173f,-6.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,1.05173f,6.41f,0.13f,1.18f,1.38f,0.83f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.24173f,6.23f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.24173f,7.79f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xff40ffc0),1.35173f,6.8f,0.96f,0.58f,0.58f,0.18f);
+        pose.popPose();
+        // Actuator_3
+        pose.pushPose();
+        pose.translate(0f,sample(u,K77),sample(u,K78));
+        pose.translate(0f,9.75f,0.32f);
+        pose.translate(0f,-9.75f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-0.92184f,8.5f,0.28f,1.84368f,2.29f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-0.6f,8.63f,1.01f,1.2f,2.02f,0.16f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(3,u,force,0xff40ffc0),-0.16f,8.78f,1.17f,0.32f,1.72f,0.1f);
+        pose.popPose();
+        // Left_3
+        pose.pushPose();
+        pose.translate(-0.92184f,8.74f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K79)));
+        pose.translate(0.92184f,-8.74f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-2.10184f,8.91f,0.13f,1.18f,1.38f,0.83f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-1.91184f,8.73f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-1.91184f,10.29f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(3,u,force,0xff40ffc0),-1.80184f,9.3f,0.96f,0.58f,0.58f,0.18f);
+        pose.popPose();
+        // Right_3
+        pose.pushPose();
+        pose.translate(0.92184f,8.74f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K80)));
+        pose.translate(-0.92184f,-8.74f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,0.92184f,8.91f,0.13f,1.18f,1.38f,0.83f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.11184f,8.73f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.11184f,10.29f,0.21f,0.8f,0.18f,0.7f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(3,u,force,0xff40ffc0),1.22184f,9.3f,0.96f,0.58f,0.58f,0.18f);
+        pose.popPose();
+        return port;
+    }
+    private static final float[] K81={0f,0f,0.09f,0f,0.38f,-0.06f,0.61f,0f,1f,0f};
+    private static final float[] K82={0f,0f,0.09f,0f,0.38f,0.37f,0.61f,0.12f,1f,0.12f};
+    private static final float[] K83={0f,0f,0.12f,0f,0.42f,13f,1f,5f};
+    private static final float[] K84={0f,0f,0.12f,0f,0.42f,-13f,1f,-5f};
+    private static final float[] K85={0f,0f,0.166f,0f,0.456f,-0.06f,0.686f,0f,1f,0f};
+    private static final float[] K86={0f,0f,0.166f,0f,0.456f,0.37f,0.686f,0.12f,1f,0.12f};
+    private static final float[] K87={0f,0f,0.196f,0f,0.496f,13f,1f,5f};
+    private static final float[] K88={0f,0f,0.196f,0f,0.496f,-13f,1f,-5f};
+    private static final float[] K89={0f,0f,0.242f,0f,0.532f,-0.06f,0.762f,0f,1f,0f};
+    private static final float[] K90={0f,0f,0.242f,0f,0.532f,0.37f,0.762f,0.12f,1f,0.12f};
+    private static final float[] K91={0f,0f,0.272f,0f,0.572f,13f,1f,5f};
+    private static final float[] K92={0f,0f,0.272f,0f,0.572f,-13f,1f,-5f};
+    static Vector3f falcon(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
+        Vector3f port=null;
+        Wear.box(sink,pose.last().pose(),0xff404754,-0.46f,0.22f,0.02f,0.28f,11.38f,0.38f);
+        Wear.box(sink,pose.last().pose(),0xff404754,0.18f,0.22f,0.02f,0.28f,11.38f,0.38f);
+        Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,0.08f,0.08f,2.46f,0.65f,0.76f);
+        Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffb8372b),-0.74f,0.22f,0.84f,1.48f,0.3f,0.12f);
+        Wear.box(sink,pose.last().pose(),0xff404754,-0.68f,11.22f,0.04f,1.36f,0.63f,0.61f);
+        // Actuator_0
+        pose.pushPose();
+        pose.translate(0f,sample(u,K81),sample(u,K82));
+        pose.translate(0f,2.66667f,0.32f);
+        pose.translate(0f,-2.66667f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-0.95f,1f,0.28f,1.9f,3.12333f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-0.72f,1.06f,1.01f,1.44f,2.94333f,0.36f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffb8372b),-0.62f,1.55f,1.37f,1.24f,0.24f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffb8372b),-0.47f,2.11f,1.37f,0.94f,0.24f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffb8372b),-0.32f,2.67f,1.37f,0.64f,0.24f,0.1f);
+        pose.popPose();
+        // Left_0
+        pose.pushPose();
+        pose.translate(-0.95f,1.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K83)));
+        pose.translate(0.95f,-1.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-1.49f,1.16f,0.18f,0.54f,1.9f,0.94f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.03f,1.64f,0.18f,0.54f,1.58f,0.77f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-2.57f,2.12f,0.18f,0.54f,1.26f,0.6f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,-2.57f,3.38f,0.24f,0.54f,0.38f,0.48f);
+        pose.popPose();
+        // Right_0
+        pose.pushPose();
+        pose.translate(0.95f,1.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K84)));
+        pose.translate(-0.95f,-1.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,0.95f,1.16f,0.18f,0.54f,1.9f,0.94f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.49f,1.64f,0.18f,0.54f,1.58f,0.77f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.03f,2.12f,0.18f,0.54f,1.26f,0.6f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,2.03f,3.38f,0.24f,0.54f,0.38f,0.48f);
+        pose.popPose();
+        // Actuator_1
+        pose.pushPose();
+        pose.translate(0f,sample(u,K85),sample(u,K86));
+        pose.translate(0f,6f,0.32f);
+        pose.translate(0f,-6f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.07f,4.33333f,0.28f,2.14f,3.12334f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-0.72f,4.39333f,1.01f,1.44f,2.94334f,0.36f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xffb8372b),-0.62f,4.88333f,1.37f,1.24f,0.24f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xffb8372b),-0.47f,5.44333f,1.37f,0.94f,0.24f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xffb8372b),-0.32f,6.00333f,1.37f,0.64f,0.24f,0.1f);
+        pose.popPose();
+        // Left_1
+        pose.pushPose();
+        pose.translate(-1.07f,4.57333f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K87)));
+        pose.translate(1.07f,-4.57333f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-1.61f,4.49333f,0.18f,0.54f,1.9f,0.94f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.15f,4.97333f,0.18f,0.54f,1.58f,0.77f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-2.69f,5.45333f,0.18f,0.54f,1.26f,0.6f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,-2.69f,6.71333f,0.24f,0.54f,0.38f,0.48f);
+        pose.popPose();
+        // Right_1
+        pose.pushPose();
+        pose.translate(1.07f,4.57333f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K88)));
+        pose.translate(-1.07f,-4.57333f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,1.07f,4.49333f,0.18f,0.54f,1.9f,0.94f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.61f,4.97333f,0.18f,0.54f,1.58f,0.77f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.15f,5.45333f,0.18f,0.54f,1.26f,0.6f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,2.15f,6.71333f,0.24f,0.54f,0.38f,0.48f);
+        pose.popPose();
+        // Actuator_2
+        pose.pushPose();
+        pose.translate(0f,sample(u,K89),sample(u,K90));
+        pose.translate(0f,9.33333f,0.32f);
+        pose.translate(0f,-9.33333f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-0.95f,7.66667f,0.28f,1.9f,3.12333f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-0.72f,7.72667f,1.01f,1.44f,2.94333f,0.36f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xffb8372b),-0.62f,8.21667f,1.37f,1.24f,0.24f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xffb8372b),-0.47f,8.77667f,1.37f,0.94f,0.24f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xffb8372b),-0.32f,9.33667f,1.37f,0.64f,0.24f,0.1f);
+        pose.popPose();
+        // Left_2
+        pose.pushPose();
+        pose.translate(-0.95f,7.90667f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K91)));
+        pose.translate(0.95f,-7.90667f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-1.49f,7.82667f,0.18f,0.54f,1.9f,0.94f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-2.03f,8.30667f,0.18f,0.54f,1.58f,0.77f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-2.57f,8.78667f,0.18f,0.54f,1.26f,0.6f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,-2.57f,10.04667f,0.24f,0.54f,0.38f,0.48f);
+        pose.popPose();
+        // Right_2
+        pose.pushPose();
+        pose.translate(0.95f,7.90667f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K92)));
+        pose.translate(-0.95f,-7.90667f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff404754,0.95f,7.82667f,0.18f,0.54f,1.9f,0.94f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.49f,8.30667f,0.18f,0.54f,1.58f,0.77f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.03f,8.78667f,0.18f,0.54f,1.26f,0.6f);
+            Wear.box(sink,pose.last().pose(),0xffb8372b,2.03f,10.04667f,0.24f,0.54f,0.38f,0.48f);
+        pose.popPose();
+        return port;
+    }
+    private static final float[] K93={0f,0f,0.09f,0f,0.38f,-0.06f,0.61f,0f,1f,0f};
+    private static final float[] K94={0f,0f,0.09f,0f,0.38f,0.37f,0.61f,0.12f,1f,0.12f};
+    private static final float[] K95={0f,0f,0.12f,0f,0.42f,13f,1f,5f};
+    private static final float[] K96={0f,0f,0.12f,0f,0.42f,-13f,1f,-5f};
+    private static final float[] K97={0f,0f,0.166f,0f,0.456f,-0.06f,0.686f,0f,1f,0f};
+    private static final float[] K98={0f,0f,0.166f,0f,0.456f,0.37f,0.686f,0.12f,1f,0.12f};
+    private static final float[] K99={0f,0f,0.196f,0f,0.496f,13f,1f,5f};
+    private static final float[] K100={0f,0f,0.196f,0f,0.496f,-13f,1f,-5f};
+    private static final float[] K101={0f,0f,0.242f,0f,0.532f,-0.06f,0.762f,0f,1f,0f};
+    private static final float[] K102={0f,0f,0.242f,0f,0.532f,0.37f,0.762f,0.12f,1f,0.12f};
+    private static final float[] K103={0f,0f,0.272f,0f,0.572f,13f,1f,5f};
+    private static final float[] K104={0f,0f,0.272f,0f,0.572f,-13f,1f,-5f};
+    private static final float[] K105={0f,0f,0.318f,0f,0.608f,-0.06f,0.838f,0f,1f,0f};
+    private static final float[] K106={0f,0f,0.318f,0f,0.608f,0.37f,0.838f,0.12f,1f,0.12f};
+    private static final float[] K107={0f,0f,0.348f,0f,0.648f,13f,1f,5f};
+    private static final float[] K108={0f,0f,0.348f,0f,0.648f,-13f,1f,-5f};
+    private static final float[] K109={0f,0f,0.394f,0f,0.684f,-0.06f,0.914f,0f,1f,0f};
+    private static final float[] K110={0f,0f,0.394f,0f,0.684f,0.37f,0.914f,0.12f,1f,0.12f};
+    private static final float[] K111={0f,0f,0.424f,0f,0.724f,13f,1f,5f};
+    private static final float[] K112={0f,0f,0.424f,0f,0.724f,-13f,1f,-5f};
+    static Vector3f apogee(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
+        Vector3f port=null;
+        Wear.box(sink,pose.last().pose(),0xff404754,-0.46f,0.22f,0.02f,0.28f,11.38f,0.38f);
+        Wear.box(sink,pose.last().pose(),0xff404754,0.18f,0.22f,0.02f,0.28f,11.38f,0.38f);
+        Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,0.08f,0.08f,2.46f,0.65f,0.76f);
+        Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xfffff3b2),-0.74f,0.22f,0.84f,1.48f,0.3f,0.12f);
+        Wear.box(sink,pose.last().pose(),0xff404754,-0.68f,11.22f,0.04f,1.36f,0.63f,0.61f);
+        // Actuator_0
+        pose.pushPose();
+        pose.translate(0f,sample(u,K93),sample(u,K94));
+        pose.translate(0f,2f,0.32f);
+        pose.translate(0f,-2f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-0.90416f,1f,0.28f,1.80832f,1.79f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffdd9054,-0.68f,1.1f,1.01f,1.36f,1.42f,0.21f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-0.52f,1.26f,1.22f,1.04f,1.1f,0.15f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xfffff3b2),-0.27f,1.53f,1.37f,0.54f,0.56f,0.14f);
+        pose.popPose();
+        // Left_0
+        pose.pushPose();
+        pose.translate(-0.90416f,1.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K95)));
+        pose.translate(0.90416f,-1.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-1.68416f,1.18f,0.09f,0.78f,1.12f,0.66f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,-1.52416f,1.49f,0.75f,0.44f,0.44f,0.24f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-1.90416f,1.08f,0.19f,0.22f,1.32f,0.42f);
+        pose.popPose();
+        // Right_0
+        pose.pushPose();
+        pose.translate(0.90416f,1.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K96)));
+        pose.translate(-0.90416f,-1.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,0.90416f,1.18f,0.09f,0.78f,1.12f,0.66f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,1.08416f,1.49f,0.75f,0.44f,0.44f,0.24f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.68416f,1.08f,0.19f,0.22f,1.32f,0.42f);
+        pose.popPose();
+        // Actuator_1
+        pose.pushPose();
+        pose.translate(0f,sample(u,K97),sample(u,K98));
+        pose.translate(0f,4f,0.32f);
+        pose.translate(0f,-4f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.02416f,3f,0.28f,2.04832f,1.79f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffdd9054,-0.68f,3.1f,1.01f,1.36f,1.42f,0.21f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-0.52f,3.26f,1.22f,1.04f,1.1f,0.15f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xfffff3b2),-0.27f,3.53f,1.37f,0.54f,0.56f,0.14f);
+        pose.popPose();
+        // Left_1
+        pose.pushPose();
+        pose.translate(-1.02416f,3.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K99)));
+        pose.translate(1.02416f,-3.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-1.80416f,3.18f,0.09f,0.78f,1.12f,0.66f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,-1.64416f,3.49f,0.75f,0.44f,0.44f,0.24f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-2.02416f,3.08f,0.19f,0.22f,1.32f,0.42f);
+        pose.popPose();
+        // Right_1
+        pose.pushPose();
+        pose.translate(1.02416f,3.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K100)));
+        pose.translate(-1.02416f,-3.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,1.02416f,3.18f,0.09f,0.78f,1.12f,0.66f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,1.20416f,3.49f,0.75f,0.44f,0.44f,0.24f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.80416f,3.08f,0.19f,0.22f,1.32f,0.42f);
+        pose.popPose();
+        // Actuator_2
+        pose.pushPose();
+        pose.translate(0f,sample(u,K101),sample(u,K102));
+        pose.translate(0f,6f,0.32f);
+        pose.translate(0f,-6f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.07f,5f,0.28f,2.14f,1.79f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffdd9054,-0.68f,5.1f,1.01f,1.36f,1.42f,0.21f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-0.52f,5.26f,1.22f,1.04f,1.1f,0.15f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xfffff3b2),-0.27f,5.53f,1.37f,0.54f,0.56f,0.14f);
+        pose.popPose();
+        // Left_2
+        pose.pushPose();
+        pose.translate(-1.07f,5.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K103)));
+        pose.translate(1.07f,-5.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-1.85f,5.18f,0.09f,0.78f,1.12f,0.66f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,-1.69f,5.49f,0.75f,0.44f,0.44f,0.24f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-2.07f,5.08f,0.19f,0.22f,1.32f,0.42f);
+        pose.popPose();
+        // Right_2
+        pose.pushPose();
+        pose.translate(1.07f,5.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K104)));
+        pose.translate(-1.07f,-5.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,1.07f,5.18f,0.09f,0.78f,1.12f,0.66f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,1.25f,5.49f,0.75f,0.44f,0.44f,0.24f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.85f,5.08f,0.19f,0.22f,1.32f,0.42f);
+        pose.popPose();
+        // Actuator_3
+        pose.pushPose();
+        pose.translate(0f,sample(u,K105),sample(u,K106));
+        pose.translate(0f,8f,0.32f);
+        pose.translate(0f,-8f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-1.02416f,7f,0.28f,2.04832f,1.79f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffdd9054,-0.68f,7.1f,1.01f,1.36f,1.42f,0.21f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-0.52f,7.26f,1.22f,1.04f,1.1f,0.15f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(3,u,force,0xfffff3b2),-0.27f,7.53f,1.37f,0.54f,0.56f,0.14f);
+        pose.popPose();
+        // Left_3
+        pose.pushPose();
+        pose.translate(-1.02416f,7.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K107)));
+        pose.translate(1.02416f,-7.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-1.80416f,7.18f,0.09f,0.78f,1.12f,0.66f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,-1.64416f,7.49f,0.75f,0.44f,0.44f,0.24f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-2.02416f,7.08f,0.19f,0.22f,1.32f,0.42f);
+        pose.popPose();
+        // Right_3
+        pose.pushPose();
+        pose.translate(1.02416f,7.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K108)));
+        pose.translate(-1.02416f,-7.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,1.02416f,7.18f,0.09f,0.78f,1.12f,0.66f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,1.20416f,7.49f,0.75f,0.44f,0.44f,0.24f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.80416f,7.08f,0.19f,0.22f,1.32f,0.42f);
+        pose.popPose();
+        // Actuator_4
+        pose.pushPose();
+        pose.translate(0f,sample(u,K109),sample(u,K110));
+        pose.translate(0f,10f,0.32f);
+        pose.translate(0f,-10f,-0.32f);
+            Wear.box(sink,pose.last().pose(),0xff222632,-0.90416f,9f,0.28f,1.80832f,1.79f,0.73f);
+            Wear.box(sink,pose.last().pose(),0xffdd9054,-0.68f,9.1f,1.01f,1.36f,1.42f,0.21f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-0.52f,9.26f,1.22f,1.04f,1.1f,0.15f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(4,u,force,0xfffff3b2),-0.27f,9.53f,1.37f,0.54f,0.56f,0.14f);
+        pose.popPose();
+        // Left_4
+        pose.pushPose();
+        pose.translate(-0.90416f,9.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K111)));
+        pose.translate(0.90416f,-9.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-1.68416f,9.18f,0.09f,0.78f,1.12f,0.66f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,-1.52416f,9.49f,0.75f,0.44f,0.44f,0.24f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-1.90416f,9.08f,0.19f,0.22f,1.32f,0.42f);
+        pose.popPose();
+        // Right_4
+        pose.pushPose();
+        pose.translate(0.90416f,9.24f,0.4f);
+        pose.mulPose(Axis.ZP.rotationDegrees(sample(u,K112)));
+        pose.translate(-0.90416f,-9.24f,-0.4f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,0.90416f,9.18f,0.09f,0.78f,1.12f,0.66f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,1.08416f,9.49f,0.75f,0.44f,0.44f,0.24f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.68416f,9.08f,0.19f,0.22f,1.32f,0.42f);
+        pose.popPose();
+        return port;
+    }
 }

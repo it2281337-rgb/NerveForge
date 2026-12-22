@@ -66,6 +66,9 @@ public class PairProbe {
             a.teleportTo(level,0.5,80,0.5,0,0);
             original=a;
             SaveTest.setup(a);
+            Contracts.accept(a);
+            Contracts.objective(a,1);
+            Sv.data(a).putBoolean("test_contract_351",true);
         }
         if(tick==15 && mode.equals("save")){
             a.kill();
@@ -74,6 +77,11 @@ public class PairProbe {
         if(tick==85){
             if(mode.equals("save") && (a==original || !a.isAlive()))throw new AssertionError("respawn missing");
             SaveTest.verify(a);
+            var d=Sv.data(a);
+            if(d.getBoolean("test_contract_351")){
+                if(!d.getBoolean("contract_ready") || d.getInt("contract_active")!=1)throw new AssertionError("contract lost");
+                System.out.println("SV CONTRACT PERSISTENCE PASS");
+            }else if(mode.equals("save"))throw new AssertionError("missing contract data");
             System.out.println("SV "+mode+" PASS");
             send("finish");
         }

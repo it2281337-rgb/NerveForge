@@ -17,11 +17,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 final class Practice {
-    static final int TERMINAL=0,STATION=1,DOC=2,CHIP=10;
+    static final int TERMINAL=0,STATION=1,DOC=2,ACCEPT=4,CLAIM=5,CHIP=10;
     static final String QUALITY="nf_quality", MOD="nf_mod", TIMER="therapy_wait";
     private BlockPos pos;
     private Villager doc;
     private int mode;
+    private boolean readyShown;
     private long revision,expires,monitorUntil;
     long revision(){return revision;}
     private ItemStack held=ItemStack.EMPTY;
@@ -32,14 +33,15 @@ final class Practice {
         public Type<Order> type(){return ID;}
     }
     record Panel(long revision,int mode,int fee,int feedback,int load,int capacity,int stress,int severity,
-                 int timer,int fault,int duration,int refund,int rank,int doctorId,int[] slots) implements CustomPacketPayload{
+                 int timer,int fault,int duration,int refund,int rank,int doctorId,int completed,int active,boolean ready,int bounty,int[] slots) implements CustomPacketPayload{
         static final Type<Panel> ID=new Type<>(Sv.id("panel"));
         public Type<Panel> type(){return ID;}
         Panel(FriendlyByteBuf b){this(b.readLong(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),
-            b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readVarIntArray(32));}
+            b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readVarInt(),b.readVarInt(),b.readBoolean(),b.readVarInt(),b.readVarIntArray(32));}
         void write(FriendlyByteBuf b){
             b.writeLong(revision);
             for(int i:new int[]{mode,fee,feedback,load,capacity,stress,severity,timer,fault,duration,refund,rank,doctorId})b.writeInt(i);
+            b.writeVarInt(completed);b.writeVarInt(active);b.writeBoolean(ready);b.writeVarInt(bounty);
             b.writeVarIntArray(slots);
         }
     }
@@ -82,7 +84,8 @@ final class Practice {
         if(d.getInt(TIMER)>0)d.putInt(TIMER,d.getInt(TIMER)-1);
         var s=Sv.user(p).practice;
         if(s.revision!=0 && p.tickCount%10==0){
-            if(!s.valid(p)){s.close();return;}
+            if(!s.valid(p)){s.send(p,14);s.close();return;}
+            if(s.mode==DOC && s.readyShown!=d.getBoolean(Contracts.READY))s.send(p,15);
             if(s.mode==DOC && s.monitorUntil>s.world.getGameTime()){
                 if(s.monitorUntil-s.world.getGameTime()>575){
                     double height=(s.monitorUntil-s.world.getGameTime()-575)/12.5;
@@ -120,7 +123,8 @@ final class Practice {
         return n;
     }
     private void send(ServerPlayer p,int result){
-        if(result!=10)revision=sequence.incrementAndGet();
+        if(result!=10 && result!=14 && result!=15)revision=sequence.incrementAndGet();
+        readyShown=Sv.data(p).getBoolean(Contracts.READY);
         held=p.getMainHandItem().copy();
         var d=Sv.data(p);
         int load=Chrome.load(p),cap=Chrome.capacity(p),fault=-1;
@@ -131,7 +135,8 @@ final class Practice {
         }
         PacketDistributor.sendToPlayer(p,new Panel(revision,mode,Settings.serviceFee.get(),result,load,cap,
             (int)Math.round(Neural.stress(p)),Neural.stage(load/(double)cap,Neural.stress(p)),d.getInt(TIMER),
-            fault,d.getInt(Neural.FAULT),refund(p),doc==null?0:doc.getVillagerData().getLevel(),doc==null?-1:doc.getId(),slots));
+            fault,d.getInt(Neural.FAULT),refund(p),doc==null?0:doc.getVillagerData().getLevel(),doc==null?-1:doc.getId(),
+            d.getInt(Contracts.COUNT),d.getInt(Contracts.ACTIVE),d.getBoolean(Contracts.READY),Settings.bounty.get(),slots));
     }
     static Map<Item,Integer> cost(int mode,int op,int fee,int quality){
         var result=new LinkedHashMap<Item,Integer>();
@@ -168,7 +173,16 @@ final class Practice {
     }
     void order(ServerPlayer p,Order o){
         if(revision==0 || o.revision!=revision)return;
-        if(o.operation==-1 || !valid(p)){close();return;}
+        if(o.operation==-1){close();return;}
+        if(!valid(p)){send(p,14);close();return;}
+        if(mode==DOC && (o.operation==ACCEPT || o.operation==CLAIM)){
+            if(o.operation==CLAIM ? Contracts.claim(p) : Contracts.accept(p)){
+                p.inventoryMenu.broadcastChanges();
+                Sv.user(p).menu.sync(p,false,false);
+                send(p,o.operation==CLAIM?13:12);
+            }else send(p,3);
+            return;
+        }
         int result=perform(p,o.operation);
         if(result==1 || result==2){
             p.getInventory().setChanged();

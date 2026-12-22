@@ -1,6 +1,6 @@
 (async()=>{
 const output=[];
-for(const name of ['spine','mantis','filament','tendons','sprint','gorilla']){
+for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dynalar','zetatech','qiant','falcon','apogee']){
  newProject(Formats.free);Project.name=name;Project.texture_width=Project.texture_height=16;
  const canvas=document.createElement('canvas');canvas.width=canvas.height=16;
  const ctx=canvas.getContext('2d');
@@ -8,7 +8,7 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla']){
  '#95e96c','#40ffc0','#e35b10','#ffb433','#fff3b2','#5097c7','#526152','#98705d'];
  colors.forEach((v,i)=>{ctx.fillStyle=v;ctx.fillRect(i%4*4,(i>>2)*4,4,4)});
  const tex=new Texture({name:name+'.png',id:'0'}).fromDataURL(canvas.toDataURL()).add();
- const a=new Animation({name:({spine:'activation',mantis:'deploy',filament:'feed',tendons:'compression',sprint:'stride',gorilla:'overdrive'})[name],length:1,loop:'hold',snapping:100}).add();
+ const a=new Animation({name:({spine:'activation',mantis:'deploy',filament:'feed',tendons:'compression',sprint:'stride',gorilla:'overdrive'})[name]||'activation',length:1,loop:'hold',snapping:100}).add();
  let g;
  function group(label,x=0,y=0,z=0,parent){
   g=new Group({name:label,origin:[x,12-y,z]}).init();if(parent)g.addTo(parent);return g;
@@ -23,7 +23,61 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla']){
   const b=a.getBoneAnimator(g);
   for(const [time,x,y,z] of steps)b.addKeyframe({time,channel,data_points:[{x,y,z}]});
  }
- if(name==='gorilla'){
+ const grade=['dynalar','zetatech','qiant','falcon','apogee'].indexOf(name);
+ if(grade>=0){
+  const count=[5,3,4,3,5][grade],light=[13,11,9,6,12][grade];
+  group('Harness');
+  for(const s of [-1,1])box('Rail',grade===1?7:2,s*.32-.14,.22,.02,.28,11.38,.38);
+  box('Collar',1,-1.23,.08,.08,2.46,.65,.76);
+  box('Pulse_0',light,-.74,.22,.84,1.48,.3,.12);
+  box('Ground',2,-.68,11.22,.04,1.36,.63,.61);
+  for(let i=0;i<count;i++){
+   const h=10/count,y=1+i*h,t=i*.076,w=.83+.24*Math.sin((i+.5)*Math.PI/count);
+   group('Actuator_'+i,0,y+h/2,.32);
+   keys('position',[0,0,0,0],[.09+t,0,0,0],[.38+t,0,.06,.37],[.61+t,0,0,.12],[1,0,0,.12]);
+   box('Housing',1,-w,y,.28,2*w,h-.21,.73);
+   if(grade===0){
+    box('Porcelain',4,-w+.08,y+.11,1.01,2*w-.16,h-.45,.26);
+    box('Pulse_'+i,light,-.18,y+.19,1.27,.36,h-.62,.1);
+   }else if(grade===1){
+    box('Exchanger',7,-.64,y+.12,1.01,1.28,h-.46,.18);
+    for(let n=0;n<3;n++)box('Pulse_'+i,light,-.42,y+.39+n*.75,1.19,.84,.29,.1);
+   }else if(grade===2){
+    box('Inset',0,-.6,y+.13,1.01,1.2,h-.48,.16);
+    box('Pulse_'+i,light,-.16,y+.28,1.17,.32,h-.78,.1);
+   }else if(grade===3){
+    box('Keel',2,-.72,y+.06,1.01,1.44,h-.39,.36);
+    for(let n=0;n<3;n++)box('Pulse_'+i,light,-.62+n*.15,y+.55+n*.56,1.37,1.24-n*.3,.24,.1);
+   }else{
+    box('Gold_bezel',7,-.68,y+.1,1.01,1.36,1.42,.21);
+    box('Lens',0,-.52,y+.26,1.22,1.04,1.1,.15);
+    box('Pulse_'+i,light,-.27,y+.53,1.37,.54,.56,.14);
+   }
+   for(const s of [-1,1]){
+    group((s<0?'Left_':'Right_')+i,s*w,y+.24,.4,undefined);
+    // Outer actuators fold independently from the central column.
+    keys('rotation',[0,0,0,0],[.12+t,0,0,0],[.42+t,0,0,s*13],[1,0,0,s*5]);
+    const rib=(label,m,offset,dy,z,width,height,depth)=>box(label,m,s===1?w+offset:-w-offset-width,y+dy,z,width,height,depth);
+    if(grade===0){
+     rib('Jaw',3,0,.21,.17,.54,1.08,.64);rib('Cap',4,.54,.21,.23,.36,.62,.56);
+    }else if(grade===1){
+     rib('Copper',6,0,.11,.14,.8,2.73,.63);
+     for(let k=0;k<4;k++)rib('Fin',3,.05,.22+k*.66,.77,1.05,.26,.38);
+    }else if(grade===2){
+     rib('Spindle',2,0,.41,.13,1.18,1.38,.83);
+     rib('Rotor',3,.19,.23,.21,.8,.18,.7);rib('Rotor',3,.19,1.79,.21,.8,.18,.7);
+     rib('Pulse_'+i,light,.3,.8,.96,.58,.58,.18);
+    }else if(grade===3){
+     for(let n=0;n<3;n++)rib('Feather',n===1?3:2,n*.54,.16+n*.48,.18,.54,1.9-n*.32,.94-n*.17);
+     rib('Tip',6,1.08,2.38,.24,.54,.38,.48);
+    }else{
+     rib('Brace',0,0,.18,.09,.78,1.12,.66);
+     rib('Pin',7,.18,.49,.75,.44,.44,.24);
+     rib('Trim',4,.78,.08,.19,.22,1.32,.42);
+    }
+   }
+  }
+ }else if(name==='gorilla'){
   group('Counterweight');
   box('Bracer',0,-2.14,6,-2.14,4.28,1.26,4.28);
   box('Braid',2,-2.19,7.26,-2.19,4.38,.29,4.38);

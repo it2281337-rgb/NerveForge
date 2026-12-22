@@ -16,25 +16,33 @@ final class HackScreen extends Screen {
         Minecraft.getInstance().setScreen(new HackScreen());
         Client.play("deck_open");
     }
-    @Override public void onClose(){Client.play("deck_close");super.onClose();}
+    @Override public void onClose(){CyberScreen.closeTrace();Client.play("deck_close");super.onClose();}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float delta){}
     @Override public void tick(){
         if(minecraft.player==null || Client.profile==null || !Client.profile.deck() || !minecraft.player.isAlive())onClose();
     }
     private static String seconds(int ticks){return CyberScreen.number(ticks/20.0)+" s";}
+    private static Net.Profile chipSource;
+    private static List<Integer> cachedChips=List.of();
+    private final Map<Integer,net.minecraft.world.item.ItemStack> icons=new HashMap<>();
+    private final float[] focus=new float[Deck.ALL.length];
+    private long lastFrame=opened;
+    static void clearCache(){chipSource=null;cachedChips=List.of();}
     static List<Integer> chips(){
+        if(chipSource==Client.profile)return cachedChips;
+        chipSource=Client.profile;
         List<Integer> list=new ArrayList<>();
-        if(Client.profile==null)return list;
+        if(Client.profile==null)return cachedChips=List.of();
         int n=Rig.of(Client.profile.kind(BodySlot.DECK)).slots;
         for(int i=0;i<n;i++){
             int code=Client.profile.inventory().getOrDefault(Rig.key(i),-1);
             if(code>=0 && code<Deck.ALL.length)list.add(code);
         }
-        return list;
+        return cachedChips=List.copyOf(list);
     }
     static int reserved(Deck.Status status){
-        return status.queue().stream().mapToInt(i->Deck.ALL[i].cost).sum();
+        int n=0;for(int i:status.queue())n+=Deck.ALL[i].cost;return n;
     }
 
     private static final int WIDTH=142, HEADER=20, ROW=13;
@@ -63,7 +71,10 @@ final class HackScreen extends Screen {
         int foot=HEADER+ROW*Math.max(1,list.size());
         int cap=rig.capacity(profile.mask()), held=reserved(state);
         int free=Math.max(0,state.charge()/10-held);
-        int reveal=(int)Math.clamp((net.minecraft.Util.getMillis()-opened)*WIDTH/160,0,WIDTH);
+        long now=net.minecraft.Util.getMillis();
+        float ease=1-(float)Math.exp(-Math.max(0,now-lastFrame)*.024);
+        lastFrame=now;
+        int reveal=WIDTH-WIDTH*CyberScreen.transition(now-opened,190)/255;
         g.pose().pushPose();
         g.pose().translate(box.left,box.top,0);
         g.pose().scale(box.scale,box.scale,1);
@@ -82,12 +93,15 @@ final class HackScreen extends Screen {
             int wait=state.cooldowns().get(id), order=state.queue().indexOf(id);
             var pr=Deck.ALL[id];
             int ink=order>=0?GOLD:wait>0 || free<pr.cost?RED:CYAN;
-            g.fill(1,y,WIDTH,y+ROW-1,row==hover?0xf1413440:0xea1c1020);
+            focus[id]+=((row==hover?1:0)-focus[id])*ease;
+            g.fill(1,y,WIDTH,y+ROW-1,net.minecraft.util.FastColor.ARGB32.lerp(focus[id],0xea1c1020,0xf1413440));
+            int sweep=(WIDTH-2)*(255-CyberScreen.transition(now-opened-row*10,150))/255;
+            if(sweep>0)g.fill(2,y+ROW-2,2+sweep,y+ROW-1,CyberScreenCanvas.alpha(ink,38+(int)(124*focus[id])));
             g.fill(0,y,2,y+ROW-1,row==hover?0xffffffff:ink);
             g.pose().pushPose();
             g.pose().translate(4,y,0);
             g.pose().scale(.75f,.75f,1);
-            g.renderItem(Sv.CHIPS.get(id).get().getDefaultInstance(),0,0);
+            g.renderItem(icons.computeIfAbsent(id,k->Sv.CHIPS.get(k).get().getDefaultInstance()),0,0);
             g.pose().popPose();
             DeckClient.line(g,I18n.get("deck.name"+id),18,y+2,91,row==hover?0xffffffff:ink);
             String value=order>=0?"#"+(order+1):wait>0?seconds(wait):pr.cost+" R";

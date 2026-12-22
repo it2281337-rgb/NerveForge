@@ -22,14 +22,21 @@ final class PracticeScreen extends Screen {
     private PracticeScreen(Practice.Panel panel){super(Component.translatable("rp.title"+panel.mode()));data=panel;cooldownEnd=opened+50L*panel.timer();Client.play("link_open");}
     static void show(Practice.Panel panel){
         var mc=Minecraft.getInstance();
+        if(panel.feedback()==14){
+            if(mc.screen instanceof PracticeScreen s && s.data.revision()==panel.revision())mc.setScreen(null);
+            return;
+        }
         if(panel.feedback()==0)mc.setScreen(new PracticeScreen(panel));
         else if(mc.screen instanceof PracticeScreen s && s.data.mode()==panel.mode()){
+            if(panel.feedback()==15 && panel.revision()!=s.data.revision())return;
             s.data=panel;
+            if(panel.feedback()==15){s.changed=net.minecraft.Util.getMillis();return;}
             s.cooldownEnd=net.minecraft.Util.getMillis()+50L*panel.timer();
             if(panel.feedback()==10 || panel.feedback()==2 && s.doc())s.liveUntil=net.minecraft.Util.getMillis()+1100;
             if(panel.feedback()!=10 || s.pending){
                 s.pending=false;s.confirm=-1;
-                s.feedback=panel.feedback()==10?0:panel.feedback();
+                if(panel.feedback()>=12)s.changed=net.minecraft.Util.getMillis();
+                s.feedback=panel.feedback()>=10?0:panel.feedback();
                 s.feedbackAt=net.minecraft.Util.getMillis();
             }
         }
@@ -82,11 +89,11 @@ final class PracticeScreen extends Screen {
         {16,108,130,130,146,68,68,40,16}, {0,130,68,40,16,40,68,130,0},
         {84,254,130,186,170,186,130,254,84}
     };
-    private boolean equipment;
+    private boolean equipment,contracts;
     private long last=opened,changed=opened,feedbackAt,liveUntil,cooldownEnd;
     private boolean monitoring(){return doc() && last<liveUntil;}
     private float turn,tilt,load=-1,stress=-1;
-    private int lastOp=-1,lastQuality=-1,feedback;
+    private int lastOp=-1,lastQuality=-1,lastFee=-1,feedback;
     private java.util.Map<net.minecraft.world.item.Item,Integer> bill=java.util.Map.of();
     private final java.util.Map<net.minecraft.world.item.Item,ItemStack> icons=new java.util.HashMap<>();
     private ItemStack icon(net.minecraft.world.item.Item i){return icons.computeIfAbsent(i,k->k.getDefaultInstance());}
@@ -104,8 +111,8 @@ final class PracticeScreen extends Screen {
         var tag=Practice.tuning(item);
         quality=Math.clamp(tag.getInt(Practice.QUALITY),0,2);
         mod=Math.clamp(tag.getInt(Practice.MOD),0,3);
-        if(lastOp!=op() || lastQuality!=quality){
-            lastOp=op();lastQuality=quality;
+        if(lastOp!=op() || lastQuality!=quality || lastFee!=data.fee()){
+            lastOp=op();lastQuality=quality;lastFee=data.fee();
             bill=Practice.cost(data.mode(),op(),data.fee(),quality);
         }
         blocked=restriction(item);
@@ -142,28 +149,29 @@ final class PracticeScreen extends Screen {
         left=Math.round((width-W*scale)/2);top=Math.round((height-H*scale)/2);
     }
     private void tab(CyberScreenCanvas c,int id,String name,boolean active){
-        int x=165+id*110;
-        float h=c.approach(6+id,c.hit(x,2,107,24));
-        c.box(x,3,107,22,alpha(AQUA,(active?35:0)+(int)(28*h)));
-        c.center(name,x+53,10,99,active?AQUA:h>.1f?PAPER:MUTED);
-        if(active)c.box(x,24,107,2,AQUA);
+        int x=154+id*77;
+        float h=c.approach(6+id,c.hit(x,2,76,24));
+        c.box(x,3,76,22,alpha(AQUA,(active?35:0)+(int)(28*h)));
+        c.center(name,x+38,10,72,active?AQUA:h>.1f?PAPER:MUTED);
+        if(active)c.box(x,24,76,2,AQUA);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
         if(minecraft.player==null || minecraft.level==null)return;
         long now=net.minecraft.Util.getMillis();
         float dt=Math.clamp((now-last)*.001f,.001f,.1f);
         last=now;
-        if(!list())refresh();
+        if(!list() && !contracts)refresh();
         g.fillGradient(0,0,width,height,0xff300e1a,0xff050b14);
         var c=new CyberScreenCanvas(g,font,mx,my,left,top,scale,hover,dt);
         g.fillGradient(0,0,W,127,0x923c101e,0x00070a12);
         c.box(10,25,400,1,EDGE);
         c.box(10,25,400-CyberScreen.transition(now-opened,220)*400/255,1,RED);
         c.rail(12,11,3,RED);
-        c.text(title.getString(),32,10,130,PAPER);
+        c.text(title.getString(),32,10,119,PAPER);
         if(doc()){
-            tab(c,0,ui("services"),!equipment);
+            tab(c,0,ui("services"),!equipment && !contracts);
             tab(c,1,ui("slots"),equipment);
+            tab(c,2,ui("contracts"),contracts);
         }else c.right(lab()?ui("workshop"):ui("vitals"),379,10,160,SKY);
         c.center("×",400,10,12,c.hit(387,0,29,25)?RED:PAPER);
         g.fillGradient(11,34,153,222,0x38164f63,0x40122431);
@@ -171,7 +179,8 @@ final class PracticeScreen extends Screen {
         if(doc())portrait(c,now,dt);
         if(lab())hardware(c,now);
         else vitals(c,dt);
-        if(list())equipment(c);
+        if(contracts)contract(c,now);
+        else if(list())equipment(c);
         else operations(c,now);
         int start=CyberScreen.transition(now-opened,200);
         if(start>0){
@@ -293,6 +302,29 @@ final class PracticeScreen extends Screen {
             c.action(pending?I18n.get("rp.busy"):label(0),282,205,125,!pending,AQUA,true);
         }
     }
+    private void contract(CyberScreenCanvas c,long now){
+        int job=data.active()==0?Contracts.next(data.completed()):data.active();
+        int tone=data.ready()?AMBER:data.active()==0?RED:AQUA;
+        int x=165+CyberScreen.transition(now-changed,150)*9/255;
+        c.box(x,35,406-x,84,alpha(tone,18));
+        c.frame(x,35,406-x,84,6,tone);
+        c.text(ui(data.ready()?"complete":data.active()==0?"offer":"active"),x+8,43,173,tone);
+        c.right(data.ready()?"1 / 1":"0 / 1",398,43,45,PAPER);
+        c.wrap(ui("task"+job),x+8,60,391-x,2,PAPER);
+        c.wrap(ui("hint"+job),x+8,86,391-x,2,MUTED);
+        c.box(x,116,Math.max(1,(406-x)*(255-CyberScreen.transition(now-changed,210))/255),2,data.ready()?AMBER:EDGE);
+        c.text(ui("reward"),166,129,111,AMBER);
+        c.right(ui("done",data.completed()),405,129,120,MUTED);
+        var core=icon(Corporations.cores.get(Contracts.reward(data.completed())).get());
+        c.g.renderItem(core,166,143);
+        c.text(core.getHoverName().getString(),188,147,217,PAPER);
+        c.g.renderItem(icon(net.minecraft.world.item.Items.EMERALD),166,163);
+        c.text("× "+data.bounty(),188,167,61,AQUA);
+        c.text(ui("cxp",Contracts.XP),252,167,154,AQUA);
+        c.box(165,193,242,1,EDGE);
+        if(data.active()!=0 && !data.ready())c.wrap(ui("track"),166,201,240,2,PAPER);
+        else c.action(pending?I18n.get("rp.busy"):ui(data.ready()?"claim":"accept"),275,203,132,!pending,data.ready()?AMBER:AQUA,true);
+    }
     private void operations(CyberScreenCanvas c,long now){
         int reveal=CyberScreen.transition(now-changed,175);
         for(int i=0;i<count();i++){
@@ -350,8 +382,14 @@ final class PracticeScreen extends Screen {
         double x=(mx-left)/scale,y=(my-top)/scale;
         if(inside(x,y,387,0,29,25)){onClose();return true;}
         if(pending)return false;
-        if(doc())for(int i=0;i<2;i++)if(inside(x,y,165+i*110,2,107,24)){
-            equipment=i==1;select();return true;
+        if(doc())for(int i=0;i<3;i++)if(inside(x,y,154+i*77,2,76,24)){
+            equipment=i==1;contracts=i==2;select();return true;
+        }
+        if(contracts){
+            if(!inside(x,y,275,203,132,17) || data.active()!=0 && !data.ready())return false;
+            pending=true;
+            PacketDistributor.sendToServer(new Practice.Order(data.revision(),data.ready()?Practice.CLAIM:Practice.ACCEPT));
+            return true;
         }
         if(!list()){
             for(int i=0;i<count();i++)if(inside(x,y,165,row(i),242,rowHeight())){

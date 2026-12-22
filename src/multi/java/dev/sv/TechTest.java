@@ -348,20 +348,29 @@ final class TechTest {
                 expect(has("upgradeSynced"),"upgraded item synced");
                 for(var user:java.util.List.of(a,b)){
                     user.getInventory().clearContent();
-                    Corporations.board(user);
-                    Corporations.objective(user,1);
-                    Corporations.board(user);
+                    Contracts.accept(user);
+                    Contracts.objective(user,1);
+                    Contracts.claim(user);
                 }
                 var core=bed.above(3);
                 level.setBlock(core,Security.CORE.get().defaultBlockState(),3);
                 var site=(Security)level.getBlockEntity(core);
                 site.site=2;
                 b.teleportTo(level,a.getX()+1,a.getY(),a.getZ(),0,0);
-                for(var user:java.util.List.of(a,b))Corporations.board(user);
+                for(var user:java.util.List.of(a,b))Contracts.accept(user);
                 expect(Security.hack(a,core,Deck.Program.DISABLE),"team shutdown");
                 for(var user:java.util.List.of(a,b)){
                     expect(Sv.data(user).getBoolean("contract_ready"),"nearby participant credited");
-                    Corporations.board(user);Corporations.board(user);
+                    var doc=net.minecraft.world.entity.EntityType.VILLAGER.create(level);
+                    doc.setVillagerData(doc.getVillagerData().setProfession(Ripper.JOB.get()));
+                    doc.moveTo(user.getX(),user.getY(),user.getZ(),0,0);
+                    doc.setNoAi(true);level.addFreshEntity(doc);
+                    var service=Sv.user(user).practice;
+                    service.open(user,null,doc);
+                    var order=new Practice.Order(service.revision(),Practice.CLAIM);
+                    service.order(user,order);service.order(user,order);
+                    service.order(user,new Practice.Order(service.revision(),Practice.CLAIM));
+                    doc.discard();
                     expect(user.getInventory().countItem(net.minecraft.world.item.Items.EMERALD)==2*Settings.bounty.get(),"one payout per participant");
                 }
                 System.out.println("SV TECH PASS");

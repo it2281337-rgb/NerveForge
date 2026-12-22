@@ -11,14 +11,14 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:copper_ingot",
-          "weight": 7,
+          "weight": 4,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 4
+                "max": 3
               }
             }
           ]
@@ -26,14 +26,14 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:redstone",
-          "weight": 7,
+          "weight": 4,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 5
+                "max": 3
               }
             }
           ]
@@ -60,15 +60,15 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:emerald",
-          "weight": 3,
+          "name": "minecraft:paper",
+          "weight": 6,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 2
+                "max": 3
               }
             }
           ]
@@ -76,7 +76,12 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:golden_carrot",
-          "weight": 2,
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glass_bottle",
+          "weight": 3,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -96,32 +101,22 @@
         {
           "type": "minecraft:item",
           "name": "sandevistan:circuit",
-          "weight": 10,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
+          "weight": 10
         },
         {
           "type": "minecraft:item",
           "name": "sandevistan:coolant",
-          "weight": 6
+          "weight": 9
         },
         {
           "type": "minecraft:item",
           "name": "sandevistan:servo",
-          "weight": 5
+          "weight": 4
         },
         {
           "type": "minecraft:item",
           "name": "sandevistan:alloy",
-          "weight": 4
+          "weight": 2
         },
         {
           "type": "minecraft:item",

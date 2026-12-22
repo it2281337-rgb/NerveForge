@@ -29,9 +29,18 @@ enum BodySlot {
         if(size()==1)return 1;
         String id=Sv.data(p).getCompound(key).getString("id");
         if(this==LEGS && id.equals("sandevistan:dampers"))return 1;
-        for(int k=1;k<=size();k++)
-            if(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item(k)).toString().equals(id))return k;
-        return 0;
+        return VariantIndex.IDS.get(this).getOrDefault(id,0);
+    }
+    // Resolve only after deferred registrations finish. Never retain player data here.
+    private static final class VariantIndex {
+        static final java.util.EnumMap<BodySlot,java.util.Map<String,Integer>> IDS=new java.util.EnumMap<>(BodySlot.class);
+        static {
+            for(var slot:BodySlot.values()){
+                var byId=new java.util.HashMap<String,Integer>();
+                for(int i=1;i<=slot.size();i++)byId.put(slot.variant(i),i);
+                IDS.put(slot,java.util.Map.copyOf(byId));
+            }
+        }
     }
     private boolean accepts(ItemStack stack,int k){return k>0 && k<=size() && (stack.is(item(k)) || this==LEGS && k==1 && stack.is(Sv.DAMPERS.get())) && stack.getCount()==1;}
     int count(ServerPlayer p){return count(p,1);}

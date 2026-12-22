@@ -100,8 +100,20 @@ final class RipperCheck {
         test(Progress.mask(p).isEmpty() && Progress.points(p)==n,"respec once");
         order(p,0);
     }
+    static void finishContract(ServerPlayer p){
+        var d=Sv.data(p);
+        test(d.getInt("contract_active")==1,"accepted via doctor UI");
+        Contracts.objective(p,1);
+        var s=Sv.user(p).practice;
+        var request=new Practice.Order(s.revision(),Practice.CLAIM);
+        int before=p.getInventory().countItem(Items.EMERALD);
+        s.order(p,request);s.order(p,request);order(p,Practice.CLAIM);
+        test(d.getInt("contract_count")==1 && p.getInventory().countItem(Items.EMERALD)==before+Settings.bounty.get(),"one payout despite replay");
+    }
     static void terminal(ServerPlayer p){
         Sv.user(p).practice.open(p,pos,null);
+        order(p,Practice.ACCEPT);
+        test(Sv.data(p).getInt("contract_active")==0,"terminal cannot accept contracts");
     }
     static void recycle(ServerPlayer p){
         var l=p.serverLevel();

@@ -13,7 +13,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import com.mojang.blaze3d.vertex.*;
 import com.google.gson.*;
 
-@EventBusSubscriber(modid="sandevistan",value=Dist.CLIENT,bus=EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid="sandevistan",value=Dist.CLIENT)
 public final class AgentModel extends EntityModel<Agent> {
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){
         for(int i=0;i<Agent.IDS.length;i++){
@@ -45,18 +45,23 @@ public final class AgentModel extends EntityModel<Agent> {
     @Override public void setupAnim(Agent mob,float stride,float amount,float time,float yaw,float pitch){
         var l=root.getChild("left");var r=root.getChild("right");var body=root.getChild("body");
         if(mob.kind()==2){
-            root.y=Mth.sin(time*.19f)*1.1f;
+            float phase=time*.19f+mob.getId();
+            root.y=Mth.sin(phase)*(mob.isAggressive()?.38f:1.1f);
             l.yRot=time*.38f;r.yRot=-l.yRot;
-            body.xRot=pitch*.01f;body.zRot=Mth.sin(time*.13f)*.07f;
+            body.xRot=pitch*.01f;body.zRot=Mth.sin(phase*.68f)*.07f;
         }else{
             var head=root.getChild("head");
             head.yRot=yaw*Mth.DEG_TO_RAD;head.xRot=pitch*Mth.DEG_TO_RAD;
             float walk=Mth.cos(stride*.6662f)*amount*1.35f;
             root.getChild("legL").xRot=walk;root.getChild("legR").xRot=-walk;
-            float stance=mob.isAggressive()?(mob.kind()==3?-1.35f:-.68f):-.12f;
+            float breath=Mth.sin(time*.12f+mob.getId())*.04f;
+            float stance=mob.isAggressive()?switch(mob.kind()){case 0->-.52f;case 1->-1.28f;default->-1.5f;}:mob.kind()==0?-.3f:-.12f;
             l.xRot=stance-walk*.65f;
             r.xRot=stance+walk*.65f-1.6f*Mth.sin(attackTime*Mth.PI);
-            l.zRot=.06f+Mth.sin(time*.12f)*.04f;r.zRot=-l.zRot;
+            l.zRot=(mob.kind()==0?.22f:.06f)+breath;r.zRot=-l.zRot;
+            l.yRot=mob.isAggressive() && mob.kind()==3?.36f+breath:0;
+            r.yRot=-l.yRot;
+            head.zRot=mob.kind()==3?breath:0;
             body.yRot=.16f*Mth.sin(stride*.6662f)*amount;
         }
     }

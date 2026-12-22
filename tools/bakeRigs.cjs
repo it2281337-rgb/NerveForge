@@ -21,7 +21,7 @@ final class RigData {
     }`];
 let num=0;
 const f=x=>+Number(x).toFixed(5)+'f';
-for(const name of ['spine','mantis','filament','tendons','sprint','gorilla']){
+for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dynalar','zetatech','qiant','falcon','apogee']){
  const p=JSON.parse(fs.readFileSync('blockbench/rigs/'+name+'.bbmodel'));
  const map=Object.fromEntries(p.groups.concat(p.elements).map(v=>[v.uuid,v]));
  const anim=p.animations[0];assert(anim.length===1 && p.textures.length===1);
@@ -36,7 +36,7 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla']){
     let col=palette[m];assert(col);
     if(c.name.startsWith('Pulse_')){
      const i=c.name.slice(-1);
-     col=name==='spine'?'Wear.lamp('+i+',u,force,'+col+')':'(u*4>'+i+'?0xff61ffd8:'+col+')';
+     col=['spine','dynalar','zetatech','qiant','falcon','apogee'].includes(name)?'Wear.lamp('+i+',u,force,'+col+')':'(u*4>'+i+'?0xff61ffd8:'+col+')';
     }
     const coords=[pt[0],12-c.to[1],pt[2],...sz];
     const lod=/^(Pin|Screw|Rivet|Socket|Dorsal_ridge|Circlip|Oil)$/.test(c.name);
