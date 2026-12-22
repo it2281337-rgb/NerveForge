@@ -90,6 +90,7 @@ for(const name of ['implant','eyes','deck','blades','wire','springs','runners'])
    box('Mount',8,8-w,y+1.17,7.03,2*w,1.28,1.97);
    for(let s of [-1,1]){
     box('Clamp',0,7.45+s*w,y+1.24,6.78,1.1,1.15,2.21,45);
+    box('Rivet',3,7.86+s*w,y+1.66,6.51,.28,.28,.08);
     box('Socket',1,7.69+s*w,y+1.5,6.59,.62,.62,.43);
     box('Trapezius fin',0,7.65+s*1.22,y+.9,6.12,.7,1.47,2.89,-s*22.5);
    }
@@ -110,6 +111,10 @@ for(const name of ['implant','eyes','deck','blades','wire','springs','runners'])
    box('I/O bus',0,7.36+s*5.79,5.35,5.81,1.28,5.3,3.42);
    for(let j=0;j<3;j++)box('Channel',j===1?6:5,7.59+s*5.79,6.22+j*1.46,5.6,.82,.59,.32);
   }
+  for(let s of [-1,1]){
+    for(let i=0;i<3;i++)box('Aperture scale',i===1?5:1,6.78+i*.94,7.87+s*4.86,5.25,.58,.26,.15);
+    box('Bayonet',0,7.74+s*4.56,7.22,5.14,.52,1.56,.26);
+  }
   part('Sapphire iris',[8,8,5]);
   panel('Ring',8,3.55,3.55,4.86,8.9,8.9,.8,1.81);
   panel('Filter',13,4.14,4.14,4.4,7.72,7.72,.65,1.58);
@@ -128,6 +133,8 @@ for(const name of ['implant','eyes','deck','blades','wire','springs','runners'])
    box('Locking strut',2,5.35+s*3.84,3.6,6.63,.93,5.24,3.12);
    box('Release',4,5.44+s*3.84,5.06,6.46,.75,2.32,.32);
   }
+  for(let i=0;i<3;i++)box('Feed window',i?7:11,2.2+i*.46,9.98,5.93,.27,.87,.11);
+  for(let x of [2.91,8.48])box('Latch',3,x,2.19,7.04,.63,.61,.29);
   part('Induction spool',[5.83,6.1,6.2]);
   panel('Race',8,2.07,2.35,6.27,7.52,7.5,1.29,1.42);
   panel('Copper turns',7,2.43,2.71,5.73,6.8,6.78,.74,1.46);
@@ -191,6 +198,8 @@ for(const name of ['implant','eyes','deck','blades','wire','springs','runners'])
   box('Foible',3,2.42,10.33,6.56,6.22,.72,.92,22.5);
   box('Point',11,.49,9.34,6.74,4.66,.35,.73,22.5);
   for(let i=0;i<3;i++)box('Rivet',8,5.16+i*1.52,10.3+i*.63,6.32,.29,.29,.34);
+  for(let i=0;i<3;i++)box('Tang vents',1,8.84+i*.92,11.67+i*.38,6.3,.41,.69,.14,22.5);
+  box('Pressure gauge',4,9.51,5.09,6.61,.4,1.13,.17,-22.5);
   hub(11.98,9.61,6.06,1.18);
   box('Lock',4,11.7,9.34,5.75,.54,.54,.26);
  }else if(name==='springs'){
@@ -208,6 +217,7 @@ for(const name of ['implant','eyes','deck','blades','wire','springs','runners'])
    box('Dust seal',2,x-1.1,5.08,5.88,2.2,.73,3.08);
    hub(x,3.01,5.39,1.29);
   }
+  for(let i=0;i<4;i++)box('Bellows',2,7.12,4.36+i*1.14,6.72,1.76,.49,.28);
   part('Suspended bridge',[8,2,8]);
   panel('Damper',1,3.96,1.01,5.97,8.08,2.73,4,.54);
   box('Absorber',5,6.59,1.68,5.67,2.82,1.22,.44);
@@ -224,6 +234,7 @@ for(const name of ['implant','eyes','deck','blades','wire','springs','runners'])
    box('Aerofoil',0,8.5-i*.84,9.76-i*1.96,7.14,6.91-i*.81,1.38,2.14,22.5);
    box('Amber strip',6,8.57-i*.84,10.14-i*1.96,6.94,6.75-i*.81,.61,.41,22.5);
   }
+  for(let i=0;i<3;i++)box('Tip ferrule',3,14.16-i*1.65,11-i*2.12,6.81,.63,.91,.15,22.5);
   part('Ankle',[4.79,4.16,7.8]);
   panel('Heel lock',1,2.38,2.21,6.28,5.32,4.31,3.79,.93);
   hub(4.79,4.16,5.84,1.83);

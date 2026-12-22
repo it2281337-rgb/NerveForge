@@ -14,8 +14,8 @@ for(const name of ['signal_jacket','riot_jacket','smoke_shades']){
    let x=i%4*32,y=(i>>2)*32;
    rect(x,y,32,32,colors[i%8]);
    for(let j=0;j<32;j+=2){
-    rect(x,y+j,32,1,'#00000010');
-    for(let k=0;k<32;k+=2)if((j*7+k*11+i)%13<2)rect(x+k,y+j,2,2,'#ffffff0d');
+    if(j%6===0)rect(x+3,y+j,25,1,'#00000009');
+    for(let k=0;k<32;k+=2)if((j*7+k*11+i)%13<2)rect(x+k,y+j,2,2,'#ffffff09');
    }
    rect(x,y,32,2,'#ffffff28');rect(x+1,y+1,1,29,'#ffffff26');
    rect(x,y+30,32,2,'#0000003c');rect(x+30,y,2,32,'#00000028');
@@ -69,7 +69,7 @@ for(const name of ['signal_jacket','riot_jacket','smoke_shades']){
  ctx.clearRect(0,64,128,64);
  if(shades){
    // The item atlas and the worn lens layer share the same translucent glass.
-   ['#d3d5da','#827b85','#534652','#fff1d2','#231e2b','#bf0c16a6','#ec271c92','#f7562377','#ffab699e','#952133a0'].forEach((col,i)=>rect(i*12,68,12,12,col));
+   ['#d3d5da','#827b85','#534652','#fff1d2','#231e2b','#920d24bc','#db191b98','#ef562572','#ffa77aaf','#951531ad'].forEach((col,i)=>rect(i*12,68,12,12,col));
  }else{
    // Each strip uses the same stepped specular pattern across the torso and sleeves.
    const silver=(x,y)=>['#8c96a0','#a4afb8','#c1cbd2','#dde3e8','#fffff4',
@@ -124,8 +124,12 @@ for(const name of ['signal_jacket','riot_jacket','smoke_shades']){
  if(shades){
   part('head',[8,4,8]);
   const swatch=i=>[1+i*12,69,11+i*12,79];
-  box('bridge',swatch(1),7.52,7.21,2.88,.96,.26,.38);
-  box('topwire',swatch(0),6.32,8.29,2.99,3.36,.21,.3);
+  box('bridge',swatch(0),7.58,7.31,2.86,.84,.17,.31);
+  for(const s of [-1,1]){
+    box('saddle',swatch(1),7.89+s*.45,7.09,2.88,.22,.28,.29);
+    box('pad',swatch(2),7.89+s*.5,6.84,3.54,.22,.57,.37);
+  }
+  box('topwire',swatch(0),6.32,8.30,2.94,3.36,.16,.28);
   for(const s of [-1,1]){
     // One step is 1/3 skin pixel. Rows are measured from the nose outwards.
     const step=.34;
@@ -151,6 +155,8 @@ for(const name of ['signal_jacket','riot_jacket','smoke_shades']){
         if(h+2<r)strip('lens',mat,h+2,i,r-h-2,1,3.05,.26);
       }else strip('lens',mat,l,i,r-l,1,3.05,.26);
     }
+    strip('latch',3,12.02,3.16,1.08,.44,2.86,.11);
+    strip('hinge_cap',0,12.02,4.07,1.08,.25,2.91,.06);
     strip('nose',2,.16,3.5,.65,2.2,3.45,.42);
     strip('stud',3,11.05,3.05,.88,.86,2.8,.11);
     strip('hinge',2,12,3,1.37,1.5,2.97,1.35);
@@ -211,6 +217,11 @@ for(const name of ['signal_jacket','riot_jacket','smoke_shades']){
       box('press',3,x-.2,6.56,4.85,.4,.34,.11);
       box('lapel',2,7.33+s*1.24,12.12,4.89,1.34,2.01,.44);
     }
+    // Front seam and layered throat guard leave clearance for the head.
+    box('pipe',signal?3:4,x-1.6,13.85,5.04,3.12,.21,.14);
+    box('buckle',2,7.58+s*3.96,12.67,4.83,.84,.89,.41);
+    box('catch',3,7.78+s*3.96,12.92,4.73,.44,.28,.10);
+    box('tab',signal?1:4,7.72+s*3.96,12.17,4.94,.56,.5,.24);
     box('collar',4,7.57+s*4.28,13.91,4.97,.86,1.77,5.27);
     box('glow',liner,7.93+s*3.82,14.08,5.04,.14,1.39,5.13);
     box('glow',liner,7.6+s*4.28,14.08,4.82,.8,1.39,.15);
@@ -222,6 +233,13 @@ for(const name of ['signal_jacket','riot_jacket','smoke_shades']){
     box('sleeve',0,x-2.27,3,5.55,4.54,11.15,4.9);
     box('cuff',signal?1:2,x-2.34,2.55,5.42,4.68,1.38,5.16);
     box('cap',1,x-2.38,12.05,5.4,4.76,2.23,5.2);
+    box('welt',signal?4:2,x-2.29,11.74,5.42,4.58,.29,5.16);
+    box('forearm',1,x-1.92,4.43,5.395,3.84,2.49,.18);
+    box('forearm_zip',2,x-1.48,6.34,5.29,2.96,.21,.12);
+    box('zip_pull',3,x+s*1.12-.13,5.96,5.18,.26,.59,.11);
+    box('closure',4,x-1.64,2.97,5.27,3.28,.47,.16);
+    box('catch',2,x+s*.84-.38,2.84,5.12,.76,.76,.15);
+    box('glow',liner,x+s*.84-.22,3.05,5.03,.44,.19,.09);
     if(signal)box('band',reflect,x-2.32,8.244,5.49,4.64,1.176,5.02);
     else for(let y of [8.14,9.25])box('band',4,x-2.32,y,5.49,4.64,.71,5.02);
     box('seam',2,x+2.28*s-.13,4.16,6.65,.26,3.6,2.7);

@@ -89,3 +89,38 @@ for(const folder of ['item','block'])for(const file of fs.readdirSync(path+'mode
  checked++;
 }
 console.log('PASS six animated spine assemblies and bounds/UV on',checked,'model files');
+
+for(const file of fs.readdirSync('blockbench/rigs').filter(f=>f.endsWith('.bbmodel'))){
+ const p=json('blockbench/rigs/'+file);
+ const bounds=new Set();
+ for(const cube of p.elements){
+   const key=JSON.stringify([cube.from,cube.to]);
+   assert(!bounds.has(key),file+' duplicated geometry '+cube.name);
+   bounds.add(key);
+ }
+}
+console.log('PASS wearable assemblies have no duplicate cubes');
+
+// Validate interpolated positions between exported keys, including reversals.
+const runtime=fs.readFileSync('src/main/java/dev/sv/RigData.java','utf8');
+let channels=0,spans=0;
+for(const [,data] of runtime.matchAll(/float\[\] K\d+=\{([^}]+)\}/g)){
+ const keys=data.split(',').map(parseFloat);
+ assert(keys.length%3===0 && keys.length>=6 && keys.every(Number.isFinite));
+ channels++;
+ for(let i=3;i<keys.length;i+=3){
+   const span=keys[i]-keys[i-3],from=keys[i-2],to=keys[i+1];
+   assert(span>0);
+   let last=from;
+   for(let j=1;j<=64;j++){
+     const t=j/64,q=1-t;
+     const v=from+t*t*(3-2*t)*(to-from)+span*t*q*(q*keys[i-1]-t*keys[i+2]);
+     assert(v>=Math.min(from,to)-1e-5 && v<=Math.max(from,to)+1e-5);
+     assert((v-last)*(to-from)>=-1e-5);
+     last=v;
+   }
+   spans++;
+ }
+}
+assert(channels>0);
+console.log('PASS',channels,'animation channels,',spans,'intervals without overshoot');

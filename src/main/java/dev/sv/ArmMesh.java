@@ -43,9 +43,9 @@ final class ArmMesh {
             float snap=ArmsClient.Animation.pulse(local,.27f);
             float follow=ArmsClient.Animation.pulse((local-.31f)/.69f,.35f);
             float ripple=Mth.sin(age*.24f-u*8+5*local);
-            float sag=(first?.185f:.36f)*loose*(1+.1f*ripple);
+            float sag=(first?.115f:.33f)*loose*(1+.1f*ripple);
             float sling=turn*(local-.27f)*snap;
-            float reach=bell*((first?.25f:.31f)+(first?1.95f:4.63f)*snap+.16f*follow);
+            float reach=bell*(.31f+(first?1.95f:4.63f)*snap+.16f*follow);
             float lift=bell*(-sag+(first?.035f:.71f)*snap+.025f*ripple+
                       (first?.34f:1.55f)*sling+(u-.5f)*turn*(first?.26f:.71f)*snap);
             float drift=bell*((first?1.9f:6.7f)*sling+turn*follow*(first?.07f:.26f)
@@ -54,7 +54,7 @@ final class ArmMesh {
             float ny=Mth.lerp(u,left.y,right.y)+reach*forward.y+lift*up.y+drift*across.y;
             float nz=Mth.lerp(u,left.z,right.z)+reach*forward.z+lift*up.z+drift*across.z;
             float spark=Math.max(0,1-Math.abs(u*2-1+Mth.sin(age*.23f))*11);
-            float core=(first?.0032f:.0055f)*amount*(1+.33f*snap);
+            float core=(first?.0036f:.0055f)*amount*(1+.33f*snap);
             // View-space dual ribbons stay visible when the loop turns edge-on.
             for(int j=0;j<6;j++){
                 float r=j<2?core*(4+snap):j<4?core*1.93f:core;
@@ -81,14 +81,25 @@ final class ArmMesh {
             float draw=a.wind(t)*(lead?1:.23f),dash=a.dash(t);
             float settle=ArmsClient.Animation.pulse((a.phase(t)-.38f)/.62f,.35f)*(lead?1:.21f);
             if(a.kind==3){draw+=a.power()*(lead?.1f:.9f);swing*=1.35f;}
-            float breath=.007f*Mth.sin((clock+t)*.19f+side*.4f)*s;
+            float age=clock+t;
+            float breath=.007f*Mth.sin(age*.19f+side*.4f)*s;
+            float gait=Mth.clamp(p.walkAnimation.speed(t),0,1)*s*(1-cut);
+            float step=p.walkAnimation.position(t)*.6662f;
+            float bounce=.022f*gait*Mth.sin(step*2);
+            float sway=.029f*gait*Mth.cos(step);
+            float release=ArmsClient.Animation.pulse((a.phase(t)-.54f)/.46f,.34f)*(lead?1:.27f);
+            float cock=Mth.sin(Mth.PI*s);
+            boolean fist=a.kind==3;
+            float guard=fist?.057f:wire?.063f:.018f;
+            float punch=fist?.105f:0;
+            float roll=wire?13:fist?19:5;
             stack.pushPose();
-            stack.translate(side*(.49f-.13f*swing+.06f*draw-.035f*settle),
-                -.66f+.255f*s+.08f*swing+.05f*draw-.04f*settle+breath,
-                -.285f-.15f*swing+.055f*draw-.12f*dash);
-            stack.mulPose(Axis.YP.rotationDegrees(side*(10+27*swing-9*draw+8*settle)));
-            stack.mulPose(Axis.XP.rotationDegrees(104+6*swing+7*draw-5*settle+6*dash));
-            stack.mulPose(Axis.ZP.rotationDegrees(side*(8*draw-9*swing+6*dash)));
+            stack.translate(side*((wire?.475f:fist?.447f:.423f)-.146f*swing+.053f*draw-.042f*settle+.02f*release)+sway,
+                -.66f+(.255f+guard)*s+.082f*swing+.034f*draw-.046f*settle+breath+bounce+.042f*cock-.013f*release,
+                -.315f-(.15f+punch)*swing+.065f*draw-.12f*dash+.029f*release+side*sway);
+            stack.mulPose(Axis.YP.rotationDegrees(side*((wire?10:fist?8:6)+(fist?12:28)*swing-13*draw+9*settle-4*release)));
+            stack.mulPose(Axis.XP.rotationDegrees((wire?107:fist?109:102)+7*swing+10*draw-6*settle+6*dash+2*release));
+            stack.mulPose(Axis.ZP.rotationDegrees(side*(roll*s+12*draw-16*swing+6*dash+9*cock-6*release)));
             stack.scale(-.88f,-.88f,.88f);
             stack.translate(side*.3125f,-.125f,0);
             if(side>0)renderer.renderRightHand(stack,buffers,e.getPackedLight(),p);

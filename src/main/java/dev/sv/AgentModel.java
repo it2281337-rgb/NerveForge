@@ -42,28 +42,68 @@ public final class AgentModel extends EntityModel<Agent> {
         root=LayerDefinition.create(mesh,256,256).bakeRoot();
     }
     private static float f(JsonArray a,int i){return a.get(i).getAsFloat();}
+
+    // The exported parts are siblings. Rotate each knee pivot around its own hip
+    // so the shin never detaches during swing, contact or recovery.
+    private void step(String leg,String lower,float phase,float amount,float crouch){
+        ModelPart thigh=root.getChild(leg),shin=root.getChild(lower);
+        float lift=Math.max(0,-Mth.sin(phase))*amount;
+        float hip=Mth.cos(phase)*amount*.84f-.39f*lift-crouch;
+        thigh.xRot=hip;
+        shin.y=thigh.y+6*Mth.cos(hip);
+        shin.z=thigh.z+6*Mth.sin(hip);
+        shin.xRot=hip+.99f*lift+2*crouch;
+    }
+    private static final class PoseBlend {
+        float last=-1,ready;
+        float sample(float time,boolean target){
+            float dt=last<0?1:Mth.clamp(time-last,0,8);
+            last=time;
+            ready+=((target?1:0)-ready)*(1-(float)Math.exp(-dt*.36));
+            return ready;
+        }
+    }
+    private final java.util.Map<Agent,PoseBlend> poses=new java.util.WeakHashMap<>();
     @Override public void setupAnim(Agent mob,float stride,float amount,float time,float yaw,float pitch){
         var l=root.getChild("left");var r=root.getChild("right");var body=root.getChild("body");
+        float ready=poses.computeIfAbsent(mob,key->new PoseBlend()).sample(time,mob.isAggressive());
+        float phase=time*.14f+mob.getId();
+        float strike=Mth.sin(Mth.sqrt(attackTime)*Mth.PI);
+        float recoil=Mth.sin(attackTime*Mth.PI);
         if(mob.kind()==2){
-            float phase=time*.19f+mob.getId();
-            root.y=Mth.sin(phase)*(mob.isAggressive()?.38f:1.1f);
-            l.yRot=time*.38f;r.yRot=-l.yRot;
-            body.xRot=pitch*.01f;body.zRot=Mth.sin(phase*.68f)*.07f;
-        }else{
-            var head=root.getChild("head");
-            head.yRot=yaw*Mth.DEG_TO_RAD;head.xRot=pitch*Mth.DEG_TO_RAD;
-            float walk=Mth.cos(stride*.6662f)*amount*1.35f;
-            root.getChild("legL").xRot=walk;root.getChild("legR").xRot=-walk;
-            float breath=Mth.sin(time*.12f+mob.getId())*.04f;
-            float stance=mob.isAggressive()?switch(mob.kind()){case 0->-.52f;case 1->-1.28f;default->-1.5f;}:mob.kind()==0?-.3f:-.12f;
-            l.xRot=stance-walk*.65f;
-            r.xRot=stance+walk*.65f-1.6f*Mth.sin(attackTime*Mth.PI);
-            l.zRot=(mob.kind()==0?.22f:.06f)+breath;r.zRot=-l.zRot;
-            l.yRot=mob.isAggressive() && mob.kind()==3?.36f+breath:0;
-            r.yRot=-l.yRot;
-            head.zRot=mob.kind()==3?breath:0;
-            body.yRot=.16f*Mth.sin(stride*.6662f)*amount;
+            // Apply bank to the entire airframe, including the rotor shafts.
+            root.y=Mth.sin(phase)*(1.08f-.7f*ready)-recoil*.35f;
+            root.z=.84f*strike;
+            root.xRot=amount*.19f-.17f*strike;
+            root.zRot=Mth.sin(phase*.68f)*(.065f-.04f*ready);
+            l.yRot=time*.83f;r.yRot=-l.yRot;
+            body.xRot=Mth.clamp(pitch*.01f,-.41f,.41f);
+            return;
         }
+        var head=root.getChild("head");
+        boolean brute=mob.kind()==0,hacker=mob.kind()==3;
+        float breath=Mth.sin(phase)*.045f;
+        float gait=stride*.6662f;
+        float walk=Mth.cos(gait)*amount;
+        float crouch=(brute?.12f:.045f)+ready*.12f+recoil*.11f;
+        step("legL","shinL",gait,amount,crouch);
+        step("legR","shinR",gait+Mth.PI,amount,crouch);
+        root.y=6*crouch*crouch+.86f*walk*walk;
+        head.yRot=Mth.clamp(yaw*Mth.DEG_TO_RAD,-1.23f,1.23f);
+        head.xRot=pitch*Mth.DEG_TO_RAD+breath*.38f;
+        head.zRot=hacker?breath:-strike*.06f;
+        float stance=Mth.lerp(ready,brute?-.33f:-.11f,brute?-.83f:hacker?-1.49f:-1.3f);
+        float counter=walk*.71f*(1-.8f*ready);
+        l.xRot=stance-counter+breath+.31f*recoil;
+        r.xRot=stance+counter-breath-(brute?1.9f:1.04f)*strike+.42f*recoil;
+        l.zRot=(brute?.27f:.095f)+breath+.16f*recoil;
+        r.zRot=-l.zRot-.27f*strike;
+        l.yRot=hacker?ready*(.34f+breath):0;
+        r.yRot=-l.yRot+.49f*strike-.36f*recoil;
+        body.yRot=.11f*walk+.26f*strike-.22f*recoil;
+        // Shoulders follow torso twist while preserving the original socket spacing.
+        l.z=6*Mth.sin(body.yRot);r.z=-l.z;
+        l.x=-6*Mth.cos(body.yRot);r.x=-l.x;
     }
     @Override public void renderToBuffer(PoseStack pose,VertexConsumer sink,int light,int overlay,int tint){
         root.render(pose,sink,light,overlay,tint);

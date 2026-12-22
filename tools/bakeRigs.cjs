@@ -13,11 +13,13 @@ import org.joml.Vector3f;
 final class RigData {
     private static float sample(float u,float[] keys){
         if(u<=keys[0])return keys[1];
-        for(int i=2;i<keys.length;i+=2)if(u<=keys[i]){
-            float k=(u-keys[i-2])/(keys[i]-keys[i-2]);
-            return keys[i-1]+k*(keys[i+1]-keys[i-1]);
+        // Monotone cubic Hermite. Bake velocities once and stop at mechanical limits.
+        for(int i=3;i<keys.length;i+=3)if(u<=keys[i]){
+            float span=keys[i]-keys[i-3], t=(u-keys[i-3])/span, q=1-t;
+            return keys[i-2]+t*t*(3-2*t)*(keys[i+1]-keys[i-2])
+                +span*t*q*(q*keys[i-1]-t*keys[i+2]);
         }
-        return keys[keys.length-1];
+        return keys[keys.length-2];
     }`];
 let num=0;
 const f=x=>+Number(x).toFixed(5)+'f';
@@ -36,10 +38,10 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
     let col=palette[m];assert(col);
     if(c.name.startsWith('Pulse_')){
      const i=c.name.slice(-1);
-     col=['spine','dynalar','zetatech','qiant','falcon','apogee'].includes(name)?'Wear.lamp('+i+',u,force,'+col+')':'(u*4>'+i+'?0xff61ffd8:'+col+')';
+     col=['spine','dynalar','zetatech','qiant','falcon','apogee'].includes(name)?'Wear.lamp('+i+',u,force,'+col+')':name==='gorilla'?'Wear.indicator('+i+',u,force,'+col+')':'Wear.lamp('+i+',u,force,'+col+')';
     }
     const coords=[pt[0],12-c.to[1],pt[2],...sz];
-    const lod=/^(Pin|Screw|Rivet|Socket|Dorsal_ridge|Circlip|Oil)$/.test(c.name);
+    const lod=/^(Pin|Screw|Rivet|Socket|Return|Link|Vent|Stud|Etch|Notch|Winding|Dorsal_ridge|Circlip|Oil)$/.test(c.name);
     emit((lod?'if(detail)':'')+'Wear.box(sink,pose.last().pose(),'+col+','+coords.map(f).join(',')+');');
     if(c.name==='Hot')emit('port=pose.last().pose().transformPosition('+[pt[0],12-pt[1]-sz[1]/2,pt[2]+sz[2]/2].map(f).join(',')+',new Vector3f());');
     return;
@@ -58,6 +60,12 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
      const vals=['x','y','z'].map(axis=>{
        const series=keys.map(k=>[k.time,+k.data_points[0][axis]*(channel==='position'&&axis==='y'||channel==='rotation'&&axis!=='y'?-1:1)]);
        if(series.every(v=>v[1]===series[0][1]))return f(series[0][1]);
+       const slope=i=>(series[i+1][1]-series[i][1])/(series[i+1][0]-series[i][0]);
+       for(let i=0;i<series.length;i++){
+         const a=i?slope(i-1):0,b=i+1<series.length?slope(i):0;
+         assert(Number.isFinite(a+b));
+         series[i].push(a*b>0?2*a*b/(a+b):0);
+       }
        const id='K'+num++;
        out.push('    private static final float[] '+id+'={'+series.flat().map(f).join(',')+'};');
        return 'sample(u,'+id+')';

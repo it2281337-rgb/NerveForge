@@ -27,7 +27,8 @@ public class OpticsCheck {
         if(t==221)mc.options.hideGui=false;
         if(t==1183 || t==1282)mc.options.fov().set(41);
         if(t==1283)net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Arms.Input(Arms.HIT));
-        if(t>=191 && t<=220 || t>=1160 && t<=1189 || t>=1253 && t<=1291){
+        if(t==1884)net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Arms.Input(Arms.HIT));
+        if(t>=191 && t<=220 || t>=1160 && t<=1194 || t>=1253 && t<=1291 || t>=1864 && t<=1920){
             net.minecraft.client.Screenshot.grab(mc.gameDirectory,"take"+(sequence++)+".png",mc.getMainRenderTarget(),msg->{});
         }
     }

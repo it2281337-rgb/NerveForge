@@ -9,20 +9,22 @@ import org.joml.Vector3f;
 final class RigData {
     private static float sample(float u,float[] keys){
         if(u<=keys[0])return keys[1];
-        for(int i=2;i<keys.length;i+=2)if(u<=keys[i]){
-            float k=(u-keys[i-2])/(keys[i]-keys[i-2]);
-            return keys[i-1]+k*(keys[i+1]-keys[i-1]);
+        // Monotone cubic Hermite. Bake velocities once and stop at mechanical limits.
+        for(int i=3;i<keys.length;i+=3)if(u<=keys[i]){
+            float span=keys[i]-keys[i-3], t=(u-keys[i-3])/span, q=1-t;
+            return keys[i-2]+t*t*(3-2*t)*(keys[i+1]-keys[i-2])
+                +span*t*q*(q*keys[i-1]-t*keys[i+2]);
         }
-        return keys[keys.length-1];
+        return keys[keys.length-2];
     }
-    private static final float[] K0={0f,0f,0.12f,0f,0.43f,-0.09f,0.65f,0f,1f,0f};
-    private static final float[] K1={0f,0f,0.12f,0f,0.43f,0.38f,0.65f,0.15f,1f,0.15f};
-    private static final float[] K2={0f,0f,0.22f,0f,0.53f,-0.09f,0.75f,0f,1f,0f};
-    private static final float[] K3={0f,0f,0.22f,0f,0.53f,0.38f,0.75f,0.15f,1f,0.15f};
-    private static final float[] K4={0f,0f,0.32f,0f,0.63f,-0.09f,0.85f,0f,1f,0f};
-    private static final float[] K5={0f,0f,0.32f,0f,0.63f,0.38f,0.85f,0.15f,1f,0.15f};
-    private static final float[] K6={0f,0f,0.42f,0f,0.73f,-0.09f,0.95f,0f,1f,0f};
-    private static final float[] K7={0f,0f,0.42f,0f,0.73f,0.38f,0.95f,0.15f,1f,0.15f};
+    private static final float[] K0={0f,0f,0f,0.12f,0f,0f,0.43f,-0.09f,0f,0.65f,0f,0f,1f,0f,0f};
+    private static final float[] K1={0f,0f,0f,0.12f,0f,0f,0.43f,0.38f,0f,0.65f,0.15f,0f,1f,0.15f,0f};
+    private static final float[] K2={0f,0f,0f,0.22f,0f,0f,0.53f,-0.09f,0f,0.75f,0f,0f,1f,0f,0f};
+    private static final float[] K3={0f,0f,0f,0.22f,0f,0f,0.53f,0.38f,0f,0.75f,0.15f,0f,1f,0.15f,0f};
+    private static final float[] K4={0f,0f,0f,0.32f,0f,0f,0.63f,-0.09f,0f,0.85f,0f,0f,1f,0f,0f};
+    private static final float[] K5={0f,0f,0f,0.32f,0f,0f,0.63f,0.38f,0f,0.85f,0.15f,0f,1f,0.15f,0f};
+    private static final float[] K6={0f,0f,0f,0.42f,0f,0f,0.73f,-0.09f,0f,0.95f,0f,0f,1f,0f,0f};
+    private static final float[] K7={0f,0f,0f,0.42f,0f,0f,0.73f,0.38f,0f,0.95f,0.15f,0f,1f,0.15f,0f};
     static Vector3f spine(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
         Wear.box(sink,pose.last().pose(),0xff10131c,-0.49f,-0.02f,0f,0.98f,11.58f,0.44f);
@@ -103,13 +105,13 @@ final class RigData {
         pose.popPose();
         return port;
     }
-    private static final float[] K8={0f,0f,0.34f,0.08f,0.72f,0.05f,1f,0.05f};
-    private static final float[] K9={0f,0f,0.34f,-0.47f,0.72f,-0.37f,1f,-0.37f};
-    private static final float[] K10={0f,0f,0.34f,0.08f,0.72f,0.05f,1f,0.05f};
-    private static final float[] K11={0f,0f,0.34f,0.47f,0.72f,0.37f,1f,0.37f};
-    private static final float[] K12={0f,0f,0.13f,0f,0.58f,63f,0.81f,49f,1f,54f};
-    private static final float[] K13={0f,0f,0.13f,0f,0.58f,-82f,0.81f,-54f,1f,-64f};
-    private static final float[] K14={0f,0.02f,0.3f,0.03f,0.6f,0.55f,0.9f,1.025f,1f,1f};
+    private static final float[] K8={0f,0f,0f,0.34f,0.08f,0f,0.72f,0.05f,0f,1f,0.05f,0f};
+    private static final float[] K9={0f,0f,0f,0.34f,-0.47f,0f,0.72f,-0.37f,0f,1f,-0.37f,0f};
+    private static final float[] K10={0f,0f,0f,0.34f,0.08f,0f,0.72f,0.05f,0f,1f,0.05f,0f};
+    private static final float[] K11={0f,0f,0f,0.34f,0.47f,0f,0.72f,0.37f,0f,1f,0.37f,0f};
+    private static final float[] K12={0f,0f,0f,0.13f,0f,0f,0.58f,63f,0f,0.81f,49f,0f,1f,54f,0f};
+    private static final float[] K13={0f,0f,0f,0.13f,0f,0f,0.58f,-82f,0f,0.81f,-54f,0f,1f,-64f,0f};
+    private static final float[] K14={0f,0.02f,0f,0.3f,0.03f,0.06541f,0.6f,0.55f,1.65494f,0.9f,1.025f,0f,1f,1f,0f};
     static Vector3f mantis(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
         Wear.box(sink,pose.last().pose(),0xff10131c,2.67f,3.54f,-1.16f,0.58f,5.43f,2.32f);
@@ -152,9 +154,16 @@ final class RigData {
             pose.mulPose(Axis.XP.rotationDegrees(sample(u,K13)-force));
             pose.scale(1f,sample(u,K14),1f);
             pose.translate(-3.87f,-3.5f,0.6f);
+                Wear.box(sink,pose.last().pose(),0xff222632,3.4f,2.71f,-1.29f,0.94f,1.46f,1.22f);
+                Wear.box(sink,pose.last().pose(),0xff7a8798,3.24f,3.05f,-1.13f,0.16f,0.91f,0.93f);
+                if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,3.21f,3.27f,-0.91f,0.22f,0.46f,0.46f);
+                Wear.box(sink,pose.last().pose(),0xff7a8798,4.34f,3.05f,-1.13f,0.16f,0.91f,0.93f);
+                if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,4.31f,3.27f,-0.91f,0.22f,0.46f,0.46f);
                 Wear.box(sink,pose.last().pose(),0xff7a8798,3.48f,2.18f,-2.14f,0.8f,2.25f,0.84f);
                 Wear.box(sink,pose.last().pose(),0xff404754,3.51f,3.5f,-2.02f,0.74f,4.52f,1.62f);
                 Wear.box(sink,pose.last().pose(),0xff10131c,3.46f,4.32f,-1.49f,0.84f,3.64f,0.35f);
+                Wear.box(sink,pose.last().pose(),0xff222632,3.45f,5.27f,-1.93f,0.86f,2.44f,0.31f);
+                if(detail)Wear.box(sink,pose.last().pose(),0xffb8372b,3.43f,5.67f,-1.87f,0.9f,0.61f,0.18f);
                 Wear.box(sink,pose.last().pose(),0xff7a8798,3.55f,8f,-2.11f,0.66f,4.05f,1.23f);
                 Wear.box(sink,pose.last().pose(),0xff222632,3.66f,12f,-2.31f,0.45f,3.31f,0.85f);
                 Wear.box(sink,pose.last().pose(),0xff7a8798,3.74f,15.25f,-2.54f,0.29f,1.52f,0.46f);
@@ -170,6 +179,13 @@ final class RigData {
                 Wear.box(sink,pose.last().pose(),0xfff4f7ff,3.7851f,16f,-3.08f,0.1798f,2f,0.2f);
                 Wear.box(sink,pose.last().pose(),0xffc0cfe4,3.775f,18f,-3.05f,0.2f,1.1f,0.21f);
                 Wear.box(sink,pose.last().pose(),0xfff4f7ff,3.817f,18f,-3.24f,0.116f,1.1f,0.2f);
+                if(detail)Wear.box(sink,pose.last().pose(),0xff404754,3.51f,8.46f,-1.92f,0.74f,0.45f,0.72f);
+                if(detail)Wear.box(sink,pose.last().pose(),0xffc0cfe4,3.48f,8.51f,-1.77f,0.8f,0.13f,0.43f);
+                if(detail)Wear.box(sink,pose.last().pose(),0xff404754,3.51f,9.3f,-1.92f,0.74f,0.45f,0.72f);
+                if(detail)Wear.box(sink,pose.last().pose(),0xffc0cfe4,3.48f,9.35f,-1.77f,0.8f,0.13f,0.43f);
+                if(detail)Wear.box(sink,pose.last().pose(),0xff404754,3.51f,10.14f,-1.92f,0.74f,0.45f,0.72f);
+                if(detail)Wear.box(sink,pose.last().pose(),0xffc0cfe4,3.48f,10.19f,-1.77f,0.8f,0.13f,0.43f);
+                Wear.box(sink,pose.last().pose(),0xfff4f7ff,3.82f,19.1f,-3.19f,0.11f,0.73f,0.19f);
                 if(detail)Wear.box(sink,pose.last().pose(),0xffc0cfe4,3.41f,4.31f,-1.06f,0.95f,0.32f,0.32f);
                 if(detail)Wear.box(sink,pose.last().pose(),0xffc0cfe4,3.41f,5.48f,-1.06f,0.95f,0.32f,0.32f);
                 if(detail)Wear.box(sink,pose.last().pose(),0xffc0cfe4,3.41f,6.65f,-1.06f,0.95f,0.32f,0.32f);
@@ -177,12 +193,12 @@ final class RigData {
         pose.popPose();
         return port;
     }
-    private static final float[] K15={0f,0f,0.33f,-90f,0.66f,-270f,1f,-360f};
-    private static final float[] K16={0f,0f,0.38f,0.27f,1f,0.19f};
-    private static final float[] K17={0f,0f,0.38f,-0.27f,1f,-0.19f};
-    private static final float[] K18={0f,0f,0.25f,0f,0.76f,-0.44f,1f,-0.37f};
-    private static final float[] K19={0f,0f,0.25f,0f,0.76f,0.06f,1f,0.05f};
-    private static final float[] K20={0f,0f,0.25f,0f,0.76f,-0.17f,1f,-0.13f};
+    private static final float[] K15={0f,0f,0f,0.33f,-90f,-363.63636f,0.66f,-270f,-356.43564f,1f,-360f,0f};
+    private static final float[] K16={0f,0f,0f,0.38f,0.27f,0f,1f,0.19f,0f};
+    private static final float[] K17={0f,0f,0f,0.38f,-0.27f,0f,1f,-0.19f,0f};
+    private static final float[] K18={0f,0f,0f,0.25f,0f,0f,0.76f,-0.44f,0f,1f,-0.37f,0f};
+    private static final float[] K19={0f,0f,0f,0.25f,0f,0f,0.76f,0.06f,0f,1f,0.05f,0f};
+    private static final float[] K20={0f,0f,0f,0.25f,0f,0f,0.76f,-0.17f,0f,1f,-0.13f,0f};
     static Vector3f filament(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
         Wear.box(sink,pose.last().pose(),0xff10131c,-2.16f,6.85f,-2.16f,4.32f,1.31f,0.26f);
@@ -193,6 +209,13 @@ final class RigData {
         Wear.box(sink,pose.last().pose(),0xff10131c,1.9f,6.85f,-1.9f,0.26f,1.31f,3.8f);
         Wear.box(sink,pose.last().pose(),0xff7a8798,-2.18f,7.96f,2.073f,4.36f,0.16f,0.134f);
         Wear.box(sink,pose.last().pose(),0xff7a8798,2.073f,7.96f,-2.075f,0.134f,0.16f,4.15f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,0.84f,6.93f,-2.3f,0.16f,0.86f,0.14f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,1.13f,6.93f,-2.3f,0.16f,0.86f,0.14f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xffffb433,1.42f,6.93f,-2.3f,0.16f,0.86f,0.14f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,1.71f,6.93f,-2.3f,0.16f,0.86f,0.14f);
+        Wear.box(sink,pose.last().pose(),0xff404754,-1.68f,6.21f,-2.31f,2.29f,0.19f,0.3f);
+        Wear.box(sink,pose.last().pose(),0xff404754,-1.68f,8.32f,-2.31f,2.29f,0.17f,0.3f);
+        Wear.box(sink,pose.last().pose(),0xffdd9054,-2.31f,7.07f,-1.06f,0.15f,0.62f,2.32f);
         Wear.box(sink,pose.last().pose(),0xff404754,1.96f,6.73f,-0.84f,0.32f,1.52f,1.68f);
         if(detail)Wear.box(sink,pose.last().pose(),0xffdd9054,2.28f,7.14f,-0.43f,0.09f,0.67f,0.86f);
         Wear.box(sink,pose.last().pose(),0xff222632,-1.83f,6.4f,-2.4f,2.58f,1.92f,0.34f);
@@ -235,13 +258,20 @@ final class RigData {
         pose.popPose();
         return port;
     }
-    private static final float[] K21={0f,0f,1f,-1.14f};
-    private static final float[] K22={0f,12f,1f,48f};
+    private static final float[] K21={0f,0f,0f,1f,-1.14f,0f};
+    private static final float[] K22={0f,12f,0f,1f,48f,0f};
     static Vector3f tendons(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
         if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,1.95f,4.51f,-1.37f,0.62f,5.12f,2.74f);
         Wear.box(sink,pose.last().pose(),0xff404754,2.57f,4.42f,-1.28f,0.64f,1.87f,2.56f);
         if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,3.21f,4.7f,-0.64f,0.19f,1.29f,1.28f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,1.04f,6.05f,-2.31f,0.61f,3.95f,0.36f);
+        Wear.box(sink,pose.last().pose(),0xff7a8798,1.19f,6.48f,-2.42f,0.31f,2.96f,0.11f);
+        Wear.box(sink,pose.last().pose(),0xff40ffc0,0.86f,6.65f,-2.55f,0.97f,0.24f,0.13f);
+        Wear.box(sink,pose.last().pose(),0xff404754,0.86f,7.27f,-2.55f,0.97f,0.24f,0.13f);
+        Wear.box(sink,pose.last().pose(),0xff404754,0.86f,7.89f,-2.55f,0.97f,0.24f,0.13f);
+        Wear.box(sink,pose.last().pose(),0xff222632,0.21f,9.75f,-2.51f,2.03f,0.82f,0.52f);
+        Wear.box(sink,pose.last().pose(),0xff7a8798,0.63f,9.94f,-2.59f,1.17f,0.39f,0.08f);
         Wear.box(sink,pose.last().pose(),0xff222632,3.4f,4.95f,-0.39f,0.13f,0.79f,0.78f);
         Wear.box(sink,pose.last().pose(),0xff222632,0.26f,4.58f,-2.74f,2.19f,1.59f,1.04f);
         Wear.box(sink,pose.last().pose(),0xffc0cfe4,0.51f,4.87f,-2.94f,1.72f,0.98f,0.21f);
@@ -256,10 +286,13 @@ final class RigData {
         pose.translate(-2.52f,-9.1f,-1.63f);
             Wear.box(sink,pose.last().pose(),0xffc0cfe4,2.56f,8.88f,-1.36f,0.74f,1.56f,2.72f);
             Wear.box(sink,pose.last().pose(),0xff40ffc0,3.3f,9.17f,-0.97f,0.18f,0.43f,1.94f);
-            Wear.box(sink,pose.last().pose(),(u*4>0?0xff61ffd8:0xff526152),2.65f,6.52f,-0.3f,0.27f,0.25f,0.6f);
-            Wear.box(sink,pose.last().pose(),(u*4>1?0xff61ffd8:0xff526152),2.65f,7.07f,-0.3f,0.27f,0.25f,0.6f);
-            Wear.box(sink,pose.last().pose(),(u*4>2?0xff61ffd8:0xff526152),2.65f,7.62f,-0.3f,0.27f,0.25f,0.6f);
-            Wear.box(sink,pose.last().pose(),(u*4>3?0xff61ffd8:0xff526152),2.65f,8.17f,-0.3f,0.27f,0.25f,0.6f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.65f,7.57f,-0.44f,0.52f,0.24f,0.88f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.65f,7.96f,-0.44f,0.52f,0.24f,0.88f);
+            Wear.box(sink,pose.last().pose(),0xff404754,2.65f,8.35f,-0.44f,0.52f,0.24f,0.88f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff526152),2.65f,6.52f,-0.3f,0.27f,0.25f,0.6f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xff526152),2.65f,7.07f,-0.3f,0.27f,0.25f,0.6f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xff526152),2.65f,7.62f,-0.3f,0.27f,0.25f,0.6f);
+            Wear.box(sink,pose.last().pose(),Wear.lamp(3,u,force,0xff526152),2.65f,8.17f,-0.3f,0.27f,0.25f,0.6f);
         pose.popPose();
         // Heel
         pose.pushPose();
@@ -271,15 +304,22 @@ final class RigData {
         pose.popPose();
         return port;
     }
-    private static final float[] K23={0f,0f,1f,-0.56f};
-    private static final float[] K24={0f,-6f,1f,-32f};
-    private static final float[] K25={0f,-6f,1f,-32f};
-    private static final float[] K26={0f,-6f,1f,-32f};
+    private static final float[] K23={0f,0f,0f,1f,-0.56f,0f};
+    private static final float[] K24={0f,-6f,0f,0.52f,-16f,-26.31579f,1f,-36f,0f};
+    private static final float[] K25={0f,-6f,0f,0.52f,-18f,-25.76687f,1f,-32f,0f};
+    private static final float[] K26={0f,-6f,0f,0.52f,-20f,-20.58824f,1f,-28f,0f};
     static Vector3f sprint(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
         if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,1.95f,4.51f,-1.37f,0.62f,5.12f,2.74f);
         Wear.box(sink,pose.last().pose(),0xff404754,2.57f,4.42f,-1.28f,0.64f,1.87f,2.56f);
         if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,3.21f,4.7f,-0.64f,0.19f,1.29f,1.28f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,1.04f,6.05f,-2.31f,0.61f,3.95f,0.36f);
+        Wear.box(sink,pose.last().pose(),0xff7a8798,1.19f,6.48f,-2.42f,0.31f,2.96f,0.11f);
+        Wear.box(sink,pose.last().pose(),0xffffb433,0.86f,6.65f,-2.55f,0.97f,0.24f,0.13f);
+        Wear.box(sink,pose.last().pose(),0xff404754,0.86f,7.27f,-2.55f,0.97f,0.24f,0.13f);
+        Wear.box(sink,pose.last().pose(),0xff404754,0.86f,7.89f,-2.55f,0.97f,0.24f,0.13f);
+        Wear.box(sink,pose.last().pose(),0xff222632,0.21f,9.75f,-2.51f,2.03f,0.82f,0.52f);
+        Wear.box(sink,pose.last().pose(),0xff7a8798,0.63f,9.94f,-2.59f,1.17f,0.39f,0.08f);
         Wear.box(sink,pose.last().pose(),0xff222632,3.4f,4.95f,-0.39f,0.13f,0.79f,0.78f);
         Wear.box(sink,pose.last().pose(),0xff222632,0.26f,4.58f,-2.74f,2.19f,1.59f,1.04f);
         Wear.box(sink,pose.last().pose(),0xffc0cfe4,0.51f,4.87f,-2.94f,1.72f,0.98f,0.21f);
@@ -321,14 +361,28 @@ final class RigData {
         pose.popPose();
         return port;
     }
-    private static final float[] K27={0f,0f,0.25f,0.25f,0.73f,0.19f,1f,0.09f};
-    private static final float[] K28={0f,0f,0.25f,0f,0.73f,0.4f,1f,0.25f};
-    private static final float[] K29={0f,0f,0.15f,0f,0.56f,0.8f,1f,0.6f};
-    private static final float[] K30={0f,0f,0.21f,0f,0.62f,0.8f,1f,0.6f};
-    private static final float[] K31={0f,0f,0.27f,0f,0.68f,0.8f,1f,0.6f};
-    private static final float[] K32={0f,0f,0.33f,0f,0.74f,0.8f,1f,0.6f};
+    private static final float[] K27={0f,0f,0f,0.25f,0.25f,0f,0.73f,0.19f,-0.18692f,1f,0.09f,0f};
+    private static final float[] K28={0f,0f,0f,0.25f,0f,0f,0.73f,0.4f,0f,1f,0.25f,0f};
+    private static final float[] K29={0f,0f,0f,0.15f,0f,0f,0.56f,0.8f,0f,1f,0.6f,0f};
+    private static final float[] K30={0f,0f,0f,0.21f,0f,0f,0.62f,0.8f,0f,1f,0.6f,0f};
+    private static final float[] K31={0f,0f,0f,0.27f,0f,0f,0.68f,0.8f,0f,1f,0.6f,0f};
+    private static final float[] K32={0f,0f,0f,0.33f,0f,0f,0.74f,0.8f,0f,1f,0.6f,0f};
     static Vector3f gorilla(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
+        Wear.box(sink,pose.last().pose(),0xff404754,-1.86f,5.63f,-2.27f,3.72f,0.79f,0.34f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,-1.68f,6.42f,-2.35f,3.36f,0.71f,0.3f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-1.41f,6.55f,-2.44f,0.38f,0.38f,0.09f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.8f,6.55f,-2.44f,0.38f,0.38f,0.09f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xffffb433,-0.19f,6.55f,-2.44f,0.38f,0.38f,0.09f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.42f,6.55f,-2.44f,0.38f,0.38f,0.09f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,1.03f,6.55f,-2.44f,0.38f,0.38f,0.09f);
+        Wear.box(sink,pose.last().pose(),0xff404754,-2.58f,8.05f,-1.93f,0.44f,1.86f,1.77f);
+        Wear.box(sink,pose.last().pose(),0xff7a8798,-2.7f,8.32f,-1.56f,0.12f,0.67f,0.67f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,-2.76f,8.46f,-1.42f,0.06f,0.39f,0.39f);
+        Wear.box(sink,pose.last().pose(),0xff7a8798,-1.88f,7.36f,-2.33f,0.44f,1.81f,0.32f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xffb8372b,-1.79f,7.68f,-2.41f,0.26f,0.45f,0.08f);
+        Wear.box(sink,pose.last().pose(),0xff7a8798,1.44f,7.36f,-2.33f,0.44f,1.81f,0.32f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xffb8372b,1.53f,7.68f,-2.41f,0.26f,0.45f,0.08f);
         Wear.box(sink,pose.last().pose(),0xff10131c,-2.14f,6f,-2.14f,4.28f,1.26f,4.28f);
         Wear.box(sink,pose.last().pose(),0xff404754,-2.19f,7.26f,-2.19f,4.38f,0.29f,4.38f);
         Wear.box(sink,pose.last().pose(),0xff222632,-2.2f,7.55f,-2.2f,4.4f,2.52f,4.4f);
@@ -346,6 +400,11 @@ final class RigData {
         pose.translate(sample(u,K27),sample(u,K28),0f);
         pose.translate(2.4f,7.02f,0f);
         pose.translate(-2.4f,-7.02f,0f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-1.23f,7.35f,-2.47f,2.46f,1.64f,0.34f);
+            Wear.box(sink,pose.last().pose(),0xff10131c,-0.96f,7.54f,-2.56f,1.92f,0.88f,0.09f);
+            Wear.box(sink,pose.last().pose(),Wear.indicator(0,u,force,0xffe35b10),-0.78f,7.72f,-2.66f,0.42f,0.49f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.indicator(1,u,force,0xffe35b10),-0.22f,7.72f,-2.66f,0.42f,0.49f,0.1f);
+            Wear.box(sink,pose.last().pose(),Wear.indicator(2,u,force,0xffe35b10),0.34f,7.72f,-2.66f,0.42f,0.49f,0.1f);
             Wear.box(sink,pose.last().pose(),0xff404754,2.36f,5.13f,-0.63f,0.69f,3.36f,1.26f);
             Wear.box(sink,pose.last().pose(),0xffe35b10,3.05f,5.32f,-0.37f,0.11f,1.68f,0.74f);
             if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,3.05f,7.16f,-0.4f,0.09f,0.19f,0.8f);
@@ -357,9 +416,12 @@ final class RigData {
         pose.translate(0f,sample(u,K29)+force*.37f,0f);
         pose.translate(2f,9f,-1.61f);
         pose.translate(-2f,-9f,1.61f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-1.98f,8.98f,-2.44f,0.92f,1.43f,0.36f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-1.92f,9.37f,-2.57f,0.8f,0.82f,0.13f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffc0cfe4,-1.79f,9.81f,-2.64f,0.54f,0.24f,0.07f);
             Wear.box(sink,pose.last().pose(),0xff404754,2.21f,8.17f,-2.11f,0.55f,2.01f,0.99f);
             Wear.box(sink,pose.last().pose(),0xff10131c,2.76f,8.41f,-1.97f,0.12f,1.55f,0.71f);
-            Wear.box(sink,pose.last().pose(),(u*4>0?0xff61ffd8:0xffffb433),2.88f,8.67f,-1.79f,0.1f,0.76f,0.35f);
+            Wear.box(sink,pose.last().pose(),Wear.indicator(0,u,force,0xffffb433),2.88f,8.67f,-1.79f,0.1f,0.76f,0.35f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,8.52f,-1.91f,3.35f,1.3f,0.59f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-1.68f,9.82f,-2.11f,4.34f,0.71f,0.99f);
             Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.27f,10.53f,-2.07f,1.35f,0.27f,0.91f);
@@ -370,9 +432,12 @@ final class RigData {
         pose.translate(0f,sample(u,K30)+force*.37f,0f);
         pose.translate(2f,9f,-0.54f);
         pose.translate(-2f,-9f,0.54f);
+            Wear.box(sink,pose.last().pose(),0xff404754,-0.98f,8.98f,-2.44f,0.92f,1.43f,0.36f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,-0.92f,9.37f,-2.57f,0.8f,0.82f,0.13f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.79f,9.81f,-2.64f,0.54f,0.24f,0.07f);
             Wear.box(sink,pose.last().pose(),0xff404754,2.21f,8.17f,-1.04f,0.55f,2.01f,0.99f);
             Wear.box(sink,pose.last().pose(),0xff10131c,2.76f,8.41f,-0.9f,0.12f,1.55f,0.71f);
-            Wear.box(sink,pose.last().pose(),(u*4>1?0xff61ffd8:0xffffb433),2.88f,8.67f,-0.72f,0.1f,0.76f,0.35f);
+            Wear.box(sink,pose.last().pose(),Wear.indicator(1,u,force,0xffffb433),2.88f,8.67f,-0.72f,0.1f,0.76f,0.35f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,8.52f,-0.84f,3.35f,1.3f,0.59f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-1.68f,9.82f,-1.04f,4.34f,0.71f,0.99f);
             Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.27f,10.53f,-1f,1.35f,0.27f,0.91f);
@@ -383,9 +448,12 @@ final class RigData {
         pose.translate(0f,sample(u,K31)+force*.37f,0f);
         pose.translate(2f,9f,0.53f);
         pose.translate(-2f,-9f,-0.53f);
+            Wear.box(sink,pose.last().pose(),0xff404754,0.02f,8.98f,-2.44f,0.92f,1.43f,0.36f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,0.08f,9.37f,-2.57f,0.8f,0.82f,0.13f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffc0cfe4,0.21f,9.81f,-2.64f,0.54f,0.24f,0.07f);
             Wear.box(sink,pose.last().pose(),0xff404754,2.21f,8.17f,0.03f,0.55f,2.01f,0.99f);
             Wear.box(sink,pose.last().pose(),0xff10131c,2.76f,8.41f,0.17f,0.12f,1.55f,0.71f);
-            Wear.box(sink,pose.last().pose(),(u*4>2?0xff61ffd8:0xffffb433),2.88f,8.67f,0.35f,0.1f,0.76f,0.35f);
+            Wear.box(sink,pose.last().pose(),Wear.indicator(2,u,force,0xffffb433),2.88f,8.67f,0.35f,0.1f,0.76f,0.35f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,8.52f,0.23f,3.35f,1.3f,0.59f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-1.68f,9.82f,0.03f,4.34f,0.71f,0.99f);
             Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.27f,10.53f,0.07f,1.35f,0.27f,0.91f);
@@ -396,9 +464,12 @@ final class RigData {
         pose.translate(0f,sample(u,K32)+force*.37f,0f);
         pose.translate(2f,9f,1.6f);
         pose.translate(-2f,-9f,-1.6f);
+            Wear.box(sink,pose.last().pose(),0xff404754,1.02f,8.98f,-2.44f,0.92f,1.43f,0.36f);
+            Wear.box(sink,pose.last().pose(),0xff7a8798,1.08f,9.37f,-2.57f,0.8f,0.82f,0.13f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.21f,9.81f,-2.64f,0.54f,0.24f,0.07f);
             Wear.box(sink,pose.last().pose(),0xff404754,2.21f,8.17f,1.1f,0.55f,2.01f,0.99f);
             Wear.box(sink,pose.last().pose(),0xff10131c,2.76f,8.41f,1.24f,0.12f,1.55f,0.71f);
-            Wear.box(sink,pose.last().pose(),(u*4>3?0xff61ffd8:0xffffb433),2.88f,8.67f,1.42f,0.1f,0.76f,0.35f);
+            Wear.box(sink,pose.last().pose(),Wear.indicator(3,u,force,0xffffb433),2.88f,8.67f,1.42f,0.1f,0.76f,0.35f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,8.52f,1.3f,3.35f,1.3f,0.59f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-1.68f,9.82f,1.1f,4.34f,0.71f,0.99f);
             Wear.box(sink,pose.last().pose(),0xffc0cfe4,1.27f,10.53f,1.14f,1.35f,0.27f,0.91f);
@@ -406,32 +477,36 @@ final class RigData {
         pose.popPose();
         return port;
     }
-    private static final float[] K33={0f,0f,0.09f,0f,0.38f,-0.06f,0.61f,0f,1f,0f};
-    private static final float[] K34={0f,0f,0.09f,0f,0.38f,0.37f,0.61f,0.12f,1f,0.12f};
-    private static final float[] K35={0f,0f,0.12f,0f,0.42f,13f,1f,5f};
-    private static final float[] K36={0f,0f,0.12f,0f,0.42f,-13f,1f,-5f};
-    private static final float[] K37={0f,0f,0.166f,0f,0.456f,-0.06f,0.686f,0f,1f,0f};
-    private static final float[] K38={0f,0f,0.166f,0f,0.456f,0.37f,0.686f,0.12f,1f,0.12f};
-    private static final float[] K39={0f,0f,0.196f,0f,0.496f,13f,1f,5f};
-    private static final float[] K40={0f,0f,0.196f,0f,0.496f,-13f,1f,-5f};
-    private static final float[] K41={0f,0f,0.242f,0f,0.532f,-0.06f,0.762f,0f,1f,0f};
-    private static final float[] K42={0f,0f,0.242f,0f,0.532f,0.37f,0.762f,0.12f,1f,0.12f};
-    private static final float[] K43={0f,0f,0.272f,0f,0.572f,13f,1f,5f};
-    private static final float[] K44={0f,0f,0.272f,0f,0.572f,-13f,1f,-5f};
-    private static final float[] K45={0f,0f,0.318f,0f,0.608f,-0.06f,0.838f,0f,1f,0f};
-    private static final float[] K46={0f,0f,0.318f,0f,0.608f,0.37f,0.838f,0.12f,1f,0.12f};
-    private static final float[] K47={0f,0f,0.348f,0f,0.648f,13f,1f,5f};
-    private static final float[] K48={0f,0f,0.348f,0f,0.648f,-13f,1f,-5f};
-    private static final float[] K49={0f,0f,0.394f,0f,0.684f,-0.06f,0.914f,0f,1f,0f};
-    private static final float[] K50={0f,0f,0.394f,0f,0.684f,0.37f,0.914f,0.12f,1f,0.12f};
-    private static final float[] K51={0f,0f,0.424f,0f,0.724f,13f,1f,5f};
-    private static final float[] K52={0f,0f,0.424f,0f,0.724f,-13f,1f,-5f};
+    private static final float[] K33={0f,0f,0f,0.09f,0f,0f,0.38f,-0.06f,0f,0.61f,0f,0f,1f,0f,0f};
+    private static final float[] K34={0f,0f,0f,0.09f,0f,0f,0.38f,0.37f,0f,0.61f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K35={0f,0f,0f,0.12f,0f,0f,0.42f,13f,0f,1f,5f,0f};
+    private static final float[] K36={0f,0f,0f,0.12f,0f,0f,0.42f,-13f,0f,1f,-5f,0f};
+    private static final float[] K37={0f,0f,0f,0.166f,0f,0f,0.456f,-0.06f,0f,0.686f,0f,0f,1f,0f,0f};
+    private static final float[] K38={0f,0f,0f,0.166f,0f,0f,0.456f,0.37f,0f,0.686f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K39={0f,0f,0f,0.196f,0f,0f,0.496f,13f,0f,1f,5f,0f};
+    private static final float[] K40={0f,0f,0f,0.196f,0f,0f,0.496f,-13f,0f,1f,-5f,0f};
+    private static final float[] K41={0f,0f,0f,0.242f,0f,0f,0.532f,-0.06f,0f,0.762f,0f,0f,1f,0f,0f};
+    private static final float[] K42={0f,0f,0f,0.242f,0f,0f,0.532f,0.37f,0f,0.762f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K43={0f,0f,0f,0.272f,0f,0f,0.572f,13f,0f,1f,5f,0f};
+    private static final float[] K44={0f,0f,0f,0.272f,0f,0f,0.572f,-13f,0f,1f,-5f,0f};
+    private static final float[] K45={0f,0f,0f,0.318f,0f,0f,0.608f,-0.06f,0f,0.838f,0f,0f,1f,0f,0f};
+    private static final float[] K46={0f,0f,0f,0.318f,0f,0f,0.608f,0.37f,0f,0.838f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K47={0f,0f,0f,0.348f,0f,0f,0.648f,13f,0f,1f,5f,0f};
+    private static final float[] K48={0f,0f,0f,0.348f,0f,0f,0.648f,-13f,0f,1f,-5f,0f};
+    private static final float[] K49={0f,0f,0f,0.394f,0f,0f,0.684f,-0.06f,0f,0.914f,0f,0f,1f,0f,0f};
+    private static final float[] K50={0f,0f,0f,0.394f,0f,0f,0.684f,0.37f,0f,0.914f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K51={0f,0f,0f,0.424f,0f,0f,0.724f,13f,0f,1f,5f,0f};
+    private static final float[] K52={0f,0f,0f,0.424f,0f,0f,0.724f,-13f,0f,1f,-5f,0f};
     static Vector3f dynalar(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
         Wear.box(sink,pose.last().pose(),0xff404754,-0.46f,0.22f,0.02f,0.28f,11.38f,0.38f);
         Wear.box(sink,pose.last().pose(),0xff404754,0.18f,0.22f,0.02f,0.28f,11.38f,0.38f);
         Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,0.08f,0.08f,2.46f,0.65f,0.76f);
         Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff5097c7),-0.74f,0.22f,0.84f,1.48f,0.3f,0.12f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,-0.73f,0.21f,0.03f,0.18f,11.38f,0.22f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-1.08f,0.21f,0.84f,0.32f,0.31f,0.095f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,0.55f,0.21f,0.03f,0.18f,11.38f,0.22f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.76f,0.21f,0.84f,0.32f,0.31f,0.095f);
         Wear.box(sink,pose.last().pose(),0xff404754,-0.68f,11.22f,0.04f,1.36f,0.63f,0.61f);
         // Actuator_0
         pose.pushPose();
@@ -439,7 +514,12 @@ final class RigData {
         pose.translate(0f,2f,0.32f);
         pose.translate(0f,-2f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-0.90416f,1f,0.28f,1.80832f,1.79f,0.73f);
-            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.82416f,1.11f,1.01f,1.64832f,1.55f,0.26f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,2.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.80916f,1.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.80416f,2.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.65916f,1.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.64416f,2.38f,1.013f,0.16f,0.28f,0.05f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.62416f,1.11f,1.01f,1.24832f,1.55f,0.26f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff5097c7),-0.18f,1.19f,1.27f,0.36f,1.38f,0.1f);
         pose.popPose();
         // Left_0
@@ -464,7 +544,12 @@ final class RigData {
         pose.translate(0f,4f,0.32f);
         pose.translate(0f,-4f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.02416f,3f,0.28f,2.04832f,1.79f,0.73f);
-            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.94416f,3.11f,1.01f,1.88832f,1.55f,0.26f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,4.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.92916f,3.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.92416f,4.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.77916f,3.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.76416f,4.38f,1.013f,0.16f,0.28f,0.05f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.74416f,3.11f,1.01f,1.48832f,1.55f,0.26f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xff5097c7),-0.18f,3.19f,1.27f,0.36f,1.38f,0.1f);
         pose.popPose();
         // Left_1
@@ -489,7 +574,12 @@ final class RigData {
         pose.translate(0f,6f,0.32f);
         pose.translate(0f,-6f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.07f,5f,0.28f,2.14f,1.79f,0.73f);
-            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.99f,5.11f,1.01f,1.98f,1.55f,0.26f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,6.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.975f,5.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.97f,6.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.825f,5.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.81f,6.38f,1.013f,0.16f,0.28f,0.05f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.79f,5.11f,1.01f,1.58f,1.55f,0.26f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xff5097c7),-0.18f,5.19f,1.27f,0.36f,1.38f,0.1f);
         pose.popPose();
         // Left_2
@@ -514,7 +604,12 @@ final class RigData {
         pose.translate(0f,8f,0.32f);
         pose.translate(0f,-8f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.02416f,7f,0.28f,2.04832f,1.79f,0.73f);
-            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.94416f,7.11f,1.01f,1.88832f,1.55f,0.26f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,8.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.92916f,7.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.92416f,8.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.77916f,7.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.76416f,8.38f,1.013f,0.16f,0.28f,0.05f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.74416f,7.11f,1.01f,1.48832f,1.55f,0.26f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(3,u,force,0xff5097c7),-0.18f,7.19f,1.27f,0.36f,1.38f,0.1f);
         pose.popPose();
         // Left_3
@@ -539,7 +634,12 @@ final class RigData {
         pose.translate(0f,10f,0.32f);
         pose.translate(0f,-10f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-0.90416f,9f,0.28f,1.80832f,1.79f,0.73f);
-            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.82416f,9.11f,1.01f,1.64832f,1.55f,0.26f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,10.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.80916f,9.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.80416f,10.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.65916f,9.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.64416f,10.38f,1.013f,0.16f,0.28f,0.05f);
+            Wear.box(sink,pose.last().pose(),0xffc0cfe4,-0.62416f,9.11f,1.01f,1.24832f,1.55f,0.26f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(4,u,force,0xff5097c7),-0.18f,9.19f,1.27f,0.36f,1.38f,0.1f);
         pose.popPose();
         // Left_4
@@ -560,24 +660,28 @@ final class RigData {
         pose.popPose();
         return port;
     }
-    private static final float[] K53={0f,0f,0.09f,0f,0.38f,-0.06f,0.61f,0f,1f,0f};
-    private static final float[] K54={0f,0f,0.09f,0f,0.38f,0.37f,0.61f,0.12f,1f,0.12f};
-    private static final float[] K55={0f,0f,0.12f,0f,0.42f,13f,1f,5f};
-    private static final float[] K56={0f,0f,0.12f,0f,0.42f,-13f,1f,-5f};
-    private static final float[] K57={0f,0f,0.166f,0f,0.456f,-0.06f,0.686f,0f,1f,0f};
-    private static final float[] K58={0f,0f,0.166f,0f,0.456f,0.37f,0.686f,0.12f,1f,0.12f};
-    private static final float[] K59={0f,0f,0.196f,0f,0.496f,13f,1f,5f};
-    private static final float[] K60={0f,0f,0.196f,0f,0.496f,-13f,1f,-5f};
-    private static final float[] K61={0f,0f,0.242f,0f,0.532f,-0.06f,0.762f,0f,1f,0f};
-    private static final float[] K62={0f,0f,0.242f,0f,0.532f,0.37f,0.762f,0.12f,1f,0.12f};
-    private static final float[] K63={0f,0f,0.272f,0f,0.572f,13f,1f,5f};
-    private static final float[] K64={0f,0f,0.272f,0f,0.572f,-13f,1f,-5f};
+    private static final float[] K53={0f,0f,0f,0.09f,0f,0f,0.38f,-0.06f,0f,0.61f,0f,0f,1f,0f,0f};
+    private static final float[] K54={0f,0f,0f,0.09f,0f,0f,0.38f,0.37f,0f,0.61f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K55={0f,0f,0f,0.12f,0f,0f,0.42f,13f,0f,1f,5f,0f};
+    private static final float[] K56={0f,0f,0f,0.12f,0f,0f,0.42f,-13f,0f,1f,-5f,0f};
+    private static final float[] K57={0f,0f,0f,0.166f,0f,0f,0.456f,-0.06f,0f,0.686f,0f,0f,1f,0f,0f};
+    private static final float[] K58={0f,0f,0f,0.166f,0f,0f,0.456f,0.37f,0f,0.686f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K59={0f,0f,0f,0.196f,0f,0f,0.496f,13f,0f,1f,5f,0f};
+    private static final float[] K60={0f,0f,0f,0.196f,0f,0f,0.496f,-13f,0f,1f,-5f,0f};
+    private static final float[] K61={0f,0f,0f,0.242f,0f,0f,0.532f,-0.06f,0f,0.762f,0f,0f,1f,0f,0f};
+    private static final float[] K62={0f,0f,0f,0.242f,0f,0f,0.532f,0.37f,0f,0.762f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K63={0f,0f,0f,0.272f,0f,0f,0.572f,13f,0f,1f,5f,0f};
+    private static final float[] K64={0f,0f,0f,0.272f,0f,0f,0.572f,-13f,0f,1f,-5f,0f};
     static Vector3f zetatech(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
         Wear.box(sink,pose.last().pose(),0xffdd9054,-0.46f,0.22f,0.02f,0.28f,11.38f,0.38f);
         Wear.box(sink,pose.last().pose(),0xffdd9054,0.18f,0.22f,0.02f,0.28f,11.38f,0.38f);
         Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,0.08f,0.08f,2.46f,0.65f,0.76f);
         Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffffb433),-0.74f,0.22f,0.84f,1.48f,0.3f,0.12f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,-0.73f,0.21f,0.03f,0.18f,11.38f,0.22f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-1.08f,0.21f,0.84f,0.32f,0.31f,0.095f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,0.55f,0.21f,0.03f,0.18f,11.38f,0.22f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.76f,0.21f,0.84f,0.32f,0.31f,0.095f);
         Wear.box(sink,pose.last().pose(),0xff404754,-0.68f,11.22f,0.04f,1.36f,0.63f,0.61f);
         // Actuator_0
         pose.pushPose();
@@ -585,6 +689,11 @@ final class RigData {
         pose.translate(0f,2.66667f,0.32f);
         pose.translate(0f,-2.66667f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-0.95f,1f,0.28f,1.9f,3.12333f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,4.12333f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.855f,1.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.85f,3.71333f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.705f,1.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.69f,3.71333f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xffdd9054,-0.64f,1.12f,1.01f,1.28f,2.87333f,0.18f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffffb433),-0.42f,1.39f,1.19f,0.84f,0.29f,0.1f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffffb433),-0.42f,2.14f,1.19f,0.84f,0.29f,0.1f);
@@ -618,6 +727,11 @@ final class RigData {
         pose.translate(0f,6f,0.32f);
         pose.translate(0f,-6f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.07f,4.33333f,0.28f,2.14f,3.12334f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,7.45667f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.975f,4.48333f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.97f,7.04667f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.825f,4.48333f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.81f,7.04667f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xffdd9054,-0.64f,4.45333f,1.01f,1.28f,2.87334f,0.18f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xffffb433),-0.42f,4.72333f,1.19f,0.84f,0.29f,0.1f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xffffb433),-0.42f,5.47333f,1.19f,0.84f,0.29f,0.1f);
@@ -651,6 +765,11 @@ final class RigData {
         pose.translate(0f,9.33333f,0.32f);
         pose.translate(0f,-9.33333f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-0.95f,7.66667f,0.28f,1.9f,3.12333f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,10.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.855f,7.81667f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.85f,10.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.705f,7.81667f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.69f,10.38f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xffdd9054,-0.64f,7.78667f,1.01f,1.28f,2.87333f,0.18f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xffffb433),-0.42f,8.05667f,1.19f,0.84f,0.29f,0.1f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xffffb433),-0.42f,8.80667f,1.19f,0.84f,0.29f,0.1f);
@@ -680,28 +799,32 @@ final class RigData {
         pose.popPose();
         return port;
     }
-    private static final float[] K65={0f,0f,0.09f,0f,0.38f,-0.06f,0.61f,0f,1f,0f};
-    private static final float[] K66={0f,0f,0.09f,0f,0.38f,0.37f,0.61f,0.12f,1f,0.12f};
-    private static final float[] K67={0f,0f,0.12f,0f,0.42f,13f,1f,5f};
-    private static final float[] K68={0f,0f,0.12f,0f,0.42f,-13f,1f,-5f};
-    private static final float[] K69={0f,0f,0.166f,0f,0.456f,-0.06f,0.686f,0f,1f,0f};
-    private static final float[] K70={0f,0f,0.166f,0f,0.456f,0.37f,0.686f,0.12f,1f,0.12f};
-    private static final float[] K71={0f,0f,0.196f,0f,0.496f,13f,1f,5f};
-    private static final float[] K72={0f,0f,0.196f,0f,0.496f,-13f,1f,-5f};
-    private static final float[] K73={0f,0f,0.242f,0f,0.532f,-0.06f,0.762f,0f,1f,0f};
-    private static final float[] K74={0f,0f,0.242f,0f,0.532f,0.37f,0.762f,0.12f,1f,0.12f};
-    private static final float[] K75={0f,0f,0.272f,0f,0.572f,13f,1f,5f};
-    private static final float[] K76={0f,0f,0.272f,0f,0.572f,-13f,1f,-5f};
-    private static final float[] K77={0f,0f,0.318f,0f,0.608f,-0.06f,0.838f,0f,1f,0f};
-    private static final float[] K78={0f,0f,0.318f,0f,0.608f,0.37f,0.838f,0.12f,1f,0.12f};
-    private static final float[] K79={0f,0f,0.348f,0f,0.648f,13f,1f,5f};
-    private static final float[] K80={0f,0f,0.348f,0f,0.648f,-13f,1f,-5f};
+    private static final float[] K65={0f,0f,0f,0.09f,0f,0f,0.38f,-0.06f,0f,0.61f,0f,0f,1f,0f,0f};
+    private static final float[] K66={0f,0f,0f,0.09f,0f,0f,0.38f,0.37f,0f,0.61f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K67={0f,0f,0f,0.12f,0f,0f,0.42f,13f,0f,1f,5f,0f};
+    private static final float[] K68={0f,0f,0f,0.12f,0f,0f,0.42f,-13f,0f,1f,-5f,0f};
+    private static final float[] K69={0f,0f,0f,0.166f,0f,0f,0.456f,-0.06f,0f,0.686f,0f,0f,1f,0f,0f};
+    private static final float[] K70={0f,0f,0f,0.166f,0f,0f,0.456f,0.37f,0f,0.686f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K71={0f,0f,0f,0.196f,0f,0f,0.496f,13f,0f,1f,5f,0f};
+    private static final float[] K72={0f,0f,0f,0.196f,0f,0f,0.496f,-13f,0f,1f,-5f,0f};
+    private static final float[] K73={0f,0f,0f,0.242f,0f,0f,0.532f,-0.06f,0f,0.762f,0f,0f,1f,0f,0f};
+    private static final float[] K74={0f,0f,0f,0.242f,0f,0f,0.532f,0.37f,0f,0.762f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K75={0f,0f,0f,0.272f,0f,0f,0.572f,13f,0f,1f,5f,0f};
+    private static final float[] K76={0f,0f,0f,0.272f,0f,0f,0.572f,-13f,0f,1f,-5f,0f};
+    private static final float[] K77={0f,0f,0f,0.318f,0f,0f,0.608f,-0.06f,0f,0.838f,0f,0f,1f,0f,0f};
+    private static final float[] K78={0f,0f,0f,0.318f,0f,0f,0.608f,0.37f,0f,0.838f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K79={0f,0f,0f,0.348f,0f,0f,0.648f,13f,0f,1f,5f,0f};
+    private static final float[] K80={0f,0f,0f,0.348f,0f,0f,0.648f,-13f,0f,1f,-5f,0f};
     static Vector3f qiant(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
         Wear.box(sink,pose.last().pose(),0xff404754,-0.46f,0.22f,0.02f,0.28f,11.38f,0.38f);
         Wear.box(sink,pose.last().pose(),0xff404754,0.18f,0.22f,0.02f,0.28f,11.38f,0.38f);
         Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,0.08f,0.08f,2.46f,0.65f,0.76f);
         Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff40ffc0),-0.74f,0.22f,0.84f,1.48f,0.3f,0.12f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,-0.73f,0.21f,0.03f,0.18f,11.38f,0.22f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-1.08f,0.21f,0.84f,0.32f,0.31f,0.095f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,0.55f,0.21f,0.03f,0.18f,11.38f,0.22f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.76f,0.21f,0.84f,0.32f,0.31f,0.095f);
         Wear.box(sink,pose.last().pose(),0xff404754,-0.68f,11.22f,0.04f,1.36f,0.63f,0.61f);
         // Actuator_0
         pose.pushPose();
@@ -709,6 +832,11 @@ final class RigData {
         pose.translate(0f,2.25f,0.32f);
         pose.translate(0f,-2.25f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-0.92184f,1f,0.28f,1.84368f,2.29f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,3.29f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.82684f,1.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.82184f,2.88f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.67684f,1.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.66184f,2.88f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-0.6f,1.13f,1.01f,1.2f,2.02f,0.16f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xff40ffc0),-0.16f,1.28f,1.17f,0.32f,1.72f,0.1f);
         pose.popPose();
@@ -738,6 +866,11 @@ final class RigData {
         pose.translate(0f,4.75f,0.32f);
         pose.translate(0f,-4.75f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.05173f,3.5f,0.28f,2.10346f,2.29f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,5.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.95673f,3.65f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.95173f,5.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.80673f,3.65f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.79173f,5.38f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-0.6f,3.63f,1.01f,1.2f,2.02f,0.16f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xff40ffc0),-0.16f,3.78f,1.17f,0.32f,1.72f,0.1f);
         pose.popPose();
@@ -767,6 +900,11 @@ final class RigData {
         pose.translate(0f,7.25f,0.32f);
         pose.translate(0f,-7.25f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.05173f,6f,0.28f,2.10346f,2.29f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,8.29f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.95673f,6.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.95173f,7.88f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.80673f,6.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.79173f,7.88f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-0.6f,6.13f,1.01f,1.2f,2.02f,0.16f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xff40ffc0),-0.16f,6.28f,1.17f,0.32f,1.72f,0.1f);
         pose.popPose();
@@ -796,6 +934,11 @@ final class RigData {
         pose.translate(0f,9.75f,0.32f);
         pose.translate(0f,-9.75f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-0.92184f,8.5f,0.28f,1.84368f,2.29f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,10.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.82684f,8.65f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.82184f,10.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.67684f,8.65f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.66184f,10.38f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-0.6f,8.63f,1.01f,1.2f,2.02f,0.16f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(3,u,force,0xff40ffc0),-0.16f,8.78f,1.17f,0.32f,1.72f,0.1f);
         pose.popPose();
@@ -821,24 +964,28 @@ final class RigData {
         pose.popPose();
         return port;
     }
-    private static final float[] K81={0f,0f,0.09f,0f,0.38f,-0.06f,0.61f,0f,1f,0f};
-    private static final float[] K82={0f,0f,0.09f,0f,0.38f,0.37f,0.61f,0.12f,1f,0.12f};
-    private static final float[] K83={0f,0f,0.12f,0f,0.42f,13f,1f,5f};
-    private static final float[] K84={0f,0f,0.12f,0f,0.42f,-13f,1f,-5f};
-    private static final float[] K85={0f,0f,0.166f,0f,0.456f,-0.06f,0.686f,0f,1f,0f};
-    private static final float[] K86={0f,0f,0.166f,0f,0.456f,0.37f,0.686f,0.12f,1f,0.12f};
-    private static final float[] K87={0f,0f,0.196f,0f,0.496f,13f,1f,5f};
-    private static final float[] K88={0f,0f,0.196f,0f,0.496f,-13f,1f,-5f};
-    private static final float[] K89={0f,0f,0.242f,0f,0.532f,-0.06f,0.762f,0f,1f,0f};
-    private static final float[] K90={0f,0f,0.242f,0f,0.532f,0.37f,0.762f,0.12f,1f,0.12f};
-    private static final float[] K91={0f,0f,0.272f,0f,0.572f,13f,1f,5f};
-    private static final float[] K92={0f,0f,0.272f,0f,0.572f,-13f,1f,-5f};
+    private static final float[] K81={0f,0f,0f,0.09f,0f,0f,0.38f,-0.06f,0f,0.61f,0f,0f,1f,0f,0f};
+    private static final float[] K82={0f,0f,0f,0.09f,0f,0f,0.38f,0.37f,0f,0.61f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K83={0f,0f,0f,0.12f,0f,0f,0.42f,13f,0f,1f,5f,0f};
+    private static final float[] K84={0f,0f,0f,0.12f,0f,0f,0.42f,-13f,0f,1f,-5f,0f};
+    private static final float[] K85={0f,0f,0f,0.166f,0f,0f,0.456f,-0.06f,0f,0.686f,0f,0f,1f,0f,0f};
+    private static final float[] K86={0f,0f,0f,0.166f,0f,0f,0.456f,0.37f,0f,0.686f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K87={0f,0f,0f,0.196f,0f,0f,0.496f,13f,0f,1f,5f,0f};
+    private static final float[] K88={0f,0f,0f,0.196f,0f,0f,0.496f,-13f,0f,1f,-5f,0f};
+    private static final float[] K89={0f,0f,0f,0.242f,0f,0f,0.532f,-0.06f,0f,0.762f,0f,0f,1f,0f,0f};
+    private static final float[] K90={0f,0f,0f,0.242f,0f,0f,0.532f,0.37f,0f,0.762f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K91={0f,0f,0f,0.272f,0f,0f,0.572f,13f,0f,1f,5f,0f};
+    private static final float[] K92={0f,0f,0f,0.272f,0f,0f,0.572f,-13f,0f,1f,-5f,0f};
     static Vector3f falcon(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
         Wear.box(sink,pose.last().pose(),0xff404754,-0.46f,0.22f,0.02f,0.28f,11.38f,0.38f);
         Wear.box(sink,pose.last().pose(),0xff404754,0.18f,0.22f,0.02f,0.28f,11.38f,0.38f);
         Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,0.08f,0.08f,2.46f,0.65f,0.76f);
         Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffb8372b),-0.74f,0.22f,0.84f,1.48f,0.3f,0.12f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,-0.73f,0.21f,0.03f,0.18f,11.38f,0.22f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-1.08f,0.21f,0.84f,0.32f,0.31f,0.095f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,0.55f,0.21f,0.03f,0.18f,11.38f,0.22f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.76f,0.21f,0.84f,0.32f,0.31f,0.095f);
         Wear.box(sink,pose.last().pose(),0xff404754,-0.68f,11.22f,0.04f,1.36f,0.63f,0.61f);
         // Actuator_0
         pose.pushPose();
@@ -846,6 +993,11 @@ final class RigData {
         pose.translate(0f,2.66667f,0.32f);
         pose.translate(0f,-2.66667f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-0.95f,1f,0.28f,1.9f,3.12333f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,4.12333f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.855f,1.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.85f,3.71333f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.705f,1.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.69f,3.71333f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xff404754,-0.72f,1.06f,1.01f,1.44f,2.94333f,0.36f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffb8372b),-0.62f,1.55f,1.37f,1.24f,0.24f,0.1f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xffb8372b),-0.47f,2.11f,1.37f,0.94f,0.24f,0.1f);
@@ -877,6 +1029,11 @@ final class RigData {
         pose.translate(0f,6f,0.32f);
         pose.translate(0f,-6f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.07f,4.33333f,0.28f,2.14f,3.12334f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,7.45667f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.975f,4.48333f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.97f,7.04667f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.825f,4.48333f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.81f,7.04667f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xff404754,-0.72f,4.39333f,1.01f,1.44f,2.94334f,0.36f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xffb8372b),-0.62f,4.88333f,1.37f,1.24f,0.24f,0.1f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xffb8372b),-0.47f,5.44333f,1.37f,0.94f,0.24f,0.1f);
@@ -908,6 +1065,11 @@ final class RigData {
         pose.translate(0f,9.33333f,0.32f);
         pose.translate(0f,-9.33333f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-0.95f,7.66667f,0.28f,1.9f,3.12333f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,10.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.855f,7.81667f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.85f,10.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.705f,7.81667f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.69f,10.38f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xff404754,-0.72f,7.72667f,1.01f,1.44f,2.94333f,0.36f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xffb8372b),-0.62f,8.21667f,1.37f,1.24f,0.24f,0.1f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xffb8372b),-0.47f,8.77667f,1.37f,0.94f,0.24f,0.1f);
@@ -935,32 +1097,36 @@ final class RigData {
         pose.popPose();
         return port;
     }
-    private static final float[] K93={0f,0f,0.09f,0f,0.38f,-0.06f,0.61f,0f,1f,0f};
-    private static final float[] K94={0f,0f,0.09f,0f,0.38f,0.37f,0.61f,0.12f,1f,0.12f};
-    private static final float[] K95={0f,0f,0.12f,0f,0.42f,13f,1f,5f};
-    private static final float[] K96={0f,0f,0.12f,0f,0.42f,-13f,1f,-5f};
-    private static final float[] K97={0f,0f,0.166f,0f,0.456f,-0.06f,0.686f,0f,1f,0f};
-    private static final float[] K98={0f,0f,0.166f,0f,0.456f,0.37f,0.686f,0.12f,1f,0.12f};
-    private static final float[] K99={0f,0f,0.196f,0f,0.496f,13f,1f,5f};
-    private static final float[] K100={0f,0f,0.196f,0f,0.496f,-13f,1f,-5f};
-    private static final float[] K101={0f,0f,0.242f,0f,0.532f,-0.06f,0.762f,0f,1f,0f};
-    private static final float[] K102={0f,0f,0.242f,0f,0.532f,0.37f,0.762f,0.12f,1f,0.12f};
-    private static final float[] K103={0f,0f,0.272f,0f,0.572f,13f,1f,5f};
-    private static final float[] K104={0f,0f,0.272f,0f,0.572f,-13f,1f,-5f};
-    private static final float[] K105={0f,0f,0.318f,0f,0.608f,-0.06f,0.838f,0f,1f,0f};
-    private static final float[] K106={0f,0f,0.318f,0f,0.608f,0.37f,0.838f,0.12f,1f,0.12f};
-    private static final float[] K107={0f,0f,0.348f,0f,0.648f,13f,1f,5f};
-    private static final float[] K108={0f,0f,0.348f,0f,0.648f,-13f,1f,-5f};
-    private static final float[] K109={0f,0f,0.394f,0f,0.684f,-0.06f,0.914f,0f,1f,0f};
-    private static final float[] K110={0f,0f,0.394f,0f,0.684f,0.37f,0.914f,0.12f,1f,0.12f};
-    private static final float[] K111={0f,0f,0.424f,0f,0.724f,13f,1f,5f};
-    private static final float[] K112={0f,0f,0.424f,0f,0.724f,-13f,1f,-5f};
+    private static final float[] K93={0f,0f,0f,0.09f,0f,0f,0.38f,-0.06f,0f,0.61f,0f,0f,1f,0f,0f};
+    private static final float[] K94={0f,0f,0f,0.09f,0f,0f,0.38f,0.37f,0f,0.61f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K95={0f,0f,0f,0.12f,0f,0f,0.42f,13f,0f,1f,5f,0f};
+    private static final float[] K96={0f,0f,0f,0.12f,0f,0f,0.42f,-13f,0f,1f,-5f,0f};
+    private static final float[] K97={0f,0f,0f,0.166f,0f,0f,0.456f,-0.06f,0f,0.686f,0f,0f,1f,0f,0f};
+    private static final float[] K98={0f,0f,0f,0.166f,0f,0f,0.456f,0.37f,0f,0.686f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K99={0f,0f,0f,0.196f,0f,0f,0.496f,13f,0f,1f,5f,0f};
+    private static final float[] K100={0f,0f,0f,0.196f,0f,0f,0.496f,-13f,0f,1f,-5f,0f};
+    private static final float[] K101={0f,0f,0f,0.242f,0f,0f,0.532f,-0.06f,0f,0.762f,0f,0f,1f,0f,0f};
+    private static final float[] K102={0f,0f,0f,0.242f,0f,0f,0.532f,0.37f,0f,0.762f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K103={0f,0f,0f,0.272f,0f,0f,0.572f,13f,0f,1f,5f,0f};
+    private static final float[] K104={0f,0f,0f,0.272f,0f,0f,0.572f,-13f,0f,1f,-5f,0f};
+    private static final float[] K105={0f,0f,0f,0.318f,0f,0f,0.608f,-0.06f,0f,0.838f,0f,0f,1f,0f,0f};
+    private static final float[] K106={0f,0f,0f,0.318f,0f,0f,0.608f,0.37f,0f,0.838f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K107={0f,0f,0f,0.348f,0f,0f,0.648f,13f,0f,1f,5f,0f};
+    private static final float[] K108={0f,0f,0f,0.348f,0f,0f,0.648f,-13f,0f,1f,-5f,0f};
+    private static final float[] K109={0f,0f,0f,0.394f,0f,0f,0.684f,-0.06f,0f,0.914f,0f,0f,1f,0f,0f};
+    private static final float[] K110={0f,0f,0f,0.394f,0f,0f,0.684f,0.37f,0f,0.914f,0.12f,0f,1f,0.12f,0f};
+    private static final float[] K111={0f,0f,0f,0.424f,0f,0f,0.724f,13f,0f,1f,5f,0f};
+    private static final float[] K112={0f,0f,0f,0.424f,0f,0f,0.724f,-13f,0f,1f,-5f,0f};
     static Vector3f apogee(PoseStack pose,VertexConsumer sink,float u,float force,boolean detail){
         Vector3f port=null;
         Wear.box(sink,pose.last().pose(),0xff404754,-0.46f,0.22f,0.02f,0.28f,11.38f,0.38f);
         Wear.box(sink,pose.last().pose(),0xff404754,0.18f,0.22f,0.02f,0.28f,11.38f,0.38f);
         Wear.box(sink,pose.last().pose(),0xff222632,-1.23f,0.08f,0.08f,2.46f,0.65f,0.76f);
         Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xfffff3b2),-0.74f,0.22f,0.84f,1.48f,0.3f,0.12f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,-0.73f,0.21f,0.03f,0.18f,11.38f,0.22f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-1.08f,0.21f,0.84f,0.32f,0.31f,0.095f);
+        Wear.box(sink,pose.last().pose(),0xff10131c,0.55f,0.21f,0.03f,0.18f,11.38f,0.22f);
+        if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.76f,0.21f,0.84f,0.32f,0.31f,0.095f);
         Wear.box(sink,pose.last().pose(),0xff404754,-0.68f,11.22f,0.04f,1.36f,0.63f,0.61f);
         // Actuator_0
         pose.pushPose();
@@ -968,6 +1134,11 @@ final class RigData {
         pose.translate(0f,2f,0.32f);
         pose.translate(0f,-2f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-0.90416f,1f,0.28f,1.80832f,1.79f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,2.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.80916f,1.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.80416f,2.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.65916f,1.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.64416f,2.38f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xffdd9054,-0.68f,1.1f,1.01f,1.36f,1.42f,0.21f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-0.52f,1.26f,1.22f,1.04f,1.1f,0.15f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(0,u,force,0xfffff3b2),-0.27f,1.53f,1.37f,0.54f,0.56f,0.14f);
@@ -996,6 +1167,11 @@ final class RigData {
         pose.translate(0f,4f,0.32f);
         pose.translate(0f,-4f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.02416f,3f,0.28f,2.04832f,1.79f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,4.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.92916f,3.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.92416f,4.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.77916f,3.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.76416f,4.38f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xffdd9054,-0.68f,3.1f,1.01f,1.36f,1.42f,0.21f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-0.52f,3.26f,1.22f,1.04f,1.1f,0.15f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(1,u,force,0xfffff3b2),-0.27f,3.53f,1.37f,0.54f,0.56f,0.14f);
@@ -1024,6 +1200,11 @@ final class RigData {
         pose.translate(0f,6f,0.32f);
         pose.translate(0f,-6f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.07f,5f,0.28f,2.14f,1.79f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,6.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.975f,5.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.97f,6.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.825f,5.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.81f,6.38f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xffdd9054,-0.68f,5.1f,1.01f,1.36f,1.42f,0.21f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-0.52f,5.26f,1.22f,1.04f,1.1f,0.15f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(2,u,force,0xfffff3b2),-0.27f,5.53f,1.37f,0.54f,0.56f,0.14f);
@@ -1052,6 +1233,11 @@ final class RigData {
         pose.translate(0f,8f,0.32f);
         pose.translate(0f,-8f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-1.02416f,7f,0.28f,2.04832f,1.79f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,8.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.92916f,7.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.92416f,8.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.77916f,7.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.76416f,8.38f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xffdd9054,-0.68f,7.1f,1.01f,1.36f,1.42f,0.21f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-0.52f,7.26f,1.22f,1.04f,1.1f,0.15f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(3,u,force,0xfffff3b2),-0.27f,7.53f,1.37f,0.54f,0.56f,0.14f);
@@ -1080,6 +1266,11 @@ final class RigData {
         pose.translate(0f,10f,0.32f);
         pose.translate(0f,-10f,-0.32f);
             Wear.box(sink,pose.last().pose(),0xff222632,-0.90416f,9f,0.28f,1.80832f,1.79f,0.73f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff404754,-0.54f,10.79f,0.34f,1.08f,0.21f,0.43f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,-0.80916f,9.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,-0.80416f,10.38f,1.013f,0.16f,0.28f,0.05f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff7a8798,0.65916f,9.15f,1.013f,0.15f,0.18f,0.06f);
+            if(detail)Wear.box(sink,pose.last().pose(),0xff10131c,0.64416f,10.38f,1.013f,0.16f,0.28f,0.05f);
             Wear.box(sink,pose.last().pose(),0xffdd9054,-0.68f,9.1f,1.01f,1.36f,1.42f,0.21f);
             Wear.box(sink,pose.last().pose(),0xff10131c,-0.52f,9.26f,1.22f,1.04f,1.1f,0.15f);
             Wear.box(sink,pose.last().pose(),Wear.lamp(4,u,force,0xfffff3b2),-0.27f,9.53f,1.37f,0.54f,0.56f,0.14f);

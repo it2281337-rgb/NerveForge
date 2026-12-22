@@ -2,6 +2,7 @@ const fs=require("fs"),dir="src/main/resources/assets/sandevistan/models/item/";
 for(let item of fs.readdirSync("blockbench").filter(x=>x.endsWith(".bbmodel"))){
  const name=item.split('.')[0];
  if(name==='network_node'||(process.argv[2]==='network'&&!Object.hasOwn(require('./network.cjs'),name)))continue;
+ if(process.argv[2]==='gear'&&!['implant','eyes','blades','wire','springs','runners'].includes(name))continue;
  const file=dir+name+'.json',m=JSON.parse(fs.readFileSync(file));
  const recipes=require('./implantRecipes.cjs');
  const edge=Object.hasOwn(recipes.edgerunner,name);
@@ -27,4 +28,4 @@ for(let item of fs.readdirSync("blockbench").filter(x=>x.endsWith(".bbmodel"))){
  }
  fs.writeFileSync(file,JSON.stringify(m,null,2));
 }
-if(process.argv[2]!=='network')fs.writeFileSync(dir+'dampers.json',JSON.stringify({parent:'sandevistan:item/springs'}));
+if(!['network','gear'].includes(process.argv[2]))fs.writeFileSync(dir+'dampers.json',JSON.stringify({parent:'sandevistan:item/springs'}));

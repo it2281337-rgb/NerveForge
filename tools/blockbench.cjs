@@ -40,6 +40,7 @@ async function run(){
    code=code.replace(/for\(const name of \[.*?\]\)/,'for(const name of '+JSON.stringify(names)+')')
      .replace(/ if\(name==='implant'\)[\s\S]*? await new Promise/,fs.readFileSync('tools/expansion.bb.js','utf8')+' await new Promise');
  }
+ if(process.argv[3]==='gear')code=code.replace(/for\(const name of \[.*?\]\)/,"for(const name of ['implant','eyes','blades','wire','springs','runners'])");
  if(process.argv[3]==='deck')code=code.replace(/for\(const name of \[.*?\]\)/,"for(const name of ['deck'])");
  ws.onopen=()=>ws.send(JSON.stringify({id:1,method:"Runtime.evaluate",params:{expression:code,returnByValue:true,awaitPromise:true}}));
  ws.onmessage=e=>{

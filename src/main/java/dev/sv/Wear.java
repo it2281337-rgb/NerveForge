@@ -28,6 +28,11 @@ final class Wear {
         float lit=Mth.clamp(power*1.8f-.18f*i,0,1);
         return net.minecraft.util.FastColor.ARGB32.lerp(lit*(.48f+.46f*pulse),idle,0xffffffff);
     }
+    static int indicator(int i,float extension,float force,int idle){
+        float lit=Mth.clamp(extension*5-i,0,1);
+        int hot=net.minecraft.util.FastColor.ARGB32.lerp(Mth.clamp(force,0,1),0xffff9936,0xfffff6ca);
+        return net.minecraft.util.FastColor.ARGB32.lerp(lit,idle,hot);
+    }
     private static int tint(int c,int brightness){
         return (c&0xff000000)|(((c&0xff00ff)*brightness>>>8)&0xff00ff)|(((c&0xff00)*brightness>>>8)&0xff00);
     }

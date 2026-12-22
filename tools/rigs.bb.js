@@ -30,14 +30,23 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
   for(const s of [-1,1])box('Rail',grade===1?7:2,s*.32-.14,.22,.02,.28,11.38,.38);
   box('Collar',1,-1.23,.08,.08,2.46,.65,.76);
   box('Pulse_0',light,-.74,.22,.84,1.48,.3,.12);
+  for(const s of [-1,1]){
+    box('Bus',0,s*.64-.09,.21,.03,.18,11.38,.22);
+    box('Link',3,s*.92-.16,.21,.84,.32,.31,.095);
+  }
   box('Ground',2,-.68,11.22,.04,1.36,.63,.61);
   for(let i=0;i<count;i++){
    const h=10/count,y=1+i*h,t=i*.076,w=.83+.24*Math.sin((i+.5)*Math.PI/count);
    group('Actuator_'+i,0,y+h/2,.32);
    keys('position',[0,0,0,0],[.09+t,0,0,0],[.38+t,0,.06,.37],[.61+t,0,0,.12],[1,0,0,.12]);
    box('Housing',1,-w,y,.28,2*w,h-.21,.73);
+   box('Link',2,-.54,y+h-.21,.34,1.08,.21,.43);
+   for(const side of [-1,1]){
+     box('Rivet',3,side*(w-.17)-.075,y+.15,1.013,.15,.18,.06);
+     box('Return',0,side*(w-.18)-.08,y+h-.62,1.013,.16,.28,.05);
+   }
    if(grade===0){
-    box('Porcelain',4,-w+.08,y+.11,1.01,2*w-.16,h-.45,.26);
+    box('Porcelain',4,-w+.28,y+.11,1.01,2*w-.56,h-.45,.26);
     box('Pulse_'+i,light,-.18,y+.19,1.27,.36,h-.62,.1);
    }else if(grade===1){
     box('Exchanger',7,-.64,y+.12,1.01,1.28,h-.46,.18);
@@ -79,6 +88,17 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
   }
  }else if(name==='gorilla'){
   group('Counterweight');
+  // The dorsal plate and thumb are visible to the wearer, even at rest.
+  box('Cuff',2,-1.86,5.63,-2.27,3.72,.79,.34);
+  box('Heat sink',0,-1.68,6.42,-2.35,3.36,.71,.3);
+  for(let i=0;i<5;i++)box('Vent',i===2?11:3,-1.41+i*.61,6.55,-2.44,.38,.38,.09);
+  box('Thumb',2,-2.58,8.05,-1.93,.44,1.86,1.77);
+  box('Thumb hinge',3,-2.7,8.32,-1.56,.12,.67,.67);
+  box('Lock',0,-2.76,8.46,-1.42,.06,.39,.39);
+  for(const s of [-1,1]){
+    box('Brace',3,s*1.66-.22,7.36,-2.33,.44,1.81,.32);
+    box('Oil',6,s*1.66-.13,7.68,-2.41,.26,.45,.08);
+  }
   box('Bracer',0,-2.14,6,-2.14,4.28,1.26,4.28);
   box('Braid',2,-2.19,7.26,-2.19,4.38,.29,4.38);
   box('Palm',1,-2.2,7.55,-2.2,4.4,2.52,4.4);
@@ -91,6 +111,9 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
   }
   group('Compressor',2.4,7.02,0);
   keys('position',[0,0,0,0],[.25,.25,0,0],[.73,.19,-.4,0],[1,.09,-.25,0]);
+  box('Slide',2,-1.23,7.35,-2.47,2.46,1.64,.34);
+  box('Window',0,-.96,7.54,-2.56,1.92,.88,.09);
+  for(let i=0;i<3;i++)box('Pulse_'+i,10,-.78+i*.56,7.72,-2.66,.42,.49,.10);
   box('Bridge',2,2.36,5.13,-.63,.69,3.36,1.26);
   box('Warning',10,3.05,5.32,-.37,.11,1.68,.74);
   for(let i=0;i<3;i++)box('Oil',0,3.05,7.16+i*.38,-.4,.09,.19,.8);
@@ -98,6 +121,10 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
     let z=-2.11+i*1.07;
     group('Hammer_'+i,2,9,z+.5);
     keys('position',[0,0,0,0],[.15+i*.06,0,0,0],[.56+i*.06,0,-.8,0],[1,0,-.6,0]);
+    const x=-1.98+i;
+    box('Knuckle',2,x,8.98,-2.44,.92,1.43,.36);
+    box('Titanium',3,x+.06,9.37,-2.57,.8,.82,.13);
+    box('Stud',4,x+.19,9.81,-2.64,.54,.24,.07);
     box('Barrel',2,2.21,8.17,z,.55,2.01,.99);
     box('Pawl',0,2.76,8.41,z+.14,.12,1.55,.71);
     box('Pulse_'+i,11,2.88,8.67,z+.32,.1,.76,.35);
@@ -141,6 +168,12 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
       box('Trim',3,-2.18,7.96,dir*2.14-.067,4.36,.16,.134);
       box('Trim',3,dir*2.14-.067,7.96,-2.075,.134,.16,4.15);
     }
+    for(let i=0;i<4;i++){
+      box('Winding',i===2?11:7,.84+i*.29,6.93,-2.3,.16,.86,.14);
+    }
+    box('Shield',2,-1.68,6.21,-2.31,2.29,.19,.3);
+    box('Shield',2,-1.68,8.32,-2.31,2.29,.17,.3);
+    box('Lead',7,-2.31,7.07,-1.06,.15,.62,2.32);
     box('Clasp',2,1.96,6.73,-.84,.32,1.52,1.68);
     box('Pin',7,2.28,7.14,-.43,.09,.67,.86);
     box('Housing',1,-1.83,6.4,-2.4,2.58,1.92,.34);
@@ -189,9 +222,17 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
     group('Scythe',3.87,3.5,-.6,lever);
     keys('rotation',[0,0,0,0],[.13,0,0,0],[.58,82,0,0],[.81,54,0,0],[1,64,0,0]);
     keys('scale',[0,1,.02,1],[.3,1,.03,1],[.6,1,.55,1],[.9,1,1.025,1],[1,1,1,1]);
+    box('Reinforcement',1,3.4,2.71,-1.29,.94,1.46,1.22);
+    for(const s of [-1,1]){
+      const x=3.87+s*.55;
+      box('Bushing',3,x-.08,3.05,-1.13,.16,.91,.93);
+      box('Rivet',0,x-.11,3.27,-.91,.22,.46,.46);
+    }
     box('Spur',3,3.48,2.18,-2.14,.8,2.25,.84);
     box('Heel',2,3.51,3.5,-2.02,.74,4.52,1.62);
     box('Groove',0,3.46,4.32,-1.49,.84,3.64,.35);
+    box('Channel',1,3.45,5.27,-1.93,.86,2.44,.31);
+    box('Oil',6,3.43,5.67,-1.87,.9,.61,.18);
     box('Tang',3,3.55,8,-2.11,.66,4.05,1.23);
     box('Fuller',1,3.66,12,-2.31,.45,3.31,.85);
     box('Spine',3,3.74,15.25,-2.54,.29,1.52,.46);
@@ -201,6 +242,11 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
       box('Honed',4,3.875-thin/2,y,z,thin,end-y,y>=18?.21:y>=16?.4:.56);
       box('Edge',5,3.875-thin*.29,y,z-.19,thin*.58,end-y,.2);
     }
+    for(let i=0;i<3;i++){
+      box('Etch',2,3.51,8.46+i*.84,-1.92,.74,.45,.72);
+      box('Notch',4,3.48,8.51+i*.84,-1.77,.8,.13,.43);
+    }
+    box('Tip',5,3.82,19.1,-3.19,.11,.73,.19);
     for(let i=0;i<3;i++)box('Pin',4,3.41,4.31+i*1.17,-1.06,.95,.32,.32);
   }
  }else{
@@ -209,6 +255,11 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
   box('Socket',0,1.95,4.51,-1.37,.62,5.12,2.74);
   box('Cap',2,2.57,4.42,-1.28,.64,1.87,2.56);
   box('Circlip',3,3.21,4.7,-.64,.19,1.29,1.28);
+  box('Rail',0,1.04,6.05,-2.31,.61,3.95,.36);
+  box('Rail face',3,1.19,6.48,-2.42,.31,2.96,.11);
+  for(let i=0;i<3;i++)box('Lock',i===0?(spring?9:11):2,.86,6.65+i*.62,-2.55,.97,.24,.13);
+  box('Foot',1,.21,9.75,-2.51,2.03,.82,.52);
+  box('Heel lock',3,.63,9.94,-2.59,1.17,.39,.08);
   box('Bearing',1,3.4,4.95,-.39,.13,.79,.78);
   box('Knee',1,.26,4.58,-2.74,2.19,1.59,1.04);
   box('Shell',4,.51,4.87,-2.94,1.72,.98,.21);
@@ -221,6 +272,7 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
   box('Bridge',spring?4:3,2.56,8.88,-1.36,.74,1.56,2.72);
   box('Light',spring?9:11,3.3,9.17,-.97,.18,.43,1.94);
   if(spring){
+    for(let i=0;i<3;i++)box('Bellows',2,2.65,7.57+i*.39,-.44,.52,.24,.88);
     for(let i=0;i<4;i++)box('Pulse_'+i,14,2.65,6.52+.55*i,-.3,.27,.25,.6);
     group('Heel',2.55,9.06,1.37);
     keys('rotation',[0,-12,0,0],[1,-48,0,0]);
@@ -228,7 +280,7 @@ for(const name of ['spine','mantis','filament','tendons','sprint','gorilla','dyn
     box('Tread',6,2.1,10.87,2.42,.84,.39,.18);
   }else for(let i=0;i<3;i++){
     group('Fin_'+i,2.54,5.22+i*1.34,1.33);
-    keys('rotation',[0,6,0,0],[1,32,0,0]);
+    keys('rotation',[0,6,0,0],[.52,16+i*2,0,0],[1,36-i*4,0,0]);
     box('Vane',i===1?6:4,2.4,5.22+i*1.34,1.31,.66,.49,2.18-i*.28);
     box('Edge',7,2.41,5.25+i*1.34,3.49-i*.28,.61,.41,.19);
   }

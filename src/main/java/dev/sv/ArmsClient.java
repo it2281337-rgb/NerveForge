@@ -44,8 +44,11 @@ public final class ArmsClient {
             float v=Mth.clamp(u<apex?u/apex:(1-u)/(1-apex),0,1);
             return v*v*(3-2*v);
         }
-        float cut(float t){return pulse(phase(t),kind==1?.34f:.40f);}
-        float wind(float t){return pulse(phase(t)*4,.46f);}
+        float cut(float t){
+            float delay=kind==1?.095f:kind==3?.155f:.08f;
+            return pulse((phase(t)-delay)/(1-delay),kind==1?.28f:.34f);
+        }
+        float wind(float t){return pulse(phase(t)*(kind==3?3.1f:4f),.49f);}
         float dash(float t){return kind==1?pulse((clock-burst+t)/7,.32f):0;}
         boolean lead(boolean main){return (previousSwing%2!=0)==main;}
     }
@@ -116,14 +119,14 @@ public final class ArmsClient {
             float strike=cut*(lead?1:wire?.51f:.09f);
             float draw=wind*(lead?1:.22f)+a.power()*(lead?.1f:.94f);
             float release=Animation.pulse((a.phase(t)-.36f)/.64f,.39f)*(lead?1:.22f);
-            float raise=(wire?.79f:.48f)+.035f*Mth.sin(age*.16f+side)+strike*(wire?.88f:1.04f)
+            float raise=(wire?.87f:a.kind==3?.95f:.53f)+.035f*Mth.sin(age*.16f+side)+strike*(wire?.88f:1.04f)
                         +.36f*draw-.26f*release+dash*.84f;
-            float sweep=(wire?.26f:.13f)-draw*.59f+strike*.44f+.28f*release;
+            float sweep=(wire?.26f:.13f)-draw*.54f+strike*(wire?.73f:a.kind==3?.25f:.63f)+.30f*release;
             // Keep a fraction of vanilla locomotion. Handedness mirrors the strike.
             float blend=s*(.76f+.24f*cut);
             arm.xRot=Mth.lerp(blend,arm.xRot,-raise+model.head.xRot*.43f);
             arm.yRot=Mth.lerp(blend,arm.yRot,-side*sweep);
-            arm.zRot=Mth.lerp(blend,arm.zRot,side*(.14f+draw*.38f+.21f*dash-.24f*strike));
+            arm.zRot=Mth.lerp(blend,arm.zRot,side*(.14f+draw*.38f+.21f*dash-.24f*strike+.18f*release+.16f*Mth.sin(s*Mth.PI)));
             (side>0?model.rightSleeve:model.leftSleeve).copyFrom(arm);
         }
     }
@@ -237,7 +240,7 @@ public final class ArmsClient {
         if(remaining<=0 || (left>0 && blades) || EyeClient.active)return;
         String hint=hint(a.kind).getString();
         int w=Math.min(g.guiWidth()-14,mc.font.width(hint)+28);
-        int x=(g.guiWidth()-w)/2,y=g.guiHeight()-64;
+        int x=(g.guiWidth()-w)/2,y=berserkRemaining()>0?30:10;
         Hud.panel(g,x,y,w,16,coral,false);
         for(int i=0;i<6;i++){
             int u=x+6+i,v=y+10-i;
