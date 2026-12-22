@@ -839,6 +839,7 @@ public class OpticsCheck {
                 case 1910 -> {
                     check(ArmsClient.deployed(3),"gorilla render");
                     check(ArmsClient.berserkRemaining()>0,"berserk HUD with heart cooldown");
+                    check(PhysiologyClient.hintTop(mc.level.getGameTime())>=46,"hand hint clears berserk and heart");
                     grab(mc,"gorilla");
                     mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                 }

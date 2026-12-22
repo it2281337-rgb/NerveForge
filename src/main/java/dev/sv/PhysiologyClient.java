@@ -54,6 +54,13 @@ public final class PhysiologyClient {
         if(pushed){e.getPoseStack().popPose();pushed=false;}
     }
 
+    static int hintTop(long gameTime){
+        long elapsed=Math.max(0,gameTime-received);
+        boolean chips=status!=null && (status.blood()>elapsed || status.skin()>elapsed || status.nerves()>elapsed);
+        boolean rage=ArmsClient.berserkRemaining()>0;
+        return chips?(rage?46:22):(rage?30:10);
+    }
+
     @SubscribeEvent public static void hud(RenderGuiEvent.Post event){
         var mc=Minecraft.getInstance();
         if(status==null || mc.level==null || mc.player==null || !mc.player.isAlive() ||

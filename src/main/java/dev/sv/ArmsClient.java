@@ -240,7 +240,7 @@ public final class ArmsClient {
         if(remaining<=0 || (left>0 && blades) || EyeClient.active)return;
         String hint=hint(a.kind).getString();
         int w=Math.min(g.guiWidth()-14,mc.font.width(hint)+28);
-        int x=(g.guiWidth()-w)/2,y=berserkRemaining()>0?30:10;
+        int x=(g.guiWidth()-w)/2,y=PhysiologyClient.hintTop(mc.player.level().getGameTime());
         Hud.panel(g,x,y,w,16,coral,false);
         for(int i=0;i<6;i++){
             int u=x+6+i,v=y+10-i;
