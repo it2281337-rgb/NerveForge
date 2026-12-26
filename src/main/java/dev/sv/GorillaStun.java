@@ -10,8 +10,13 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 @EventBusSubscriber(modid="sandevistan")
 public final class GorillaStun {
     private static final java.util.Map<LivingEntity,Long> end=new java.util.WeakHashMap<>();
-    static void apply(LivingEntity e,int ticks){
-        end.put(e,e.level().getGameTime()+ticks);
+    static boolean apply(LivingEntity e,int ticks){
+        if(!(e instanceof net.minecraft.world.entity.monster.Enemy) || !e.isAlive())return false;
+        long now=e.level().getGameTime();
+        if(e.getPersistentData().getLong("nf_control_ready")>now)return false;
+        e.getPersistentData().putLong("nf_control_ready",now+ticks+CombatConfig.immune.get());
+        end.put(e,now+ticks);
+        return true;
     }
     @SubscribeEvent public static void tick(EntityTickEvent.Pre event){
         if(!(event.getEntity() instanceof LivingEntity e) || !(e.level() instanceof ServerLevel world) || end.isEmpty())return;

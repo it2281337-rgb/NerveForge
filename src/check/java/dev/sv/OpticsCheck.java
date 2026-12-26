@@ -184,6 +184,12 @@ public class OpticsCheck {
             // Wait for the initial teleport, XP award and terrain before timing GUI input.
             if(t==6 && (mc.player.totalExperience!=1987 || mc.screen!=null ||
                 mc.level.getBlockState(pos).getBlock()!=Clinic.COUCH.get()))return;
+            if(t==6 && Boolean.getBoolean("sv.arms36")){
+                if(mc.player.tickCount<80)return;
+                server.submit(()->CombatCheck.techniques(server.getPlayerList().getPlayer(id))).join();
+                System.out.println("SV TECHNIQUES PASS");
+                mc.stop();return;
+            }
             if(t>=6 && Boolean.getBoolean("sv.corp")){
                 if(t==6){t=10;server.submit(()->CorpCheck.start(server.getPlayerList().getPlayer(id))).join();mc.options.hideGui=true;}
                 if(++t==47)grab(mc,"hub");

@@ -3,6 +3,8 @@ package dev.sv;
 import net.neoforged.neoforge.common.ModConfigSpec.*;
 
 final class CombatConfig {
+    static IntValue windup,comboWindow,bind,immune,miss;
+    static DoubleValue heavy,plunge,finisher,fullStress,bonusScale;
     static IntValue duration,rest,charge,slamDelay,stun;
     static DoubleValue melee,arms,projectile,absorb,knockback,base,extra,slam,radius,wood;
     static boolean configure(Builder b){
@@ -23,6 +25,17 @@ final class CombatConfig {
         radius=b.defineInRange("slamRadius",3.,1,6);
         wood=b.defineInRange("logSpeed",4.,1,10);
         stun=b.defineInRange("stunTicks",12,1,40);
+        fullStress=b.defineInRange("fullPunchStress",8.,0,50);
+        bonusScale=b.defineInRange("punchSkillScale",.5,0.,1.);
+        miss=b.defineInRange("missRecoveryTicks",22,10,80);
+        b.pop().push("armTechniques");
+        windup=b.defineInRange("windupTicks",12,5,50);
+        comboWindow=b.defineInRange("chainTicks",32,16,80);
+        bind=b.defineInRange("wireHoldTicks",10,2,20);
+        immune=b.defineInRange("controlImmunityTicks",40,20,200);
+        heavy=b.defineInRange("bladeHeavyMultiplier",1.65,1,3);
+        plunge=b.defineInRange("bladeDropMultiplier",1.4,1,3);
+        finisher=b.defineInRange("bladeThirdMultiplier",1.35,1,3);
         b.pop();
         return true;
     }

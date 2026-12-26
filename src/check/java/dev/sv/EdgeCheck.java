@@ -65,7 +65,9 @@ final class EdgeCheck {
             }
             test(Chrome.load(p)==135 && Chrome.capacity(p)==94,"fully trained maximum build");
             d.remove("nf36_safety");
+            d.putInt(Neural.CRISIS,20);d.putInt(Neural.FAULT,30);d.putString("fault_slot","spine");
             Neural.welcome(p);
+            test(!d.contains(Neural.CRISIS) && !Neural.offline(p,BodySlot.SPINE),"legacy episode ends on migration");
             int grace=d.getInt("nf36_safety");
             Neural.tick(p,cycle,10);
             Neural.welcome(p);

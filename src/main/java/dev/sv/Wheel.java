@@ -44,13 +44,14 @@ public final class Wheel {
             return switch(id){
                 case "mark" -> EyeClient.active;
                 case "night" -> EyeClient.active && EyeClient.stats().night();
+                case "relay" -> Client.profile.deck() && Skill.RELAY.owned(Client.profile.mask()) && !programs().isEmpty();
                 case "dash" -> kind()!=2 && ArmsClient.deployed(kind());
                 default -> true;
             };
         }
         Component name(){
             return switch(id){
-                case "mark","night" -> tr(id);
+                case "mark","night","relay" -> tr(id);
                 case "dash" -> tr(kind()==3?"slam":"dash");
                 default -> slot.item(kind()).getDescription();
             };
@@ -101,6 +102,7 @@ public final class Wheel {
         new Action("mark",0,EYES,0,EyeClient::tag),
         new Action("night",0,EYES,0,EyeClient::nightVision),
         new Action("arms",1,ARMS,0,()->ArmsClient.activate(false)),
+        new Action("relay",1,ARMS,2,Wheel::nextProgram),
         new Action("dash",1,ARMS,0,()->ArmsClient.activate(true)),
         new Action("spine",2,SPINE,0,Wheel::os),
         new Action("rage",2,BERSERK,0,Wheel::os),
@@ -193,6 +195,22 @@ public final class Wheel {
         g.renderItem(a.slot.item(a.kind()).getDefaultInstance(),5,y+2);
         g.drawString(f,key,23,y+6,a.reason()==null?0xff4cefc8:0xffff685d,false);
     }
+    private static List<Integer> programs(){
+        var available=new ArrayList<Integer>();
+        var profile=Client.profile;
+        var inv=profile.inventory();
+        int count=Rig.of(profile.kind(DECK)).slots;
+        for(int i=0;i<=count;i++){
+            int code=inv.getOrDefault(Rig.key(i==count?Rig.WIRE:i),-1);
+            if(code>=0 && code<Deck.ALL.length && !Deck.ALL[code].block() && !available.contains(code))available.add(code);
+        }
+        return available;
+    }
+    private static void route(int code){PacketDistributor.sendToServer(new Arms.Input(Arms.ROUTE+code));}
+    private static void nextProgram(){
+        var options=programs();
+        if(!options.isEmpty())route(options.get((options.indexOf(Client.profile.inventory().getOrDefault(Rig.ROUTE,-1))+1)%options.size()));
+    }
     static int sector(double x,double y,int count){
         if(x*x+y*y<324)return -1;
         return Math.floorMod((int)Math.round(Math.atan2(x,-y)*count/(Math.PI*2)),count);
@@ -201,7 +219,15 @@ public final class Wheel {
         final int group;
         final List<Action> list;
         final Object owner=mc().player;
-        int hover=-1;
+        int hover=-1,program=-1;
+        private boolean relay(){return group==1 && hover>=0 && list.get(hover).id.equals("relay");}
+        @Override public boolean mouseScrolled(double x,double y,double dx,double dy){
+            if(!relay() || !valid() || dy==0)return false;
+            var options=programs();
+            program=options.get(Math.floorMod(options.indexOf(program)+(dy>0?-1:1),options.size()));
+            Client.play("select");
+            return true;
+        }
         Ring(int group,List<Action> list){super(tr("title"));this.group=group;this.list=list;}
         @Override public boolean isPauseScreen(){return false;}
         boolean valid(){
@@ -212,6 +238,9 @@ public final class Wheel {
             Action a=hover<0 || !valid()?null:list.get(hover);
             onClose();
             if(a==null)return;
+            if(group==1 && a.id.equals("relay") && program>=0 && a.reason()==null){
+                route(program);return;
+            }
             if(group>=3){save(group,a);Client.play("select");}
             else run(a.id);
         }
@@ -242,6 +271,15 @@ public final class Wheel {
                 Hud.panel(g,u-13,v-13,26,26,c,i==hover);
                 g.renderItem(a.slot.item(a.kind()).getDefaultInstance(),u-8,v-8);
                 if(group==0)g.drawCenteredString(font,a.name(),u,v+15,c);
+            }
+            if(relay() && list.get(hover).reason()==null){
+                var options=programs();
+                if(!options.contains(program))program=Client.profile.inventory().getOrDefault(Rig.ROUTE,-1);
+                if(!options.contains(program))program=options.getFirst();
+                g.drawCenteredString(font,Component.translatable("deck.name"+program),x,y-10,0xffffffff);
+                g.drawCenteredString(font,"RAM "+Deck.ALL[program].cost,x,y+3,0xff65ffff);
+                g.drawCenteredString(font,tr("route"),x,height-13,0xffd5eeee);
+                return;
             }
             g.drawCenteredString(font,hover<0?title:list.get(hover).name(),x,y-10,0xffffffff);
             g.drawCenteredString(font,hover<0?tr("cancel"):list.get(hover).state(),x,y+3,0xff65ffff);

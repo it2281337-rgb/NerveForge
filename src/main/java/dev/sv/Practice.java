@@ -135,7 +135,7 @@ final class Practice {
             if(Neural.offline(p,s))fault=s.ordinal();
         }
         PacketDistributor.sendToPlayer(p,new Panel(revision,mode,Settings.serviceFee.get(),result,load,cap,
-            (int)Math.round(Neural.stress(p)),Neural.stage(load/(double)cap,Neural.stress(p)),d.getInt(TIMER),
+            (int)Math.round(Neural.stress(p)),Neural.severity(p,load,cap),d.getInt(TIMER),
             fault,d.getInt(Neural.FAULT),refund(p),doc==null?0:doc.getVillagerData().getLevel(),doc==null?-1:doc.getId(),
             d.getInt(Contracts.COUNT),d.getInt(Contracts.ACTIVE),d.getBoolean(Contracts.READY),Settings.bounty.get(),
             Math.max(0,d.getInt(Neural.EPISODES)),Neural.residue(p),Neural.stacks(p),

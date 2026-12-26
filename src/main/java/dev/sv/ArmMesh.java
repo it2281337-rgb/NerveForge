@@ -80,6 +80,7 @@ final class ArmMesh {
             float swing=cut*(wire?(lead?.64f:.25f):(lead?1:.11f));
             float draw=a.wind(t)*(lead?1:.23f),dash=a.dash(t);
             float settle=ArmsClient.Animation.pulse((a.phase(t)-.38f)/.62f,.35f)*(lead?1:.21f);
+            if(a.kind!=3)draw+=a.power()*(lead?.72f:.34f);
             if(a.kind==3){draw+=a.power()*(lead?.1f:.9f);swing*=1.35f;}
             float age=clock+t;
             float breath=.007f*Mth.sin(age*.19f+side*.4f)*s;

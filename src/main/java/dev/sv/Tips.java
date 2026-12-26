@@ -134,6 +134,7 @@ public final class Tips {
                     }
                 }
                 line(out,GOLD,tr("toggle",key(Client.toggle)));
+                line(out,DIM,tr("heatDebt"));
                 line(out,CORAL,tr("mutex"));
             }
             case "eyes" -> {
@@ -148,6 +149,7 @@ public final class Tips {
             case "deck" -> {
                 line(out,TEXT,I18n.get(name+".desc"));
                 line(out,GOLD,I18n.get("net.open",key(Client.toggle)));
+                line(out,DIM,tr("deckTimer"));
                 line(out,CORAL,tr("mutex"));
             }
             case "wire","blades" -> {

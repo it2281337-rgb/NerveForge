@@ -33,6 +33,7 @@ final class Cycle {
         if (recovery == 0) phase = 0;
         recovery = 0;
         used = extended = 0;
+        if(heat==0)total=0;
         initialHeat = heat;
         running = true;
         return true;
@@ -49,12 +50,14 @@ final class Cycle {
         running=false;
         shock=lock=recovery=used=fade=0;
         phase=initialHeat=0;
+        total=0;
         heat=amount;
         updateCooling(stats);
     }
 
     private void updateCooling(Stats stats) {
-        total = stats.cooldown();
+        // A hot restart on a faster implant cannot erase the previous cooling cost.
+        total = Math.max(total,stats.cooldown());
         left = Math.max(0, (int) Math.ceil(heat * total / 100 - 1e-8));
     }
 

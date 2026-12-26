@@ -146,7 +146,7 @@ public final class ArmsClient {
         if(a!=null && (!mc.player.isAlive() || Client.profile==null || Client.profile.jam()>0
             || a.kind!=Client.profile.arms() || !mc.player.getMainHandItem().isEmpty()))a.deployed=false;
         if(charging){
-            boolean cancel=mc.screen!=null || a==null || !a.deployed || a.kind!=3 || !mc.isWindowActive() || mc.player.isUsingItem();
+            boolean cancel=mc.screen!=null || a==null || !a.deployed || !mc.isWindowActive() || mc.player.isUsingItem();
             if(cancel || !mc.options.keyAttack.isDown()){
                 send(cancel?Arms.CANCEL:Arms.HIT);
                 charging=false;
@@ -169,6 +169,12 @@ public final class ArmsClient {
             return;
         }
         if(!event.isAttack())return;
+        if(a.kind!=3 && (charging || Minecraft.getInstance().player.isShiftKeyDown())){
+            event.setSwingHand(false);
+            event.setCanceled(true);
+            if(!charging){send(Arms.CHARGE);charging=true;}
+            return;
+        }
         if(a.kind==3){
             var hit=Minecraft.getInstance().hitResult;
             if(!charging && hit!=null && hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK)return;
@@ -230,7 +236,7 @@ public final class ArmsClient {
             }
         }
         int remaining=hintUntil-clock;
-        if(a.kind==3 && a.holding){
+        if(a.holding){
             int x=g.guiWidth()/2-35,y=g.guiHeight()/2+22;
             Hud.panel(g,x,y,70,17,coral,false);
             Hud.text(g,mc.font,Component.translatable("sv.arms.power").getString(),x+4,y+2,61,accent,false);

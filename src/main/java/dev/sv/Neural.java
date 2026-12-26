@@ -31,6 +31,10 @@ final class Neural {
         double v=Sv.data(p).getDouble(STRESS);
         return Double.isFinite(v)?Math.clamp(v,0,100):0;
     }
+    static int severity(ServerPlayer p,int load,int capacity){
+        return Sv.data(p).getInt(GRACE)>0?0:stage(load/(double)capacity,stress(p));
+    }
+
     static int stage(double ratio,double stress){
         double strain=stress*Math.min(1.25,ratio);
         return strain>=95 && stress>=80?3:strain>=70?2:strain>=45?1:0;
@@ -91,7 +95,16 @@ final class Neural {
     private static final String GRACE="nf36_safety";
     static void welcome(ServerPlayer p){
         var d=Sv.data(p);
-        if(!d.contains(GRACE))d.putInt(GRACE,Chrome.load(p)>Chrome.capacity(p)?Settings.migrationTicks.get():0);
+        if(!d.contains(GRACE)){
+            int grace=Chrome.load(p)>Chrome.capacity(p)?Settings.migrationTicks.get():0;
+            d.putInt(GRACE,grace);
+            if(grace>0){
+                // Old saves can arrive mid-episode. End that episode before the protected interval.
+                d.remove(CRISIS);
+                d.remove(FAULT);
+                d.remove("fault_slot");
+            }
+        }
         if(d.getInt(GRACE)>0)p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("edge.legacy",
             Chrome.load(p),Chrome.capacity(p),(d.getInt(GRACE)+19)/20).withColor(0xffbf55));
     }
@@ -170,7 +183,7 @@ final class Neural {
         out.put("load",load);out.put("capacity",capacity);out.put("limit",Chrome.limit(p));
         out.put("stress",(int)Math.round(stress(p)));
         if(stacks(p)>0)out.put("residue",stacks(p));
-        out.put("severity",stage(load/(double)capacity,stress(p)));
+        out.put("severity",severity(p,load,capacity));
         if(d.getInt(FAULT)>0)out.put("offline."+d.getString("fault_slot"),1);
         if(d.getInt(BURST)>0)out.put("burst",1);
     }

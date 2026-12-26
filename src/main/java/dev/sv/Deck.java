@@ -89,7 +89,14 @@ public final class Deck {
         for(int i:pending)cost+=ALL[i].cost;
         return cost;
     }
+    private int previousProgram=-1;
+    private void finishWire(){
+        if(previousProgram>=0)selected=previousProgram;
+        previousProgram=-1;
+        wire=false;
+    }
     void cancel(){
+        finishWire();
         pending.clear();
         left=0;
         target=null;
@@ -202,12 +209,14 @@ public final class Deck {
         int now=p.getServer().getTickCount();
         if(now-lastStart<3)return;
         lastStart=now;
-        if(via!=null && Rig.program(p,Rig.WIRE)>=0)selected=Rig.program(p,Rig.WIRE);
-        else if(!Rig.powered(p,selected)){reason=10;return;}
-        Program program=ALL[selected];
-        if(timers[selected]>0){reason=2;return;}
+        int route=via==null?-1:Rig.route(p);
+        int code=route>=0?route:selected;
+        if(route<0 && !Rig.powered(p,code)){reason=10;return;}
+        Program program=ALL[code];
+        if(timers[code]>0){reason=2;return;}
         if(units<program.cost*Tuning.UNITS_PER_RAM){reason=3;return;}
         wire=via!=null;
+        if(wire){previousProgram=selected;selected=code;}
         target=via;block=null;pos=null;
         if(!wire && program.block()){
             var scan=Scan.trace(p,range(p,program));
@@ -224,6 +233,7 @@ public final class Deck {
         if(!valid(p,program)){
             target=null;
             if(!wire)reason=4;
+            finishWire();
             return;
         }
         begin(p);
@@ -232,6 +242,8 @@ public final class Deck {
     private boolean valid(ServerPlayer p,Program program){
         ServerLevel level=p.serverLevel();
         int range=range(p,program);
+        if(wire && (BodySlot.ARMS.kind(p)!=2 || Neural.offline(p,BodySlot.ARMS)
+            || !Skill.RELAY.owned(Progress.mask(p)) || !Rig.routable(p,selected)))return false;
         if(program.block()){
             if(wire || pos==null || !level.hasChunkAt(pos) || !pos.closerToCenterThan(p.getEyePosition(),range+.5)
                 || !p.getAbilities().mayBuild || !p.mayInteract(level,pos) || !level.mayInteract(p,pos)
@@ -297,7 +309,7 @@ public final class Deck {
                     }
                 }else {pending.clear();reason=4;}
             }
-            if(left==0)target=null;
+            if(left==0){target=null;finishWire();}
         }else if(units<max && !Sv.jammed(p)){
             fraction+=Tuning.regen(mask)*Rig.of(p).regen*(Corporations.fitted(p,BodySlot.DECK,0)?1.2:1);
             units=Math.min(units+fraction/100,max);

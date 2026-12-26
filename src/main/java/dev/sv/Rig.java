@@ -25,6 +25,16 @@ enum Rig {
         return base+(this==NETWATCH && pr.block()?10:0);
     }
     static final int WIRE=10, BASE=10000;
+    static final String ROUTE="wire_route";
+    static boolean routable(ServerPlayer p,int code){
+        return code>=0 && code<Deck.ALL.length && !Deck.ALL[code].block()
+            && (program(p,WIRE)==code || powered(p,code));
+    }
+    static int route(ServerPlayer p){
+        var d=Sv.data(p);
+        if(d.contains(ROUTE) && routable(p,d.getInt(ROUTE)))return d.getInt(ROUTE);
+        return program(p,WIRE);
+    }
     static String key(int slot){return "socket"+slot;}
     static CompoundTag rack(ServerPlayer p){
         var data=Sv.data(p);
@@ -49,6 +59,7 @@ enum Rig {
     static void snapshot(ServerPlayer p,Map<String,Integer> out,boolean viewing){
         if(!BodySlot.DECK.occupied(p))return;
         for(int i=0;i<=WIRE;i++)out.put(key(i),program(p,i));
+        out.put(ROUTE,route(p));
         if(viewing)for(var pr:Deck.ALL)if(p.getInventory().countItem(Sv.CHIPS.get(pr.ordinal()).get())>0)out.put(pr.chip,1);
     }
     // 0..16 install, 17 remove, 18..28 exchange two sockets

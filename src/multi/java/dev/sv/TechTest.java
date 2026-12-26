@@ -181,7 +181,9 @@ final class TechTest {
             }
             case 220 -> {
                 expect(a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)>.13,"enhanced speed");
-                deck.select(a,Deck.Program.RESET.ordinal());
+                deck.select(a,Deck.Program.BLIND.ordinal());
+                u.arms.handle(a,Arms.ROUTE+Deck.Program.RESET.ordinal());
+                expect(Rig.route(a)==Deck.Program.RESET.ordinal(),"route to hostile program");
                 u.arms.handle(a,Arms.TOGGLE);
             }
             case 236 -> {
@@ -196,6 +198,8 @@ final class TechTest {
                 expect(has("techProfile")&&has("techJam")&&has("techWire"),"two client profiles and jam");
                 b.teleportTo(level,3.5,80,8.5,180,0);
                 one=target(a,.5);two=target(a,1.8);
+                u.arms.handle(a,Arms.ROUTE+Deck.Program.BLIND.ordinal());
+                expect(Rig.route(a)==Deck.Program.BLIND.ordinal(),"route changed for mobs");
                 deck.select(a,Deck.Program.BLIND.ordinal());
             }
             case 270 -> {
@@ -306,7 +310,7 @@ final class TechTest {
                 expect(Progress.points(a)==budget,"missing adaptation prerequisites");
                 for(var skill:Skill.values())if(skill.slot()==BodySlot.EDGE)act(a,skill.ordinal());
                 act(a,Skill.SYMBIOSIS.ordinal());
-                expect(Chrome.capacity(a)==120 && Progress.points(a)==budget-30,"clinic adaptation and duplicate protection");
+                expect(Chrome.breakdown(a).training()==72 && Chrome.capacity(a)==88 && Progress.points(a)==budget-30,"clinic adaptation and duplicate protection");
                 act(a,Skill.AIR_DASH.ordinal());
                 expect(Skill.AIR_DASH.owned(Progress.mask(a)),"dash learned at clinic");
                 expect(!u.legs.move(a,Legs.DASH_BASE+8),"bad direction rejected");

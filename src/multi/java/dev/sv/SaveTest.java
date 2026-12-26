@@ -180,14 +180,15 @@ final class SaveTest {
         System.out.println("SV SAVE SETUP PASS");
     }
 
-    static void verify(ServerPlayer p) {
+    static void verify(ServerPlayer p) {verify(p,57.5);}
+    static void verify(ServerPlayer p,double minimumStress) {
         check(Progress.level(p) == 10 && Math.abs(Progress.xp(p) - 8.7) < 1e-6, "persisted XP");
         var expected=new java.util.HashSet<>(Skill.legacy(12303));
         expected.addAll(java.util.Set.of("footwork","perimeter","fasttrack"));
         check(Progress.points(p)==0 && Progress.mask(p).equals(expected),"persisted points and skills beyond 64 bits");
         check(BodySlot.BLOOD.kind(p)==2 && BodySlot.NERVES.kind(p)==2 && BodySlot.ARMS.kind(p)==3,"3.1 variants");
         check(BodySlot.BLOOD.count(p,2)==0 && BodySlot.NERVES.count(p,2)==0 && BodySlot.ARMS.count(p,3)==0,"3.1 no duplicate");
-        check(Chrome.load(p)==76 && Chrome.capacity(p)==37 && Neural.stress(p)>=57.5 &&
+        check(Chrome.load(p)==76 && Chrome.capacity(p)==37 && Neural.stress(p)>=minimumStress &&
               Sv.data(p).getInt(Neural.REST)>0,"Edgerunner load, stress and cooldown persisted");
         check(Practice.tuning(installed(p)).getInt(Practice.MOD)==3 && Practice.tuning(installed(p)).getInt(Practice.QUALITY)==2 &&
             Sv.data(p).getInt(Practice.TIMER)>0 && Sv.data(p).getBoolean("first_clinic"),"Ripperdoc tuning, reward and therapy persisted");

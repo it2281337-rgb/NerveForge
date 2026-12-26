@@ -26,6 +26,14 @@ public class PairProbe {
             throw new AssertionError("independent spine slot");
     }
     static ServerPlayer original;
+    private static double loginStress=-1;
+    @SubscribeEvent public static void login(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event){
+        if("reload".equals(System.getProperty("pair.mode")) && event.getEntity() instanceof ServerPlayer p &&
+            p.getGameProfile().getName().equals("PulseA")){
+            loginStress=Neural.stress(p);
+            System.out.println("SV LOGIN STRESS "+loginStress);
+        }
+    }
     static final BlockPos WALL = new BlockPos(0,81,4);
     static void optical(ServerPlayer a,ServerPlayer b){
         if(tick>400)throw new AssertionError("Optical test timeout, acquired="+has("acquired")+", occluded="+has("occluded"));
@@ -66,6 +74,10 @@ public class PairProbe {
             a.teleportTo(level,0.5,80,0.5,0,0);
             original=a;
             SaveTest.setup(a);
+            int[] timers=new int[Deck.ALL.length];
+            timers[Deck.Program.RESET.ordinal()]=320;
+            Sv.data(a).putIntArray("deck_timers",timers);
+            Sv.data(a).putBoolean("test_paused_reset",true);
             Sv.data(a).putInt(Neural.EPISODES,7);
             Sv.data(a).putInt(Neural.RESIDUE,Settings.episodeRecovery.get());
             Sv.data(a).putBoolean("test_history_36",true);
@@ -79,15 +91,33 @@ public class PairProbe {
         }
         if(tick==85){
             if(mode.equals("save") && (a==original || !a.isAlive()))throw new AssertionError("respawn missing");
-            SaveTest.verify(a);
             var d=Sv.data(a);
+            if(mode.equals("reload") && !d.getBoolean("test_history_36") && d.getBoolean("test_contract_351")){
+                int elapsed=Settings.migrationTicks.get()-d.getInt("nf36_safety");
+                double relief=Settings.relief.get();
+                if(loginStress<57.5 || Neural.stress(a)>Math.max(0,loginStress-elapsed/10*relief))
+                    throw new AssertionError("incorrect stress on migration "+loginStress+" -> "+Neural.stress(a));
+                SaveTest.verify(a,Math.max(0,loginStress-Math.ceilDiv(elapsed,10)*relief));
+            }else SaveTest.verify(a);
             if(d.getBoolean("test_history_36")){
+                if(d.getBoolean("test_paused_reset")){
+                    int[] timers=d.getIntArray("deck_timers");
+                    if(timers.length!=Deck.ALL.length || timers[Deck.Program.RESET.ordinal()]!=320)
+                        throw new AssertionError("offline deck timer changed");
+                    System.out.println("SV DECK PERSIST PASS");
+                }
                 var peer=a.getServer().getPlayerList().getPlayerByName("PulseB");
                 if(d.getInt(Neural.EPISODES)<7 || Neural.residue(a)<=0 || peer==null ||
                     Sv.data(peer).getInt(Neural.EPISODES)!=0 || Neural.residue(peer)!=0)
                     throw new AssertionError("episode persistence or isolation");
                 System.out.println("SV HISTORY PASS episodes="+d.getInt(Neural.EPISODES)+" recovery="+Neural.residue(a));
             }else if(mode.equals("save"))throw new AssertionError("missing episode history");
+            else if(d.getBoolean("test_contract_351")){
+                int grace=d.getInt("nf36_safety");
+                if(grace<=0 || grace>=Settings.migrationTicks.get() || d.contains(Neural.CRISIS))
+                    throw new AssertionError("legacy grace missing");
+                System.out.println("SV MIGRATION PASS grace="+grace+" stress="+Neural.stress(a));
+            }
             if(d.getBoolean("test_contract_351")){
                 if(!d.getBoolean("contract_ready") || d.getInt("contract_active")!=1)throw new AssertionError("contract lost");
                 System.out.println("SV CONTRACT PERSISTENCE PASS");

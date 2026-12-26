@@ -41,6 +41,15 @@ public class Checks {
             }
         }
         var c=new Cycle();
+        Stats original=Chrome.APOGEE.tune(Stats.of(java.util.Set.of()));
+        Stats fast=Chrome.QIANT.tune(Stats.of(java.util.Set.of()));
+        c.setHeat(75,original);
+        int debt=c.left;
+        c.start();c.advance(fast);c.stop(fast);
+        h.assertTrue(c.left>=debt,"swapping OS cannot shorten existing heat debt");
+        for(int i=0;i<original.cooldown() && c.left>0;i++)c.advance(fast);
+        c.start();c.advance(fast);c.stop(fast);
+        h.assertTrue(c.total==fast.cooldown(),"cold OS uses own cooling");
         c.lock=1;
         h.assertTrue(c.reflexBlock()!=null && !c.start(),"critical lock");
         c.lock=0;c.shock=1;
