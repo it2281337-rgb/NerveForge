@@ -34,6 +34,8 @@ public class OpticsCheck {
     }
     static final net.minecraft.core.BlockPos pos=new net.minecraft.core.BlockPos(0,120,2);
     static int timeout,t,last;
+    private record ThermalSample(int tick,double heat,double cooling,double gain) {}
+    private static ThermalSample beforeRestart;
     static final boolean audioTest=Boolean.getBoolean("sv.audio");
     static net.minecraft.client.resources.sounds.SoundInstance hum;
     static final java.util.Set<String> heard=new java.util.TreeSet<>();
@@ -402,9 +404,27 @@ public class OpticsCheck {
                 case 420 -> grab(mc,"heat");
                 case 483 -> {check(f.state()==2 && f.lock()>0,"overload");key();}
                 case 495 -> check(f.state()==2,"lock");
-                case 642 -> {check(f.state()==3 && f.heat()>0,"lock ends");key();}
+                case 642 -> {
+                    check(f.state()==3 && f.heat()>0,"lock ends");
+                    beforeRestart=server.submit(()->{
+                        var player=server.getPlayerList().getPlayer(id);
+                        var cycle=Sv.user(player).cycle;
+                        return new ThermalSample(server.getTickCount(),cycle.heat,100.0/cycle.total,
+                            Chrome.stats(player).gain()/20);
+                    }).join();
+                    key();
+                }
                 case 656 -> {
-                    check(f.state()==1 && f.heat()>.5,"post-overheat restart");
+                    // Bound both cooling during input latency and heating after activation in server time.
+                    boolean retained=server.submit(()->{
+                        var cycle=Sv.user(server.getPlayerList().getPlayer(id)).cycle;
+                        var start=beforeRestart;
+                        int ticks=server.getTickCount()-start.tick()+1;
+                        double min=start.heat()-ticks*start.cooling();
+                        double maxGain=ticks*start.gain();
+                        return cycle.running && min>maxGain && cycle.heat>=min && cycle.heat<=start.heat()+maxGain;
+                    }).join();
+                    check(f.state()==1 && f.heat()>0 && retained,"post-overheat restart");
                     key();
                     server.execute(()->{
                         var player=server.getPlayerList().getPlayer(id);
