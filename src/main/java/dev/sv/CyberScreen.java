@@ -489,11 +489,28 @@ public final class CyberScreen extends Screen {
     private int metric(String id){return Client.profile.inventory().getOrDefault(id,0);}
     private int projected(){return metric("load")-Chrome.cost(slot(),current(slot()))+Chrome.cost(slot(),kind);}
     private boolean tooHeavy(){return projected()>Math.max(metric("load"),metric("limit"));}
+    private void forecast(CyberScreenCanvas c){
+        int modules=metric("modules");
+        String variant=slot().variant(kind);
+        if(metric(variant)>0)modules+=metric("buffer."+variant)-metric("buffer."+slot().id());
+        int raw=metric("levelBonus")+metric("shards")+metric("training")+modules;
+        int gain=metric("bonus."+(modules-metric("modules")));
+        int safe=metric("base")+gain;
+        double ratio=projected()/(double)Math.max(1,safe);
+        var skills=Client.profile.mask();
+        double extra=Neural.excess(ratio,skills),floor=Neural.stressFloor(extra);
+        int severity=Neural.stage(ratio,Math.max(floor,metric("stress")));
+        double chance=Neural.faultChance(severity,Neural.overloadTier(ratio),extra,Skill.SHIELDING.owned(skills),metric("faultRate")/1000000d);
+        c.tooltip(tr("forecast",projected(),safe),tr("limit",metric("limit")),
+            tr("origin",metric("base"),metric("levelBonus"),metric("shards")),
+            tr("training",metric("training"),modules,raw-gain),
+            tr("risk",number(floor),number(chance*100)));
+    }
     private void grade(CyberScreenCanvas c){
         var model=Chrome.of(slot().item(kind));
         c.text(I18n.get(model.key()).toUpperCase(Locale.ROOT)+" / "+model.load,263,52,79,model.color());
         c.right(tr("stress",metric("stress")),408,52,60,metric("severity")>0?RED:AQUA);
-        if(c.hit(12,28,140,19)||c.hit(263,50,145,11))c.tooltip(tr("limit",metric("limit")),tr("stressHint"));
+        if(c.hit(12,28,140,19)||c.hit(263,50,145,11))forecast(c);
         if(selected==2 && installed()){
             c.center(I18n.get("net.rack")+" >",335,64,140,c.hit(263,62,145,12)?AMBER:AQUA);
         }
@@ -528,8 +545,8 @@ public final class CyberScreen extends Screen {
         c.box(205,112,Math.round(f.heat()*202),4,color);
         for(int i=1;i<20;i++)c.box(205+i*10,112,1,4,INK);
         int available=current(slot())==kind?f.remaining():(int)Math.ceil((1-f.heat())*Math.min(s.duration(),2000/s.gain()));
-        String[] titles={"time","range","remaining","cool"};
-        String[] values={number((1-s.speed())*100)+"%",tr("rangeval",s.radius()),seconds(available),seconds(s.cooldown())};
+        String[] titles={"worldspeed","range","remaining","cool"};
+        String[] values={number(s.speed()*100)+"%",tr("rangeval",s.radius()),seconds(available),seconds(s.cooldown())};
         tiles(c,titles,values);
         if(c.hit(205,99,202,68))c.tooltip(tr("gain")+" · "+number(s.gain())+"%",tr("wait",seconds(f.lock()>0 ? f.lock() : s.lock())),
             tr("cool")+" · "+seconds(f.cooldown()));

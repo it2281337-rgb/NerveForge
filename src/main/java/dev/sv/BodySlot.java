@@ -57,12 +57,26 @@ enum BodySlot {
         for(var slot:values()){
             int k=slot.kind(p);
             if(k!=0)result.put(slot.key,k);
+            if(viewing && k!=0 && Practice.fitted(p,slot).getInt(Practice.MOD)>=2)
+                result.put("buffer."+slot.id(),3);
             if(viewing)for(int i=1;i<=slot.size();i++){
-                int count=slot.count(p,i);
+                int count=0;
+                for(var item:p.getInventory().items)if(slot.accepts(item,i)){
+                    if(count++==0 && Practice.tuning(item).getInt(Practice.MOD)>=2)
+                        result.put("buffer."+slot.variant(i),3);
+                }
                 if(count>0)result.put(slot.variant(i),count);
             }
         }
         if(Corporations.fitted(p,EYES,4))result.put("kiroshi",1);
+        if(viewing){
+            var b=Chrome.breakdown(p);
+            result.put("base",b.base());result.put("levelBonus",b.level());
+            result.put("shards",b.shards());result.put("training",b.training());result.put("modules",b.modules());
+            for(int delta=-3;delta<=3;delta+=3)
+                result.put("bonus."+delta,Chrome.Capacity.effective(b.raw()+delta,Settings.fullBonus.get(),Settings.bonusRate.get()));
+            result.put("faultRate",(int)Math.round(Settings.failureChance.get()*1000000));
+        }
         Rig.snapshot(p,result,viewing);
         Neural.snapshot(p,result);
         return java.util.Map.copyOf(result);

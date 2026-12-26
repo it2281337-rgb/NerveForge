@@ -76,7 +76,7 @@ public final class Sv {
         game.addListener(Sv::tick);
         game.addListener(Legs::fall);
         game.addListener((PlayerEvent.PlayerLoggedInEvent e)->{
-            if(e.getEntity() instanceof ServerPlayer p)Surgery.migrate(p);
+            if(e.getEntity() instanceof ServerPlayer p){Surgery.migrate(p);Neural.welcome(p);}
         });
         game.addListener((PlayerEvent.StartTracking e)->{
             if(e.getEntity() instanceof ServerPlayer viewer && e.getTarget() instanceof ServerPlayer target)

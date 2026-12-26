@@ -21,6 +21,13 @@ final class Cycle {
 
     int state() { return running ? 1 : lock > 0 ? 2 : heat > 0 ? 3 : 0; }
 
+    String reflexBlock(){
+        if(lock>0 || shock>0)return "lock";
+        if(running || recovery>0)return "field";
+        if(heat>50+1e-8)return "heat";
+        return null;
+    }
+
     boolean start() {
         if (running || lock > 0 || heat >= 100) return false;
         if (recovery == 0) phase = 0;

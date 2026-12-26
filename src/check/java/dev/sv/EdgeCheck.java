@@ -44,8 +44,8 @@ final class EdgeCheck {
             d.putDouble(Neural.STRESS,67);
             d.remove("slot_blood");
             d.putInt("level",60);
-            int ticks=p.tickCount;
-            try{p.tickCount=100;Neural.tick(p,cycle);}finally{p.tickCount=ticks;}
+
+            Neural.tick(p,cycle,100);
             test(Neural.stress(p)<67,"idle recovery");
             Progress.write(d,java.util.Set.of("headroom","endurance"));
             test(Chrome.capacity(p)==60 && Chrome.stats(p).duration()>stats.duration(),"shared spine skills and capacity");
@@ -55,7 +55,7 @@ final class EdgeCheck {
             for(var skill:new Skill[]{Skill.HEADROOM,Skill.OVERCLOCK,Skill.SHIELDING,Skill.COMPOSURE,Skill.DETOX,Skill.EDGERUNNER,Skill.CONDITIONING,Skill.INTEGRATION,Skill.SYMBIOSIS}){
                 test(Progress.buy(p,skill) && !Progress.buy(p,skill),"unique purchase "+skill.id());
             }
-            test(Progress.points(p)==0 && Chrome.capacity(p)==120,"branch point budget");
+            test(Progress.points(p)==0 && Chrome.capacity(p)==88,"branch point budget");
             d.putInt("shards",10);
             for(var slot:new BodySlot[]{BodySlot.SPINE,BodySlot.EYES,BodySlot.ARMS,BodySlot.LEGS,
                     BodySlot.BLOOD,BodySlot.SKIN,BodySlot.SKELETON,BodySlot.NERVES}){
@@ -63,17 +63,22 @@ final class EdgeCheck {
                 for(int k=2;k<=slot.size();k++)if(Chrome.cost(slot,k)>Chrome.cost(slot,best))best=k;
                 d.put("slot_"+slot.id(),slot.item(best).getDefaultInstance().save(p.registryAccess()));
             }
-            test(Chrome.load(p)==135 && Chrome.capacity(p)==140,"fully trained maximum build");
+            test(Chrome.load(p)==135 && Chrome.capacity(p)==94,"fully trained maximum build");
+            d.remove("nf36_safety");
+            Neural.welcome(p);
+            int grace=d.getInt("nf36_safety");
+            Neural.tick(p,cycle,10);
+            Neural.welcome(p);
+            test(grace==12000 && d.getInt("nf36_safety")==grace-1 && Chrome.load(p)==135,"legacy safety survives login");
+            d.putInt("nf36_safety",0);
             Progress.write(d,java.util.Set.of());
             d.putInt("level",999);
             test(Chrome.capacity(p)==68 && Chrome.limit(p)>=135,"level and shards cannot bypass training");
             test(!Skill.SYMBIOSIS.canBuy(java.util.Set.of("integration","detox"),19,100) &&
                 !Skill.SYMBIOSIS.canBuy(java.util.Set.of("integration","detox"),20,4),"symbiosis gates");
             d.putDouble(Neural.STRESS,0);
-            try{
-                for(int i=1;i<=32;i++){p.tickCount=i*10;Neural.tick(p,cycle);}
-                test(Neural.stage(Chrome.load(p)/(double)Chrome.capacity(p),Neural.stress(p))==3,"idle overload forces psychosis");
-            }finally{p.tickCount=ticks;}
+            for(int i=1;i<=32;i++)Neural.tick(p,cycle,i*10);
+            test(Neural.stage(Chrome.load(p)/(double)Chrome.capacity(p),Neural.stress(p))==3,"idle overload forces psychosis");
             test(Neural.stressFloor(.25)==60 && Neural.stressFloor(.5)==95,"progressive overload floor");
             test(Neural.overloadTier(1)==0 && Neural.overloadTier(1.3)==3 && Neural.overloadTier(1.5)==5,"damage tiers");
         }finally{p.getPersistentData().put(Sv.DATA,old);}

@@ -101,8 +101,7 @@ final class Physiology {
     private boolean canReact(ServerPlayer p){
         var cycle=Sv.user(p).cycle;
         return viable(p) && p.isAlive() && BodySlot.NERVES.kind(p)==2 &&
-            !Neural.offline(p,BodySlot.NERVES) && !cycle.running && cycle.recovery==0 &&
-            cycle.left==0 && cycle.lock==0 && cycle.shock==0 &&
+            !Neural.offline(p,BodySlot.NERVES) && cycle.reflexBlock()==null &&
             !p.isPassenger() && !p.getAbilities().flying && !Sv.blocked(p);
     }
     private void react(ServerPlayer p){
@@ -132,6 +131,7 @@ final class Physiology {
     }
     private Signal sent;
     private boolean wasSneaking,moved;
+    private long nextHint;
     private double lastX=Double.NaN,lastZ;
     private static boolean viable(ServerPlayer p){
         return !Sv.jammed(p) && !p.isSpectator() && !p.isRemoved();
@@ -264,7 +264,16 @@ final class Physiology {
         else if(++still>=20)cloak(p,skills);
 
         var c=Sv.user(p).cycle;
-        if(nerves!=2 || Neural.offline(p,BodySlot.NERVES) || c.running || c.recovery>0 || c.left>0 || c.lock>0 || c.shock>0 || p.isPassenger() || p.getAbilities().flying){
+        boolean offline=nerves==2 && Neural.offline(p,BodySlot.NERVES);
+        if(nerves==2 && sneak && !wasSneaking && p.onGround() && p.level().getGameTime()>=nextHint){
+            String reason=offline?"offline":c.reflexBlock();
+            if(reason==null && Timer.KER.get(p)>0)reason="cooling";
+            if(reason!=null){
+                nextHint=p.level().getGameTime()+60;
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("ker.block."+reason),true);
+            }
+        }
+        if(nerves!=2 || offline || c.reflexBlock()!=null || p.isPassenger() || p.getAbilities().flying){
             sprint=window=pulse=0;
         }else{
             if(window>0)window--;

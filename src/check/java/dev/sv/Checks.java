@@ -9,6 +9,45 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("sandevistan")
 @PrefixGameTestTemplate(false)
 public class Checks {
+    @GameTest(template="room")
+    public static void thermal(GameTestHelper h){
+        var models=List.of(Chrome.IMPLANT,Chrome.DYNALAR,Chrome.ZETATECH,Chrome.QIANT,Chrome.FALCON,Chrome.APOGEE);
+        int[] percent={20,13,15,7,5,2};
+        for(boolean trained:new boolean[]{false,true}){
+            var mask=trained?java.util.Set.of("endurance","economy","capacity","coolant","restart","recovery","dilation","stability"):java.util.Set.<String>of();
+            for(int i=0;i<models.size();i++){
+                var model=models.get(i);
+                Stats stats=model.tune(Stats.of(mask));
+                h.assertTrue(Math.abs(stats.speed()*100-percent[i]*(trained?.7:1))<1e-6,"speed "+model);
+                for(int start:new int[]{0,50,90}){
+                    var cycle=new Cycle();
+                    cycle.setHeat(start,stats);
+                    h.assertTrue((cycle.reflexBlock()==null)==(start<=50),"heat gate "+start);
+                    int expected=cycle.remaining(stats);
+                    h.assertTrue(cycle.start() && cycle.reflexBlock()!=null,"mutual exclusion");
+                    int ticks=0;
+                    while(cycle.running && ticks<=expected){cycle.advance(stats);ticks++;}
+                    h.assertTrue(!cycle.running && ticks==expected,"duration "+model+" "+start);
+                    if(model==Chrome.ZETATECH)h.assertTrue(cycle.lock==0,"Zetatech safety");
+                    System.out.printf(java.util.Locale.ROOT,"THERMAL %s %b %d %d %.2f %d %d%n",model,trained,start,ticks,cycle.heat,cycle.lock,cycle.left);
+                    int cool=cycle.left;
+                    for(int t=0;t<cool;t++)cycle.advance(stats);
+                    h.assertTrue(cycle.heat==0 && cycle.left==0,"cooled "+model);
+                    cycle.setHeat(start,stats);
+                    cycle.start();cycle.advance(stats);cycle.stop(stats);
+                    double heat=cycle.heat;
+                    h.assertTrue(cycle.reflexBlock()!=null && cycle.start() && cycle.heat==heat,"warm restart");
+                }
+            }
+        }
+        var c=new Cycle();
+        c.lock=1;
+        h.assertTrue(c.reflexBlock()!=null && !c.start(),"critical lock");
+        c.lock=0;c.shock=1;
+        h.assertTrue(c.reflexBlock()!=null,"shock lock");
+        h.succeed();
+    }
+
     @GameTest(template="room",batch="reinforcement",timeoutTicks=160)
     public static void guards(GameTestHelper h){
         var level=h.getLevel();

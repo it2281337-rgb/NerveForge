@@ -6,7 +6,7 @@ import static net.neoforged.neoforge.common.ModConfigSpec.*;
 final class Settings {
     private static final Builder s = new Builder(), c = new Builder();
     static final IntValue duration = s.comment("Maximum cycle in ticks (20 ticks per second)").defineInRange("durationTicks",200,10,12000);
-    static final DoubleValue speed = s.comment("Fraction of normal time inside the field").defineInRange("timeScale",0.05,0.001,1.0);
+    static final DoubleValue speed = s.comment("Fraction of normal time inside the field").defineInRange("timeScale",0.20,0.001,1.0);
     static final DoubleValue gain = s.comment("Percentage points per second").defineInRange("heatPerSecond",10.0,0.01,200.0);
     static final DoubleValue xpRate = s.comment("Cyber XP per positive vanilla XP point; fractional credit is retained").defineInRange("cyberXpRate",0.10,0.0,100.0);
     static final IntValue lock = s.comment("Minimum time after critical overheating before restart, in ticks").defineInRange("criticalLockTicks",160,1,72000);
@@ -22,6 +22,9 @@ final class Settings {
     static final BooleanValue intro=c.comment("Show the short flashing spinal sequence on Sandevistan activation.").define("sandevistanIntro",true);
     static final DoubleValue fx = c.defineInRange("visualStrength",0.8,0.0,1.0);
     static final DoubleValue volume = c.defineInRange("volume",0.75,0.0,1.0);
+    static final IntValue fullBonus=s.defineInRange("fullToleranceBonus",48,0,500),
+        migrationTicks=s.defineInRange("legacySafetyTicks",12000,0,72000);
+    static final DoubleValue bonusRate=s.defineInRange("extraToleranceRate",1.0/3,0.0,1.0);
     static final IntValue baseLoad=s.defineInRange("baseCapacity",32,1,1000);
     static final DoubleValue maxLoad=s.defineInRange("installationLimit",1.5,1.0,4.0),
         stressGain=s.defineInRange("stressGain",1.0,0.0,10.0),

@@ -69,6 +69,7 @@ public class PhysiologyChecks {
             for(int i=0;i<21;i++)phys.tick(p);
             verify(p.getArmorValue()==2 && Sv.data(p).getInt("cd_optical_camo")>0,"camo replaces plating");
             slot(p,BodySlot.NERVES,2);
+            Sv.user(p).cycle.setHeat(50,Chrome.stats(p));
             p.setShiftKeyDown(false);p.setSprinting(true);p.setDeltaMovement(.22,0,0);
             for(int i=0;i<5;i++)phys.tick(p);
             p.setShiftKeyDown(true);phys.tick(p);

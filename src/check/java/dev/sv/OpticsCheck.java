@@ -850,7 +850,8 @@ public class OpticsCheck {
                     KeyMapping.click(Client.menu.getKey());
                 }
                 case 1937 -> {
-                    check(p.inventory().get("capacity")==96,"level ceiling synced");
+                    check(p.inventory().get("levelBonus")==24 && p.inventory().get("training")==48 &&
+                        p.inventory().get("capacity")==80,"level ceiling and diminishing returns synced");
                     click((CyberScreen)mc.screen,396,67);
                 }
                 case 1950 -> {

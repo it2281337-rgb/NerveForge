@@ -68,7 +68,23 @@ final class Neural {
         }
         data.putInt(CRISIS,elapsed);
     }
+    private static final String GRACE="nf36_safety";
+    static void welcome(ServerPlayer p){
+        var d=Sv.data(p);
+        if(!d.contains(GRACE))d.putInt(GRACE,Chrome.load(p)>Chrome.capacity(p)?Settings.migrationTicks.get():0);
+        if(d.getInt(GRACE)>0)p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("edge.legacy",
+            Chrome.load(p),Chrome.capacity(p),(d.getInt(GRACE)+19)/20).withColor(0xffbf55));
+    }
+    static double excess(double ratio,java.util.Set<String> skills){
+        return Math.max(0,ratio-1)*(Skill.OVERCLOCK.owned(skills)?.6:1);
+    }
+    static double faultChance(int severity,int tier,double excess,boolean shield,double base){
+        return severity<2?0:Math.min(1,base*(severity==3?1:.4)*(1+excess+tier*.15)*(shield?.45:1));
+    }
     static void tick(ServerPlayer p,Cycle cycle){
+        tick(p,cycle,p.serverLevel().getGameTime());
+    }
+    static void tick(ServerPlayer p,Cycle cycle,long now){
         if(!p.isAlive() || p.isSpectator())return;
         var d=Sv.data(p);
         for(String timer:TIMERS)decrement(p,timer);
@@ -77,10 +93,19 @@ final class Neural {
             Sv.user(p).menu.sync(p,false,false);
         }
         if(d.getInt(BURST)==1)Sv.effect(p,MobEffects.WEAKNESS,1,80);
-        if(p.serverLevel().getGameTime()%10!=0)return;
+        if(d.getInt(GRACE)>0){
+            int remaining=d.getInt(GRACE)-1;
+            d.putInt(GRACE,remaining);
+            if(remaining==1200 || remaining==200)welcome(p);
+            if(remaining==0)p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("edge.resume"));
+            if(now%10==0 && !cycle.running && !Berserk.active(p))
+                d.putDouble(STRESS,Math.max(0,stress(p)-Settings.relief.get()));
+            return;
+        }
+        if(now%10!=0)return;
         var skills=Progress.mask(p);
         double ratio=Chrome.load(p)/(double)Chrome.capacity(p);
-        double excess=Math.max(0,ratio-1)*(Skill.OVERCLOCK.owned(skills)?.6:1);
+        double excess=excess(ratio,skills);
         boolean busy=cycle.running || Berserk.active(p);
         double value=stress(p);
         if(busy)value+=Practice.stimulus(p,cycle.running?BodySlot.SPINE:BodySlot.BERSERK)*Settings.stressGain.get()*(.65+ratio)*(Skill.COMPOSURE.owned(skills)?.78:1);
@@ -99,7 +124,7 @@ final class Neural {
             Sv.effect(p,MobEffects.MOVEMENT_SPEED,1,100);
             Sv.effect(p,MobEffects.DAMAGE_BOOST,1,100);
         }
-        double chance=Settings.failureChance.get()*(severity==3?1:.4)*(1+excess+tier*.15)*(Skill.SHIELDING.owned(skills)?.45:1);
+        double chance=faultChance(severity,tier,excess,Skill.SHIELDING.owned(skills),Settings.failureChance.get());
         if(d.getInt(COOLDOWN)==0 && p.getRandom().nextDouble()<chance){
             var choices=new java.util.ArrayList<BodySlot>();
             for(var slot:ACTIVE)if(slot.occupied(p) && (slot!=BodySlot.NERVES || slot.kind(p)==2))choices.add(slot);
