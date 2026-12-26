@@ -62,6 +62,7 @@ enum BodySlot {
                 if(count>0)result.put(slot.variant(i),count);
             }
         }
+        if(Corporations.fitted(p,EYES,4))result.put("kiroshi",1);
         Rig.snapshot(p,result,viewing);
         Neural.snapshot(p,result);
         return java.util.Map.copyOf(result);

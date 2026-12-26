@@ -41,10 +41,9 @@ final class HackScreen extends Screen {
         }
         return cachedChips=List.copyOf(list);
     }
-    static int reserved(Deck.Status status){
-        int n=0;for(int i:status.queue())n+=Deck.ALL[i].cost;return n;
+    static String memoryText(int tenths){
+        return tenths/10+"."+tenths%10;
     }
-
     private static final int WIDTH=142, HEADER=20, ROW=13;
     private record Layout(int left,int top,float scale){
         double x(double mouse){return (mouse-left)/scale;}
@@ -69,8 +68,8 @@ final class HackScreen extends Screen {
         var box=layout(list.size());
         int hover=box.row(mx,my,list.size());
         int foot=HEADER+ROW*Math.max(1,list.size());
-        int cap=rig.capacity(profile.mask()), held=reserved(state);
-        int free=Math.max(0,state.charge()/10-held);
+        int cap=rig.capacity(profile.mask()), held=state.reserved();
+        int free=state.availableTenths()/10;
         long now=net.minecraft.Util.getMillis();
         float ease=1-(float)Math.exp(-Math.max(0,now-lastFrame)*.024);
         lastFrame=now;
@@ -118,7 +117,7 @@ final class HackScreen extends Screen {
             int id=list.get(hover);
             var pr=Deck.ALL[id];
             DeckClient.line(g,pr.cost+" RAM / "+seconds(rig.ticks(pr,profile.mask()))+" / "+
-                rig.range(pr,EyeClient.active,profile.mask())+" m",5,foot+15,WIDTH-10,CYAN);
+                rig.range(pr,EyeClient.active,profile.optics())+" m",5,foot+15,WIDTH-10,CYAN);
             var lines=font.split(Component.translatable(Sv.CHIPS.get(id).get().getDescriptionId()+".about"),WIDTH-10);
             for(int i=0;i<Math.min(3,lines.size());i++)g.drawString(font,lines.get(i),5,foot+25+i*9,0xffffded9,false);
         }else{

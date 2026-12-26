@@ -83,7 +83,7 @@ final class Practice {
         var d=Sv.data(p);
         if(d.getInt(TIMER)>0)d.putInt(TIMER,d.getInt(TIMER)-1);
         var s=Sv.user(p).practice;
-        if(s.revision!=0 && p.tickCount%10==0){
+        if(s.revision!=0 && p.serverLevel().getGameTime()%10==0){
             if(!s.valid(p)){s.send(p,14);s.close();return;}
             if(s.mode==DOC && s.readyShown!=d.getBoolean(Contracts.READY))s.send(p,15);
             if(s.mode==DOC && s.monitorUntil>s.world.getGameTime()){
@@ -94,7 +94,7 @@ final class Practice {
                     s.doc.getLookControl().setLookAt(p.getX(),p.getY()+height,p.getZ());
                 }
                 s.send(p,10);
-                if(p.tickCount%20==0)s.doc.getLookControl().setLookAt(p,40,40);
+                if(p.serverLevel().getGameTime()%20==0)s.doc.getLookControl().setLookAt(p,40,40);
             }
         }
     }

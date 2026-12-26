@@ -124,14 +124,14 @@ public final class DeckClient {
         int offset=Math.max(0,slot-2);
         focus+=(slot-offset-focus)*f;
 
-        int free=Math.max(0,s.charge()-10*HackScreen.reserved(s));
+        int free=s.availableTenths();
         ram+=(free-ram)*f;
         int c=free<prog.cost*10?PINK:s.waiting()>0?GOLD:CYAN;
         int base=x;
         x=base-entranceOffset(elapsed,0,w);
         EyeHud.glass(g,x,y,w,20,PINK);
         line(g,"RAM",x+6,y+4,20,PINK);
-        line(g,free/10+"."+free%10+" / "+cap,x+30,y+4,w-36,c);
+        line(g,HackScreen.memoryText(free)+" / "+cap,x+30,y+4,w-36,c);
         for(int i=0;i<cap;i++){
             int l=x+6+i*(w-12)/cap,r=x+5+(i+1)*(w-12)/cap;
             g.fill(l,y+14,r,y+17,0xff643040);
@@ -165,7 +165,7 @@ public final class DeckClient {
         }
         x=base-entranceOffset(elapsed,102,w);
         EyeHud.glass(g,x,y+55,w,30,PINK);
-        int range=rig.range(prog,EyeClient.active,profile.mask());
+        int range=rig.range(prog,EyeClient.active,profile.optics());
         line(g,I18n.get("deck.range",range,time(rig.ticks(prog,profile.mask())),time(s.waiting()>0?s.waiting():prog.cool)),x+6,y+58,w-12,s.waiting()>0?GOLD:WHITE);
         g.fill(x+5,y+67,x+w-5,y+69,0xff743543);
         if(s.left()>0 || s.waiting()>0){

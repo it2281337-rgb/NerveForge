@@ -547,7 +547,7 @@ public final class CyberScreen extends Screen {
 
     private void eyeDetails(CyberScreenCanvas c){
         var p=Client.profile;
-        var s=EyeStats.of(p.mask());
+        var s=p.optics();
         int accent=p.eyes()?SKY:MUTED;
         String delay=String.format(Locale.ROOT,"%.2f",s.delay()/20d).replace(".",I18n.get("hud.sandevistan.decimal"))+I18n.get("hud.sandevistan.seconds");
         c.g.renderItem(Sv.EYES.get().getDefaultInstance(),204,54);

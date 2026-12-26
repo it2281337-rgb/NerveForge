@@ -13,13 +13,13 @@ final class Net {
         static final Type<Toggle> ID=new Type<>(Sv.id("toggle"));
         public Type<Toggle> type(){return ID;}
     }
-    record Field(int owner, Vec3 point, int radius, boolean pulse, boolean active) {
+    record Field(int owner, Vec3 point, int radius, boolean pulse, boolean active, double speed) {
         Field(FriendlyByteBuf b) {
-            this(b.readVarInt(),b.readVec3(),b.readVarInt(),b.readBoolean(),b.readBoolean());
+            this(b.readVarInt(),b.readVec3(),b.readVarInt(),b.readBoolean(),b.readBoolean(),b.readDouble());
         }
         void write(FriendlyByteBuf b) {
             b.writeVarInt(owner); b.writeVec3(point); b.writeVarInt(radius);
-            b.writeBoolean(pulse); b.writeBoolean(active);
+            b.writeBoolean(pulse); b.writeBoolean(active); b.writeDouble(speed);
         }
     }
     record Frame(int state,float heat,int remaining,float progress,int cooldown,int lock,int shock,List<Field> fields)
@@ -56,6 +56,7 @@ final class Net {
                    boolean eyes,int lenses,boolean deck,int arms,int legs,int jam,Map<String,Integer> inventory,boolean clinic,int available,Stats baseStats,long revision,boolean open,boolean operated)
             implements CustomPacketPayload {
         static final Type<Profile> ID=new Type<>(Sv.id("profile"));
+        EyeStats optics(){return EyeStats.of(mask,inventory.containsKey("kiroshi"));}
         Stats stats(){return forSpine(kind(BodySlot.SPINE));}
         Stats forSpine(int k){return k>0?Chrome.of(BodySlot.SPINE.item(k)).tune(baseStats):baseStats;}
         int kind(BodySlot slot){return inventory.getOrDefault("slot_"+slot.id(),0);}
@@ -85,7 +86,7 @@ final class Net {
         public Type<Profile> type(){return ID;}
     }
     static void register(RegisterPayloadHandlersEvent event){
-        var r=event.registrar("16");
+        var r=event.registrar("17");
         Practice.register(r); Arms.register(r); Deck.register(r); Legs.register(r);
         Scan.register(r); Physiology.network(r);
         r.playToServer(Action.ID,StreamCodec.ofMember(Action::write,Action::new),(p,c)->Surgery.handle((ServerPlayer)c.player(),p));

@@ -65,7 +65,7 @@ public final class EyeClient {
     static final LinkedHashSet<BlockPos> ores=new LinkedHashSet<>();
     private static final BlockPos.MutableBlockPos cursor=new BlockPos.MutableBlockPos();
 
-    static EyeStats stats(){return EyeStats.of(Client.profile.mask());}
+    static EyeStats stats(){return Client.profile.optics();}
     static boolean locked(){return target!=null && lockTicks>=stats().delay();}
     static void receive(Scan.Result r){
         if(!active)return;

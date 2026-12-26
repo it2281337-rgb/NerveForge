@@ -101,6 +101,7 @@ final class Agent extends Monster {
     }
     @Override public void die(DamageSource source){
         boolean first=!dead;
+        release();
         super.die(source);
         if(first && source.getEntity() instanceof ServerPlayer killer){
             int task=kind()==0?4:3;
@@ -113,7 +114,33 @@ final class Agent extends Monster {
     @Override public boolean causeFallDamage(float d,float mult,DamageSource source){
         return kind()!=2 && super.causeFallDamage(d,mult,source);
     }
-    private void cancel(){delay=70;charge=0;marked=null;setAggressive(false);}
+    // A slowed attacker may need far more world ticks than its local wind-up.
+    // Keep ownership for the action itself, without retaining entity references.
+    boolean prepare(ServerPlayer p){
+        var state=Sv.user(p);
+        if(state.attacker!=null && p.serverLevel().getEntity(state.attacker) instanceof Agent other
+            && other.isAlive() && other.charge>0 && p.getUUID().equals(other.marked))return false;
+        int k=kind();
+        state.attacker=getUUID();
+        charge=k==3?Settings.uploadDelay.get():k==0?18:26;
+        healthAtStart=getHealth();
+        marked=p.getUUID();
+        return true;
+    }
+    private void release(){
+        if(marked!=null && level() instanceof net.minecraft.server.level.ServerLevel world
+            && world.getPlayerByUUID(marked) instanceof ServerPlayer p){
+            var state=Sv.user(p);
+            if(getUUID().equals(state.attacker))state.attacker=null;
+        }
+        marked=null;
+        charge=0;
+    }
+    @Override public void onRemovedFromLevel(){
+        release();
+        super.onRemovedFromLevel();
+    }
+    private void cancel(){delay=70;release();setAggressive(false);}
     private void patrol(LivingEntity victim){
         if(tickCount%10!=0 || charge>0)return;
         if(base==null)home(blockPosition());
@@ -137,21 +164,17 @@ final class Agent extends Monster {
         }
         var world=p.serverLevel();
         if(charge==0){
-            // Short per-target lease. Do not retain references to players between encounters.
-            long now=world.getGameTime();
-            if(p.getPersistentData().getLong("nf_attack_until")>now)return;
-            charge=k==3?Settings.uploadDelay.get():k==0?18:26;
-            p.getPersistentData().putLong("nf_attack_until",now+charge+12);
-            healthAtStart=getHealth();marked=p.getUUID();
+            if(!prepare(p))return;
             signal();getNavigation().stop();setAggressive(true);
             playSound(Sv.sounds.get(IDS[k]).get(),.8f,1);
             Corporations.say(p,"warn"+k);
             return;
         }
-        if(!p.getUUID().equals(marked) || healthAtStart-getHealth()>=3){cancel();return;}
+        if(!getUUID().equals(Sv.user(p).attacker) || !p.getUUID().equals(marked) || healthAtStart-getHealth()>=3){cancel();return;}
         getLookControl().setLookAt(p,40,40);
         if(charge%5==0)world.sendParticles(ParticleTypes.ELECTRIC_SPARK,getX(),getEyeY(),getZ(),5,.22,.11,.22,.02);
         if(--charge>0)return;
+        release();
         delay=Settings.specialDelay.get()+random.nextInt(30);
         setAggressive(false);swing(InteractionHand.MAIN_HAND);
         if(k==0){

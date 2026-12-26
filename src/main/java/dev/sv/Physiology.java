@@ -275,11 +275,12 @@ final class Physiology {
                 react(p);
             }
             if(pulse>0){
-                phase+=rate.get()*.01;
+                double speed=rate.get()*.01;
+                phase+=speed;
                 boolean advance=phase>=1;
                 if(advance)phase--;
                 Sv.zones.computeIfAbsent(p.level(),l->new ArrayList<>()).add(new Net.Field(p.getId(),p.position(),
-                    range.get()+(Skill.PERIMETER.owned(skills)?2:0),advance,true));
+                    range.get()+(Skill.PERIMETER.owned(skills)?2:0),advance,true,speed));
                 pulse--;
             }
         }

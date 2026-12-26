@@ -46,6 +46,12 @@ public final class Deck {
         public Type<Request> type(){return ID;}
     }
     record Status(int index,int charge,int waiting,int left,int total,int reason,int lockedId,List<Integer> queue,List<Integer> cooldowns,int resistance,int effect,int duration) implements CustomPacketPayload {
+        int reserved(){
+            int total=0;
+            for(int i:queue)total+=ALL[i].cost;
+            return total;
+        }
+        int availableTenths(){return Math.max(0,charge-10*reserved());}
         static final Type<Status> ID=new Type<>(Sv.id("deck_status"));
         public Type<Status> type(){return ID;}
         Status(FriendlyByteBuf b){this(b.readByte(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readByte(),b.readInt(),b.readList(buf->buf.readVarInt()),b.readList(buf->buf.readVarInt()),b.readVarInt(),b.readVarInt(),b.readVarInt());}
@@ -135,7 +141,7 @@ public final class Deck {
     LivingEntity locked(){return !wire && left>0?target:null;}
     private int range(ServerPlayer p,Program program){
         if(wire)return 10;
-        return Rig.of(p).range(program,Sv.user(p).scanning && Scan.enabled(p),Progress.mask(p));
+        return Rig.of(p).range(program,Sv.user(p).scanning && Scan.enabled(p),EyeStats.installed(p));
     }
     private boolean eligible(ServerPlayer p,Program program,Entity entity){
         if(!(entity instanceof LivingEntity e) || e==p || p.isAlliedTo(e) || e.isAlliedTo(p))return false;
@@ -282,7 +288,8 @@ public final class Deck {
                     Sv.data(p).putInt(POWER,units);
                     reason=intercepted?11:6;
                     activeEffect=selected;
-                    effectTicks=intercepted?0:duration(program);
+                    boolean permanent=program==Program.DISABLE && p.level().getBlockState(pos).is(Security.CORE.get());
+                    effectTicks=intercepted || permanent?0:duration(program);
                     if(!pending.isEmpty()){
                         selected=pending.removeFirst();
                         if(valid(p,ALL[selected]) && Rig.powered(p,selected))begin(p);

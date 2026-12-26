@@ -20,8 +20,8 @@ enum Rig {
     static Rig of(ServerPlayer p){return of(BodySlot.DECK.kind(p));}
     int capacity(Set<String> skills){return ram+(Skill.RAM.owned(skills)?4:0);}
     int ticks(Deck.Program pr,Set<String> skills){return Math.max(1,pr.delay(skills)*delay/100);}
-    int range(Deck.Program pr,boolean optics,Set<String> skills){
-        int base=optics?Math.min(pr.range,EyeStats.of(skills).range()):Tuning.LOCAL_RANGE;
+    int range(Deck.Program pr,boolean optics,EyeStats eyes){
+        int base=optics?Math.min(pr.range,eyes.range()):Tuning.LOCAL_RANGE;
         return base+(this==NETWATCH && pr.block()?10:0);
     }
     static final int WIRE=10, BASE=10000;

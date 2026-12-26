@@ -90,7 +90,7 @@ public final class Wheel {
         Component state(){
             var r=reason();
             var text=Component.empty().append(r==null?tr(active()?"on":"ready"):r);
-            if(id.equals("deck") && DeckClient.status!=null)text.append("  RAM "+DeckClient.status.charge());
+            if(id.equals("deck") && DeckClient.status!=null)text.append("  RAM "+HackScreen.memoryText(DeckClient.status.availableTenths()));
             if(id.equals("spine"))text.append("  "+Math.round(Client.frame.heat()*100)+"%");
             if(id.equals("camo") && active())text.append("  "+(PhysiologyClient.skinLeft(true)+19)/20);
             return text;

@@ -83,9 +83,13 @@ final class Cycle {
         return Math.max(0, Math.min(timer - (running ? used : 0), thermal));
     }
 
-    boolean pulse(double speed) {
+    double effectiveSpeed(double speed) {
         double f = running ? 0 : 1 - recovery / (double) Math.max(1, fade);
-        phase += speed + (1 - speed) * f * f * (3 - 2 * f);
+        return speed + (1 - speed) * f * f * (3 - 2 * f);
+    }
+
+    boolean pulse(double effectiveSpeed) {
+        phase += effectiveSpeed;
         if (phase < 1 - 1e-9) return false;
         phase = Math.max(0, phase - 1);
         return true;

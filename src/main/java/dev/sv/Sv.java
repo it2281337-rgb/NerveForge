@@ -97,6 +97,7 @@ public final class Sv {
         return root.getCompound(DATA);
     }
     static final class User {
+        java.util.UUID attacker;
         net.minecraft.nbt.Tag learnedSource;
         Set<String> learned=Set.of();
         final Physiology phys=new Physiology();
@@ -205,8 +206,19 @@ public final class Sv {
                 effect(p,MobEffects.MOVEMENT_SLOWDOWN,stats.slow(),stats.penalty());
             }
             c.save(data(p));
-            if(c.running || c.recovery>0)zones.computeIfAbsent(p.level(),k->new ArrayList<>())
-                .add(new Net.Field(p.getId(),p.position(),stats.radius(),c.pulse(stats.speed()),c.running));
+            if(c.running || c.recovery>0){
+                double speed=c.effectiveSpeed(stats.speed());
+                zones.computeIfAbsent(p.level(),k->new ArrayList<>())
+                    .add(new Net.Field(p.getId(),p.position(),stats.radius(),c.pulse(speed),c.running,speed));
+            }
+        }
+        // Equal rates retain one stable phase across reconnects and on both sides.
+        for(var entry:zones.entrySet()){
+            var fields=entry.getValue();
+            if(fields.size()>1)fields.sort(java.util.Comparator.comparing(f->{
+                var owner=entry.getKey().getEntity(f.owner());
+                return owner==null?new java.util.UUID(0,0):owner.getUUID();
+            }));
         }
         for(ServerPlayer p:players){
             User u=user(p);
@@ -257,7 +269,7 @@ public final class Sv {
         for(var f:list){
             if(f.point().distanceToSqr(x,y,z)>f.radius()*f.radius())continue;
             if(best==null || (f.active() && !best.active()) ||
-               (f.active()==best.active() && f.owner()<best.owner()))best=f;
+               (f.active()==best.active() && f.speed()<best.speed()))best=f;
         }
         return best!=null && !best.pulse();
     }

@@ -30,7 +30,11 @@ final class Security extends BlockEntity {
         @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState s){return new Security(pos,s);}
         @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l,BlockState s,BlockEntityType<T> type){
             return l.isClientSide || type!=TYPE.get()?null:(level,pos,state,be)->{
-                if((level.getGameTime()+pos.asLong())%10==0)((Security)be).update((ServerLevel)level);
+                var sensor=(Security)be;
+                if(sensor.off || sensor.site<0)return;
+                // LevelMixin admits only local time pulses. Never sample world time modulo a second.
+                sensor.clock=advanceClock(sensor.clock);
+                if(sensor.clock%10==0)sensor.update((ServerLevel)level);
             };
         }
         @Override protected InteractionResult useWithoutItem(BlockState s,Level level,BlockPos pos,Player player,BlockHitResult hit){
@@ -46,20 +50,32 @@ final class Security extends BlockEntity {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
     }
-    int site=-1,alarm,waves;
+    int site=-1,alarm;
+    // One bit per successfully spawned guard. Failed locations retry at most every 5 s.
+    private int guards;
+    private long retryAt,nextMark;
     boolean off;
     private UUID operator;
     private long start,lastContact;
-    Security(BlockPos pos,BlockState state){super(TYPE.get(),pos,state);}
+    private int clock;
+    static int advanceClock(int value){return (value+1)%20;}
+    Security(BlockPos pos,BlockState state){
+        super(TYPE.get(),pos,state);
+        clock=Math.floorMod(pos.asLong(),20);
+    }
     @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider r){
         super.saveAdditional(t,r);
-        t.putInt("site",site);t.putInt("alarm",alarm);t.putInt("waves",waves);
+        t.putInt("site",site);t.putInt("alarm",alarm);t.putInt("guards",guards);
+        t.putLong("retryAt",retryAt);
         t.putBoolean("off",off);t.putLong("last",lastContact);
     }
     @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider r){
         super.loadAdditional(t,r);
         site=t.contains("site")?Math.clamp(t.getInt("site"),-1,6):-1;
-        alarm=Math.clamp(t.getInt("alarm"),0,3);waves=t.getInt("waves")&3;
+        alarm=Math.clamp(t.getInt("alarm"),0,3);
+        int legacy=t.getInt("waves");
+        guards=t.contains("guards")?t.getInt("guards")&7:((legacy&1)*3 | (legacy&2)*2);
+        retryAt=t.getLong("retryAt");
         off=t.getBoolean("off");lastContact=t.getLong("last");
     }
     private void sound(String id){
@@ -72,10 +88,14 @@ final class Security extends BlockEntity {
         setChanged();
     }
     private List<ServerPlayer> local(ServerLevel l){
-        return l.getEntitiesOfClass(ServerPlayer.class,new AABB(worldPosition).inflate(16,6,16),p->!p.isSpectator() && p.isAlive());
+        return l.getEntitiesOfClass(ServerPlayer.class,new AABB(worldPosition).inflate(Math.max(16,Settings.detectRadius.get()+1)),p->!p.isSpectator() && p.isAlive());
     }
     static boolean hack(ServerPlayer p,BlockPos pos,Deck.Program program){
         if(!(p.serverLevel().getBlockEntity(pos) instanceof Security s) || s.off || s.site<0)return false;
+        if(program==Deck.Program.TRACE){
+            Corporations.say(p,"info",Corporations.tr("site"+s.site),s.alarm);
+            return true;
+        }
         if(program==Deck.Program.DISABLE){s.shutdown(p);return true;}
         if(program==Deck.Program.SWITCH){s.raise(1);s.unlock(p);return true;}
         return false;
@@ -116,7 +136,7 @@ final class Security extends BlockEntity {
             else if(now-start>=Settings.bypassTime.get()){shutdown(user);return;}
             else Corporations.say(user,"progress",(now-start)*100/Settings.bypassTime.get());
         }
-        if((now+worldPosition.asLong())%20!=0)return;
+        if(clock!=0)return;
         var players=local(l);
         boolean alert=false;
         for(var p:players){
@@ -134,30 +154,33 @@ final class Security extends BlockEntity {
             if(alarm==3 && now-lastContact>100){lastContact=now;setChanged();}
         }else if(alarm>0 && now-lastContact>=Settings.alarmReset.get()){alarm=0;setChanged();}
         if(alarm==0 || !alert && players.stream().noneMatch(p->!p.isCreative()))return;
-        if(alarm>0 && (waves&1)==0){
-            waves|=1;setChanged();
-            spawn(l,site==0?0:site==4?3:1,-2,1);
-            if(site!=4)spawn(l,site==2||site==6?3:2,2,-1);
-        }
-        if(alarm>=3 && (waves&2)==0){
-            waves|=2;setChanged();
-            spawn(l,site==1||site==4?0:2,1,2);
-        }
-        if(alert && alarm>=3 && (now+worldPosition.asLong())%60==0){
+        reinforce(l);
+        if(alert && alarm>=3 && now>=nextMark){
+            nextMark=now+60;
             for(var p:players)if(!p.isCreative() && !p.isInvisible() && sees(p)){
                 Sv.effect(p,net.minecraft.world.effect.MobEffects.GLOWING,1,70);
                 Corporations.say(p,"alarm",alarm);
             }
         }
     }
-    private void spawn(ServerLevel l,int kind,int dx,int dz){
-        if(l.getDifficulty()==Difficulty.PEACEFUL)return;
+    void reinforce(ServerLevel l){
+        if(off || alarm==0 || site<0 || l.getDifficulty()==Difficulty.PEACEFUL || l.getGameTime()<retryAt)return;
+        int required=(site==4?1:3) | (alarm>=3?4:0);
+        int missing=required & ~guards;
+        if(missing==0)return;
+        if((missing&1)!=0 && spawn(l,site==0?0:site==4?3:1,-2,1))guards|=1;
+        if((missing&2)!=0 && spawn(l,site==2||site==6?3:2,2,-1))guards|=2;
+        if((missing&4)!=0 && spawn(l,site==1||site==4?0:2,1,2))guards|=4;
+        retryAt=(guards&required)==required?0:l.getGameTime()+100;
+        setChanged();
+    }
+    private boolean spawn(ServerLevel l,int kind,int dx,int dz){
         var pos=worldPosition.offset(dx,kind==2?2:0,dz);
-        if(!l.hasChunkAt(pos))return;
+        if(!l.hasChunkAt(pos))return false;
         var mob=Agent.TYPES.get(kind).get().create(l);
-        if(mob==null)return;
+        if(mob==null)return false;
         mob.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,l.random.nextFloat()*360,0);
         mob.home(worldPosition);
-        if(l.noCollision(mob))l.addFreshEntity(mob);
+        return l.noCollision(mob) && l.addFreshEntity(mob);
     }
 }

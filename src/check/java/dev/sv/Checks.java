@@ -9,6 +9,37 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("sandevistan")
 @PrefixGameTestTemplate(false)
 public class Checks {
+    @GameTest(template="room",batch="reinforcement",timeoutTicks=160)
+    public static void guards(GameTestHelper h){
+        var level=h.getLevel();
+        var pos=h.absolutePos(new net.minecraft.core.BlockPos(4,1,4));
+        var state=Security.CORE.get().defaultBlockState();
+        level.setBlock(pos,state,2);
+        var node=(Security)level.getBlockEntity(pos);
+        node.site=2;
+        var first=pos.offset(-2,0,1);
+        for(int i=0;i<3;i++)level.removeBlock(first.above(i),false);
+        node.alarm=1;
+        var obstacle=pos.offset(2,0,-1);
+        level.setBlock(obstacle,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),2);
+        node.reinforce(level);
+        var tag=node.saveWithoutMetadata(level.registryAccess());
+        h.assertTrue(tag.getInt("guards")==1,"only the unobstructed guard joined "+tag+" "+level.getDifficulty()+" "+level.hasChunkAt(first));
+        level.removeBlock(obstacle,false);
+        node.loadWithComponents(tag,level.registryAccess());
+        node.reinforce(level);
+        h.assertTrue(node.saveWithoutMetadata(level.registryAccess()).getInt("guards")==1,"retry delay");
+        h.runAfterDelay(101,()->{
+            node.reinforce(level);
+            node.reinforce(level);
+            h.assertTrue(node.saveWithoutMetadata(level.registryAccess()).getInt("guards")==3,"missing guard joined");
+            tag.remove("guards");tag.putInt("waves",3);
+            node.loadWithComponents(tag,level.registryAccess());
+            h.assertTrue(node.saveWithoutMetadata(level.registryAccess()).getInt("guards")==7,"legacy waves");
+            h.succeed();
+        });
+    }
+
     @GameTest(template="room",batch="clinic",timeoutTicks=500)
     public static void employment(GameTestHelper h){
         var level=h.getLevel();
@@ -106,6 +137,10 @@ public class Checks {
     @GameTest(template="room")
     public static void field(GameTestHelper h) {
         Cycle c=new Cycle();
+        var eyes=EyeStats.of(java.util.Set.of(),true);
+        h.assertTrue(eyes.range()==24 && Rig.RELAY.range(Deck.Program.SWITCH,true,eyes)==20,"Kiroshi program cap");
+        var status=new Deck.Status(0,95,0,0,0,0,-1,List.of(0,1),List.of(),0,0,0);
+        h.assertTrue(status.reserved()==5 && status.availableTenths()==45,"9.5 RAM minus 5 queued");
         Stats base=Stats.of(java.util.Set.of());
         h.assertTrue(c.start(),"start");
         int count=0;
@@ -173,17 +208,40 @@ public class Checks {
         var shot=h.spawn(EntityType.SNOWBALL,1,2,2);
         var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         player.setPos(owner.position());
-        var field=new Net.Field(owner.getId(),owner.position(),4,false,true);
+        var field=new Net.Field(owner.getId(),owner.position(),4,false,true,.05);
         Sv.zones.put(l,List.of(field));
         try {
             h.assertTrue(!Sv.blocked(owner) && Sv.blocked(other),"immunity");
             h.assertTrue(Sv.blocked(player),"other player");
-            var release=new Net.Field(owner.getId(),owner.position(),4,false,false);
+            var release=new Net.Field(owner.getId(),owner.position(),4,false,false,.09);
             Sv.zones.put(l,List.of(release));
             h.assertTrue(!Sv.blocked(owner) && Sv.blocked(player),"release immunity");
-            var second=new Net.Field(player.getId(),owner.position(),4,true,true);
+            var second=new Net.Field(player.getId(),owner.position(),4,true,true,.2);
             Sv.zones.put(l,List.of(release,second));
             h.assertTrue(!Sv.blocked(other) && !Sv.blocked(player),"overlap");
+            for(int offset=0;offset<20;offset++){
+                int clock=offset,scans=0;
+                var slow=new Cycle();
+                var fast=new Cycle();
+                int advances=0;
+                for(int tick=1;tick<=400;tick++){
+                    boolean pulse=slow.pulse(.05);
+                    int id=offset%2==0?1:2;
+                    var a=new Net.Field(-id,owner.position(),4,pulse,true,.05);
+                    var b=new Net.Field(id-3,owner.position(),4,fast.pulse(.2),true,.2);
+                    Sv.zones.put(l,offset<10?List.of(a,b):List.of(b,a));
+                    if(Sv.blocked(other))continue;
+                    advances++;
+                    clock=Security.advanceClock(clock);
+                    if(clock==0)scans++;
+                }
+                h.assertTrue(advances==20 && scans==1,"overlap sensor phase "+offset);
+                for(int tick=0;tick<20;tick++){
+                    clock=Security.advanceClock(clock);
+                    if(clock==0)scans++;
+                }
+                h.assertTrue(scans==2,"sensor recovery "+offset);
+            }
             Sv.zones.put(l,List.of(field));
             int t=other.tickCount, s=shot.tickCount;
             l.tickNonPassenger(other); l.tickNonPassenger(shot);

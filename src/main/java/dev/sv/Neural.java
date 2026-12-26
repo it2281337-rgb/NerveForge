@@ -77,7 +77,7 @@ final class Neural {
             Sv.user(p).menu.sync(p,false,false);
         }
         if(d.getInt(BURST)==1)Sv.effect(p,MobEffects.WEAKNESS,1,80);
-        if(p.tickCount%10!=0)return;
+        if(p.serverLevel().getGameTime()%10!=0)return;
         var skills=Progress.mask(p);
         double ratio=Chrome.load(p)/(double)Chrome.capacity(p);
         double excess=Math.max(0,ratio-1)*(Skill.OVERCLOCK.owned(skills)?.6:1);

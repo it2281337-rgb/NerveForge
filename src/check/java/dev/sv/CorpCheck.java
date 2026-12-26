@@ -30,8 +30,11 @@ final class CorpCheck {
         int pay=p.getInventory().countItem(Items.EMERALD);
         Contracts.accept(p);
         check(Sv.data(p).getInt("contract_active")==2 && pay==p.getInventory().countItem(Items.EMERALD),"single payment");
+        check(Network.valid(p,pos,Deck.Program.TRACE) && Network.execute(p,pos,Deck.Program.TRACE)
+            && sec.alarm==2 && !sec.off,"read security status");
         check(Network.valid(p,pos,Deck.Program.DISABLE) && Network.execute(p,pos,Deck.Program.DISABLE),"remote disable");
         check(sec.off && sec.alarm==0 && Sv.data(p).getBoolean("contract_ready"),"shutdown participation");
+        check(!Network.valid(p,pos,Deck.Program.TRACE) && !Network.execute(p,pos,Deck.Program.TRACE),"offline TRACE rejected");
         check(!Security.hack(p,pos,Deck.Program.DISABLE),"no double disable");
         check(l.getBlockState(pos.south(8)).getValue(net.minecraft.world.level.block.DoorBlock.OPEN),"security door opens");
         for(int i=0;i<6;i++){
@@ -55,10 +58,16 @@ final class CorpCheck {
         p.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL,true);
         Sv.data(p).put("slot_nerves",BodySlot.NERVES.item(1).getDefaultInstance().save(p.registryAccess()));
         Sv.data(p).remove("cd_self_ice");
+        var rival=Agent.TYPES.get(3).get().create(l);
+        rival.moveTo(hacker.position());rival.setNoAi(true);l.addFreshEntity(rival);
+        check(rival.prepare(p) && !hacker.prepare(p),"single wind-up per target");
+        rival.discard();
+        check(Sv.user(p).attacker==null,"removed runner releases target");
         hacker.setNoAi(false);hacker.setTarget(p);
         hacker.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
     }
     static void checkIce(ServerPlayer p){
+        check(Sv.user(p).attacker==null,"completed upload releases target");
         check(Sv.data(p).getInt("cd_self_ice")>0 && Sv.data(p).getInt("net_silence")==0,"hostile upload blocked");
     }
     static void spine(ServerPlayer p,int index){

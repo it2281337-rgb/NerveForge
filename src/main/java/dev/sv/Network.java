@@ -87,6 +87,7 @@ final class Network extends SavedData {
         Block block=world.getBlockState(pos).getBlock();
         if(program==Program.LURE || program==Program.PING)return true;
         boolean security=block==Security.CORE.get();
+        if(security && (!(world.getBlockEntity(pos) instanceof Security node) || node.off || node.site<0))return false;
         if(security && program!=Program.SWITCH && program!=Program.DISABLE && program!=Program.TRACE)return false;
         if(!security && !conductor(block))return false;
         if(program==Program.TRACE)return true;
@@ -177,8 +178,9 @@ final class Network extends SavedData {
     }
     static boolean execute(ServerPlayer p,BlockPos pos,Program pr){
         var level=p.serverLevel();
+        if(pr!=Program.PING && pr!=Program.LURE && level.getBlockState(pos).is(Security.CORE.get()))
+            return Security.hack(p,pos,pr);
         if(pr==Program.PING || pr==Program.TRACE){trace(p,pos,pr==Program.PING);return true;}
-        if(level.getBlockState(pos).is(Security.CORE.get()) && pr!=Program.LURE)return Security.hack(p,pos,pr);
         if(pr==Program.LURE){
             level.playSound(null,pos,Sv.sounds.get("lure").get(),net.minecraft.sounds.SoundSource.BLOCKS,1,1);
             level.getEntitiesOfClass(Mob.class,new net.minecraft.world.phys.AABB(pos).inflate(10),

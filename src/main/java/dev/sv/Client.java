@@ -209,7 +209,7 @@ public final class Client {
         if(!mc.player.isAlive() && mc.screen instanceof CyberScreen)mc.setScreen(null);
         while(menu.consumeClick())if(mc.screen==null && mc.player.isAlive())action(Surgery.VIEW);
         current=frame.fields().isEmpty()?List.of():frame.fields().stream().map(f->
-            new Net.Field(f.owner(),f.point(),f.radius(),pulses.contains(f.owner()),f.active())).toList();
+            new Net.Field(f.owner(),f.point(),f.radius(),pulses.contains(f.owner()),f.active(),f.speed())).toList();
         pulses.clear();
     }
     @SubscribeEvent public static void post(ClientTickEvent.Post e){
