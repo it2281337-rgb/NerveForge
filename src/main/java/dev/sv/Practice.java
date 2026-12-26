@@ -33,15 +33,16 @@ final class Practice {
         public Type<Order> type(){return ID;}
     }
     record Panel(long revision,int mode,int fee,int feedback,int load,int capacity,int stress,int severity,
-                 int timer,int fault,int duration,int refund,int rank,int doctorId,int completed,int active,boolean ready,int bounty,int[] slots) implements CustomPacketPayload{
+                 int timer,int fault,int duration,int refund,int rank,int doctorId,int completed,int active,boolean ready,int bounty,int episodes,int residue,int stacks,int penalty,int[] slots) implements CustomPacketPayload{
         static final Type<Panel> ID=new Type<>(Sv.id("panel"));
         public Type<Panel> type(){return ID;}
         Panel(FriendlyByteBuf b){this(b.readLong(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),
-            b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readVarInt(),b.readVarInt(),b.readBoolean(),b.readVarInt(),b.readVarIntArray(32));}
+            b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readVarInt(),b.readVarInt(),b.readBoolean(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarIntArray(32));}
         void write(FriendlyByteBuf b){
             b.writeLong(revision);
             for(int i:new int[]{mode,fee,feedback,load,capacity,stress,severity,timer,fault,duration,refund,rank,doctorId})b.writeInt(i);
             b.writeVarInt(completed);b.writeVarInt(active);b.writeBoolean(ready);b.writeVarInt(bounty);
+            b.writeVarInt(episodes);b.writeVarInt(residue);b.writeVarInt(stacks);b.writeVarInt(penalty);
             b.writeVarIntArray(slots);
         }
     }
@@ -136,7 +137,9 @@ final class Practice {
         PacketDistributor.sendToPlayer(p,new Panel(revision,mode,Settings.serviceFee.get(),result,load,cap,
             (int)Math.round(Neural.stress(p)),Neural.stage(load/(double)cap,Neural.stress(p)),d.getInt(TIMER),
             fault,d.getInt(Neural.FAULT),refund(p),doc==null?0:doc.getVillagerData().getLevel(),doc==null?-1:doc.getId(),
-            d.getInt(Contracts.COUNT),d.getInt(Contracts.ACTIVE),d.getBoolean(Contracts.READY),Settings.bounty.get(),slots));
+            d.getInt(Contracts.COUNT),d.getInt(Contracts.ACTIVE),d.getBoolean(Contracts.READY),Settings.bounty.get(),
+            Math.max(0,d.getInt(Neural.EPISODES)),Neural.residue(p),Neural.stacks(p),
+            (int)Math.round(100*Settings.episodePenalty.get()*Neural.stacks(p)),slots));
     }
     static Map<Item,Integer> cost(int mode,int op,int fee,int quality){
         var result=new LinkedHashMap<Item,Integer>();
@@ -206,7 +209,7 @@ final class Practice {
             if(op==0 && q==2 || (op==1 || op==2) && tuning(item).getInt(MOD)==op)return 5;
         }
         if(mode==DOC){
-            if(op==1 && (Neural.stress(p)<1 || d.getInt(TIMER)>0))return 6;
+            if(op==1 && ((Neural.stress(p)<1 && Neural.residue(p)==0) || d.getInt(TIMER)>0))return 6;
             if(op==2 && (refund(p)==0 || Sv.user(p).cycle.running || Berserk.active(p) || Sv.user(p).deck.busy()))return 7;
             if(op==3 && (doc.getVillagerData().getLevel()<4 || Chrome.of(item.getItem())==null ||
                 Chrome.of(item.getItem()).load==0 || item.getCount()!=1 || !ItemStack.matches(held,item) || tuning(item).getInt(MOD)==3))return 8;
@@ -217,7 +220,7 @@ final class Practice {
         pay(p,bill,true);
         if(mode==DOC && op==0){monitorUntil=world.getGameTime()+600;return 2;}
         if(mode==DOC && op==1){
-            d.putDouble(Neural.STRESS,Math.max(0,Neural.stress(p)-45));
+            Neural.treat(p);
             d.putInt(TIMER,Settings.serviceCooldown.get());
         }else if(mode==DOC && op==2){
             int points=refund(p);

@@ -91,7 +91,14 @@ final class RipperCheck {
         var d=Sv.data(p);
         d.putInt("cd_second_heart",777);
         d.putDouble(Neural.STRESS,90);
+        d.putInt(Neural.EPISODES,4);
+        d.putInt(Neural.RESIDUE,Settings.episodeRecovery.get()+1);
+        int funds=p.getInventory().countItem(Items.EMERALD);
+        int doses=p.getInventory().countItem(Clinic.COOLANT.get());
         order(p,1);order(p,1);
+        test(p.getInventory().countItem(Items.EMERALD)==funds-Settings.serviceFee.get()
+            && p.getInventory().countItem(Clinic.COOLANT.get())==doses-1,"single therapy payment");
+        test(Neural.residue(p)==0 && d.getInt(Neural.EPISODES)==4,"therapy preserves history");
         test(Neural.stress(p)==45 && d.getInt("cd_second_heart")==777 && d.getInt(Practice.TIMER)>0,"therapy isolation");
         order(p,3);
         test(Practice.tuning(p.getMainHandItem()).getInt(Practice.MOD)==3,"expert hybrid");

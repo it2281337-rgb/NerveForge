@@ -75,7 +75,7 @@ enum BodySlot {
             result.put("shards",b.shards());result.put("training",b.training());result.put("modules",b.modules());
             for(int delta=-3;delta<=3;delta+=3)
                 result.put("bonus."+delta,Chrome.Capacity.effective(b.raw()+delta,Settings.fullBonus.get(),Settings.bonusRate.get()));
-            result.put("faultRate",(int)Math.round(Settings.failureChance.get()*1000000));
+            result.put("faultRate",(int)Math.round(Settings.failureChance.get()*(1+Neural.stacks(p)*Settings.episodePenalty.get())*1000000));
         }
         Rig.snapshot(p,result,viewing);
         Neural.snapshot(p,result);

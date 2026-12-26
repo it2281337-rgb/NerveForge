@@ -45,6 +45,8 @@ final class Settings {
     static final DoubleValue legDashSpeed=s.defineInRange("legDashSpeed",1.65,.5,2.4),
         secondJump=s.defineInRange("secondJumpVelocity",.48,.3,.85);
     static final boolean combat=CombatConfig.configure(s);
+    static final IntValue episodeRecovery=s.defineInRange("episodeRecoveryTicks",2400,200,72000);
+    static final DoubleValue episodePenalty=s.defineInRange("episodeFaultIncrease",.25,0.0,1.0);
     static final IntValue serviceCooldown=s.defineInRange("therapyCooldownTicks",2400,200,72000);
     static final DoubleValue discovery=s.defineInRange("discoveryXpMultiplier",1.0,0.0,10.0);
     static final IntValue serviceFee=s.defineInRange("medicalFee",6,1,16);

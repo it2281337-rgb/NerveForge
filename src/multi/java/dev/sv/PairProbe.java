@@ -66,6 +66,9 @@ public class PairProbe {
             a.teleportTo(level,0.5,80,0.5,0,0);
             original=a;
             SaveTest.setup(a);
+            Sv.data(a).putInt(Neural.EPISODES,7);
+            Sv.data(a).putInt(Neural.RESIDUE,Settings.episodeRecovery.get());
+            Sv.data(a).putBoolean("test_history_36",true);
             Contracts.accept(a);
             Contracts.objective(a,1);
             Sv.data(a).putBoolean("test_contract_351",true);
@@ -78,6 +81,13 @@ public class PairProbe {
             if(mode.equals("save") && (a==original || !a.isAlive()))throw new AssertionError("respawn missing");
             SaveTest.verify(a);
             var d=Sv.data(a);
+            if(d.getBoolean("test_history_36")){
+                var peer=a.getServer().getPlayerList().getPlayerByName("PulseB");
+                if(d.getInt(Neural.EPISODES)<7 || Neural.residue(a)<=0 || peer==null ||
+                    Sv.data(peer).getInt(Neural.EPISODES)!=0 || Neural.residue(peer)!=0)
+                    throw new AssertionError("episode persistence or isolation");
+                System.out.println("SV HISTORY PASS episodes="+d.getInt(Neural.EPISODES)+" recovery="+Neural.residue(a));
+            }else if(mode.equals("save"))throw new AssertionError("missing episode history");
             if(d.getBoolean("test_contract_351")){
                 if(!d.getBoolean("contract_ready") || d.getInt("contract_active")!=1)throw new AssertionError("contract lost");
                 System.out.println("SV CONTRACT PERSISTENCE PASS");

@@ -13,6 +13,20 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 final class Neural {
     static final String STRESS="neural_stress", WINDOW="neural_window", FAULT="neural_fault",
         CRISIS="crisis_ticks", COOLDOWN="neural_guard", BURST="edge_burst", REST="edge_rest";
+    static final String EPISODES="nf36_episodes", RESIDUE="nf36_residue";
+    static final int MAX_STACKS=3, RELIEF=45;
+    static int residue(ServerPlayer p){
+        return Math.clamp(Sv.data(p).getInt(RESIDUE),0,MAX_STACKS*Settings.episodeRecovery.get());
+    }
+    static int stacks(ServerPlayer p){
+        return Math.ceilDiv(residue(p),Settings.episodeRecovery.get());
+    }
+    static void treat(ServerPlayer p){
+        var d=Sv.data(p);
+        d.putDouble(STRESS,Math.max(0,stress(p)-RELIEF));
+        d.remove(RESIDUE);
+        d.remove(CRISIS);
+    }
     static double stress(ServerPlayer p){
         double v=Sv.data(p).getDouble(STRESS);
         return Double.isFinite(v)?Math.clamp(v,0,100):0;
@@ -55,7 +69,13 @@ final class Neural {
         }
         int elapsed=data.getInt(CRISIS)+10;
         int interval=Math.max(20,Settings.blindnessInterval.get()-tier*5);
+        // CRISIS is present even when the blindness interval wraps to zero.
         if(!data.contains(CRISIS)){
+            int count=data.getInt(EPISODES);
+            data.putInt(EPISODES,count==Integer.MAX_VALUE?count:Math.max(0,count)+1);
+            int step=Settings.episodeRecovery.get();
+            data.putInt(RESIDUE,Math.min(MAX_STACKS*step,residue(p)+step));
+            data.putInt(CRISIS,0);
             p.displayClientMessage(net.minecraft.network.chat.Component.translatable("edge.stage.3")
                 .withColor(0xff4146),true);
             Sv.user(p).menu.sync(p,false,false);
@@ -93,6 +113,11 @@ final class Neural {
             Sv.user(p).menu.sync(p,false,false);
         }
         if(d.getInt(BURST)==1)Sv.effect(p,MobEffects.WEAKNESS,1,80);
+        // Residual load only increases fault odds. It never feeds the stress floor.
+        if(d.getInt(RESIDUE)>0){
+            int remaining=residue(p)-1;
+            if(remaining>0)d.putInt(RESIDUE,remaining);else d.remove(RESIDUE);
+        }
         if(d.getInt(GRACE)>0){
             int remaining=d.getInt(GRACE)-1;
             d.putInt(GRACE,remaining);
@@ -124,7 +149,7 @@ final class Neural {
             Sv.effect(p,MobEffects.MOVEMENT_SPEED,1,100);
             Sv.effect(p,MobEffects.DAMAGE_BOOST,1,100);
         }
-        double chance=faultChance(severity,tier,excess,Skill.SHIELDING.owned(skills),Settings.failureChance.get());
+        double chance=faultChance(severity,tier,excess,Skill.SHIELDING.owned(skills),Settings.failureChance.get()*(1+stacks(p)*Settings.episodePenalty.get()));
         if(d.getInt(COOLDOWN)==0 && p.getRandom().nextDouble()<chance){
             var choices=new java.util.ArrayList<BodySlot>();
             for(var slot:ACTIVE)if(slot.occupied(p) && (slot!=BodySlot.NERVES || slot.kind(p)==2))choices.add(slot);
@@ -144,6 +169,7 @@ final class Neural {
         int load=Chrome.load(p),capacity=Chrome.capacity(p);
         out.put("load",load);out.put("capacity",capacity);out.put("limit",Chrome.limit(p));
         out.put("stress",(int)Math.round(stress(p)));
+        if(stacks(p)>0)out.put("residue",stacks(p));
         out.put("severity",stage(load/(double)capacity,stress(p)));
         if(d.getInt(FAULT)>0)out.put("offline."+d.getString("fault_slot"),1);
         if(d.getInt(BURST)>0)out.put("burst",1);

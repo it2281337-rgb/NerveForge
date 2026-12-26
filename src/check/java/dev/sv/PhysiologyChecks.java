@@ -95,8 +95,22 @@ public class PhysiologyChecks {
             for(int step=1;step<24;step++)Neural.consequences(p,3,5);
             verify(beforeCrisis>1 && p.getHealth()==beforeCrisis,"sustained crisis preserves health");
             verify(p.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS),"crisis retains vision loss");
+            var history=Sv.data(p);
+            verify(history.getInt(Neural.EPISODES)==1 && Neural.stacks(p)==1,"one continuous episode");
             Neural.consequences(p,2,2);
             verify(!Sv.data(p).contains(Neural.CRISIS),"crisis clears");
+            for(int i=0;i<4;i++){
+                Neural.consequences(p,3,1);
+                Neural.consequences(p,1,1);
+            }
+            int step=Settings.episodeRecovery.get();
+            verify(history.getInt(Neural.EPISODES)==5 && Neural.residue(p)==3*step,"repeat episodes bounded");
+            history.putInt(Neural.RESIDUE,step+1);
+            Neural.tick(p,Sv.user(p).cycle,1);
+            verify(Neural.stacks(p)==1,"natural step down");
+            history.putInt(Neural.RESIDUE,1);
+            Neural.tick(p,Sv.user(p).cycle,2);
+            verify(Neural.stacks(p)==0 && history.getInt(Neural.EPISODES)==5,"history survives natural recovery");
 
         }finally{
             Sv.remove(p);Sv.remove(q);

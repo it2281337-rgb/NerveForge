@@ -73,7 +73,16 @@ final class PracticeScreen extends Screen {
     private int count(){return lab()?5:data.mode()==Practice.DOC?4:1;}
     private int op(){return choice==4?Practice.CHIP+chip:choice;}
     private String label(int i){return I18n.get("rp."+data.mode()+"."+i);}
+    private String residualRisk(){
+        if(data.residue()==0)return ui("recovered");
+        return ui("residue",data.penalty());
+    }
+    private String diagnosis(){
+        return ui("episodes",data.episodes(),data.stacks(),(data.residue()+19)/20);
+    }
     private String description(){
+        if(doc() && choice==1)return ui("therapy",Math.max(0,data.stress()-Neural.RELIEF));
+        if(doc() && choice==0 && monitoring())return diagnosis()+"\n"+residualRisk();
         if(Practice.passive(Chrome.of(minecraft.player.getMainHandItem().getItem()))){
             if(lab() && choice==0)return I18n.get("rp.calibratePassive");
             if(lab() && choice==1)return I18n.get("rp.passive1");
@@ -122,7 +131,7 @@ final class PracticeScreen extends Screen {
         if(doc()){
             if(choice==0 && monitoring())return ui("monitor");
             if(choice==1 && cooldownEnd>last)return ui("waitTime",(cooldownEnd-last+999)/1000);
-            if(choice==1 && data.stress()==0 && monitoring())return ui("cool");
+            if(choice==1 && data.stress()==0 && data.residue()==0 && monitoring())return ui("cool");
             if(choice==2 && data.refund()==0)return ui("pts");
             if(choice==3 && data.rank()<4)return ui("rankNeed");
         }
@@ -207,7 +216,7 @@ final class PracticeScreen extends Screen {
         meter(c,y,I18n.get("rp.load",data.load(),data.capacity()),load,target>1?RED:AQUA);
         meter(c,y+(doc()?23:31),I18n.get("rp.stress",data.stress()),stress,data.severity()>1?RED:AMBER);
         if(doc()){
-            if(c.hit(11,171,142,51))c.tooltip(status());
+            if(c.hit(11,171,142,51))c.tooltip(status(),diagnosis(),residualRisk(),ui("therapy",Math.max(0,data.stress()-Neural.RELIEF)));
         }else{
             c.glyph(82,53,AQUA,SYMBOLS[0]);
             c.center(status(),82,68,126,data.severity()>0?RED:AQUA);
@@ -350,6 +359,7 @@ final class PracticeScreen extends Screen {
         else if(monitoring() && choice==0){note=status();color=data.severity()>0?RED:AQUA;}
         else if(!blocked.isEmpty())note=blocked;
         else if(doc() && choice==2)note=ui("refund",data.refund());
+        else if(doc() && choice==1){note=diagnosis();color=AQUA;}
         else if(monitoring()){note=ui("monitor");color=AQUA;}
         c.text(note,166,178,240,color);
         c.box(165,193,242,1,EDGE);
